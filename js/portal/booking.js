@@ -210,6 +210,7 @@
   function renderWeek() {
     const inst = curInst(), SL = slotsFor(inst), now = Date.now(), todayS = dateStr(now);
     $('wk-name').textContent = inst.name;
+    $('wk-now').classList.toggle('on', weekMs === mondayOf(Date.now()));
     const a = dateStr(weekMs), z = dateStr(weekMs + 6 * DAY);
     $('wk-range').textContent = 'Week of ' + a.slice(8) + ' - ' + dmy(z).slice(0, 2) + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+z.slice(5, 7) - 1] + ' ' + z.slice(0, 4);
     $('rules').innerHTML = '<span><b>Book up to:</b> ' + inst.book_ahead_days + ' days ahead</span><span><b>Slots in a row:</b> up to ' + inst.max_consecutive + '</span><span><b>Started slot:</b> bookable until 30 min before it ends</span><span><b>Cancel:</b> any time</span>';

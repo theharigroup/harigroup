@@ -22,6 +22,7 @@
 .bk-btn.navy{background:#263a67;color:#fff}.bk-btn.navy:hover{background:#1c2c4f}
 .bk-btn.gold{background:linear-gradient(90deg,#eab308,#ca8a04);color:#0b1b33}
 .bk-btn.line{background:#fff;border:1px solid #cbd5e1;color:#334155}.bk-btn.line:hover{background:#f8fafc}
+.bk-btn.line.on,.bk-btn.line.on:hover{background:#263a67;border-color:#263a67;color:#fff}
 .bk-btn.sm{height:30px;padding:0 12px;font-size:12px}
 .bk-btn[disabled]{opacity:.55;cursor:not-allowed}
 /* sign in */
@@ -48,7 +49,7 @@
 .bk-tab:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,23,42,.1)}
 .bk-tab img,.bk-tab .ph{width:84px;height:64px;object-fit:cover;display:block;background:#e2e8f0;flex:none}
 .bk-tab h3{margin:0 0 3px;font-size:15px;color:#263a67}.bk-tab span{font-size:12px;color:#64748b}
-.bk-tab.on{border-color:#263a67;box-shadow:0 0 0 1px #263a67,0 10px 22px rgba(38,58,103,.14)}
+.bk-tab.on{border-color:#e2e8f0;box-shadow:0 6px 14px rgba(15,23,42,.08)}
 .bk-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:#facc15}
 /* week table */
 .bk-main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start;padding-bottom:60px}
