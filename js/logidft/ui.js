@@ -766,11 +766,16 @@
             // full screen: the work area fills the screen; the menu becomes a slide-over drawer (button in the top bar)
             state.sideWasCollapsed = !!(shell && shell.classList.contains('is-collapsed'));
             if (shell) shell.classList.remove('is-collapsed');
+            // the view tabs move to the top bar; the drawer then only holds Project and Options
+            const menu = $('.lt-menu'), bar = $('.bar-tools');
+            if (menu && bar) { bar.insertBefore(menu, bar.firstChild); menu.setAttribute('aria-orientation', 'horizontal'); }
             if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen().catch(() => {});
             showTab(state.settings.tab, true);
             app.scrollTop = 0;
         } else {
             app.classList.remove('menu-open');
+            const menu = $('.lt-menu'), side = $('#ltSide');
+            if (menu && side) { side.insertBefore(menu, side.querySelector('.lt-project')); menu.setAttribute('aria-orientation', 'vertical'); }
             if (shell && state.sideWasCollapsed) shell.classList.add('is-collapsed');
             if (!fromBrowser && doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
             showTab(state.settings.tab, true);
