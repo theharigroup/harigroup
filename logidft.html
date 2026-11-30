@@ -27,7 +27,7 @@
 <script src="js/tailwind-config.js"></script>
 <script src="https://unpkg.com/lucide@1.83.0/dist/umd/lucide.min.js" integrity="sha384-+q43d76peVxg8ebEnx/s7wsDPz11/ytrwuJnAfNJMS9asISEDqda+U1CHt9/BpVI" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
-<link href="css/logidft.css?v=25" rel="stylesheet"/>
+<link href="css/logidft.css?v=26" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-navy-900" data-page="logidft">
@@ -111,6 +111,14 @@
                 <button type="button" role="tab" class="tab" data-action="tab" data-value="table" aria-selected="false"><i class="fa-solid fa-table"></i> Energy Table</button>
                 <button type="button" role="tab" class="tab" data-action="tab" data-value="profile" aria-selected="false"><i class="fa-solid fa-chart-line"></i> Energy Profile</button>
             </nav>
+            <div class="lt-project no-print">
+                <div class="lt-menu-h">Project</div>
+                <div class="lt-project-btns">
+                    <button type="button" class="btn" data-action="save-project" title="Save the loaded files and settings as a project file"><i class="fa-solid fa-floppy-disk"></i> Save Project</button>
+                    <button type="button" class="btn" data-action="open-project" title="Open a saved .logidft project"><i class="fa-solid fa-folder-open"></i> Open Project</button>
+                </div>
+                <input type="file" id="projectInput" accept=".logidft,.json,application/json" class="visually-hidden" aria-label="Open a LogiDFT project file">
+            </div>
             <div class="panel options">
                 <div class="lt-tags"><span class="lt-tag n">Options</span></div>
                 <h3 class="panel-title"><i class="fa-solid fa-sliders"></i> Parsing &amp; Output Options</h3>
@@ -319,7 +327,7 @@
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=4"></script>
 <script src="js/logidft/profile.js?v=7"></script>
-<script src="js/logidft/ui.js?v=14"></script>
+<script src="js/logidft/ui.js?v=15"></script>
 <script src="js/logidft/app.js?v=3"></script>
 <hr style="border: none; border-top: 3px solid; border-image: linear-gradient(90deg, #2563eb, #10b981, #f59e0b, #ef4444, #10b981, #2563eb) 1; width: 100%; margin: 0;"/>
 <footer class="relative overflow-hidden bg-navy-950 text-slate-400 text-xs border-t border-slate-800 py-7 mt-auto">
