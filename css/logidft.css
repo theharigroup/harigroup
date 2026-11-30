@@ -608,3 +608,19 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app.is-full .bar-tools [data-action="toggle-theme"] { margin-left: auto; }
 .logidft-app.is-full .profile-tools { top: 70px; max-height: calc(100vh - 86px); }
 @media (prefers-reduced-motion: reduce) { .logidft-app.is-full .lt-side { transition: none; } }
+
+/* Full screen, Energy Profile: the tools sit in a toolbar across the top of the chart (like the 3D viewer toolbar) */
+.logidft-app.is-full .profile-grid { display: flex; flex-direction: column-reverse; gap: 12px; }
+.logidft-app.is-full .profile-tools { position: static; max-height: none; overflow: visible; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; }
+.logidft-app.is-full .profile-tools .lt-tags { display: none; }
+.logidft-app.is-full .profile-tools .pt-group { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 0; border-top: 0; position: relative; }
+.logidft-app.is-full .profile-tools .field-inline { flex-direction: row; align-items: center; gap: 8px; }
+.logidft-app.is-full .profile-tools .field-inline select { width: auto; }
+.logidft-app.is-full .profile-tools .pt-checks { flex-direction: row; flex-wrap: wrap; gap: 6px 12px; }
+.logidft-app.is-full .profile-tools .pt-colors { display: flex; gap: 12px; }
+.logidft-app.is-full .profile-tools .pt-colors .field-inline { gap: 6px; }
+.logidft-app.is-full .profile-tools label[for="dotSize"] { display: flex; align-items: center; gap: 8px; }
+.logidft-app.is-full .profile-tools label[for="dotSize"] input[type="range"] { width: 80px; }
+.logidft-app.is-full .profile-tools .pt-h { display: none; }
+.logidft-app.is-full .profile-tools .pt-actions { display: flex; gap: 8px; margin-left: auto; padding-top: 0; border-top: 0; }
+.logidft-app.is-full .profile-tools .ps-paths .ps-list { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; width: 440px; max-width: 80vw; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 24px -8px rgba(15, 23, 42, .35); padding: 10px; margin-top: 0; }
