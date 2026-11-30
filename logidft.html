@@ -219,8 +219,21 @@
         <!-- ===== Energy profile tab ===== -->
         <section id="tab-profile" class="tab-panel hidden" role="tabpanel">
             <div class="panel" id="profilePanel">
-                <div class="toolbar toolbar-flush no-print">
-                    <div class="field-inline">
+                <div class="profile-grid">
+                    <div class="profile-main">
+                        <p id="profileNote" class="note"></p>
+                        <div id="profileChart" class="profile-chart"></div>
+                        <p class="note note-small">Structures are plotted in the order of the energy table (drag the rows there to reorder). Exports use a white background and are ready for papers and slides.</p>
+                        <aside class="profile-side">
+                        <div class="table-wrap"><table class="data" id="profileTable"></table></div>
+                        <button type="button" class="btn hidden" id="profileTableReset" data-action="parents-reset"><i class="fa-solid fa-rotate-left"></i> Reset to Sequential</button>
+                        <p class="note note-small">Choose where each stage comes from to draw branched paths; stages with the same number of steps share a column.</p>
+                    </aside>
+                    </div>
+                    <aside class="profile-tools no-print" aria-label="Energy profile tools">
+                        <div class="lt-tags"><span class="lt-tag n">Tools</span></div>
+                        <div class="pt-group">
+                            <div class="field-inline">
                         <label for="profileEnergyType">Energy</label>
                         <select id="profileEnergyType" data-change="energy-type">
                             <option value="G">Gibbs Free Energy (G)</option>
@@ -229,7 +242,7 @@
                             <option value="E">Electronic Energy (E)</option>
                         </select>
                     </div>
-                    <div class="field-inline">
+                            <div class="field-inline">
                         <label for="lineStyle">Line Style</label>
                         <select id="lineStyle" data-change="line-style">
                             <option value="solid">Solid</option>
@@ -237,38 +250,24 @@
                             <option value="dotted">Dotted</option>
                         </select>
                     </div>
-                    <label class="check"><input type="checkbox" id="gridLines" data-change="grid-lines" checked> Grid Lines</label>
-                    <label class="check"><input type="checkbox" id="showValues" data-change="show-values" checked> Show Values</label>
-                    <div class="grow"></div>
-                    <button type="button" class="btn" data-action="profile-svg"><i class="fa-solid fa-file-code"></i> Save SVG</button>
-                    <button type="button" class="btn" data-action="profile-png"><i class="fa-solid fa-image"></i> Save PNG</button>
-                </div>
-                <div class="profile-style no-print" id="profileStyle">
-                    <div class="lt-tags"><span class="lt-tag n">Appearance</span></div>
-                    <div class="ps-row">
-                        <label class="check"><input type="checkbox" id="showRefLine" data-change="ps-ref" checked> Reference Line</label>
-                        <label class="check"><input type="checkbox" id="showYAxis" data-change="ps-y" checked> Y-axis</label>
-                        <label class="check"><input type="checkbox" id="showXAxis" data-change="ps-x" checked> X-axis</label>
-                        <label class="field-inline" for="dotSize">Ball Size <input type="range" id="dotSize" min="3" max="14" step="0.5" value="6.5" data-change="ps-size" data-live aria-label="Ball size"><span id="dotSizeVal" class="ps-val">6.5</span></label>
-                        <label class="field-inline" for="minColor">Minima <input type="color" id="minColor" data-change="ps-min" data-live aria-label="Colour of minima"></label>
-                        <label class="field-inline" for="tsColor">TS <input type="color" id="tsColor" data-change="ps-ts" data-live aria-label="Colour of transition states"></label>
-                        <button type="button" class="btn btn-sm" data-action="ps-reset"><i class="fa-solid fa-rotate-left"></i> Reset Appearance</button>
-                    </div>
-                    <details class="ps-paths" id="pathwayDetails">
+                            <div class="pt-checks"><label class="check"><input type="checkbox" id="gridLines" data-change="grid-lines" checked> Grid Lines</label><label class="check"><input type="checkbox" id="showValues" data-change="show-values" checked> Show Values</label></div>
+                        </div>
+                        <div class="pt-group" id="profileStyle">
+                            <div class="pt-h">Appearance</div>
+                            <div class="pt-checks"><label class="check"><input type="checkbox" id="showRefLine" data-change="ps-ref" checked> Reference Line</label><label class="check"><input type="checkbox" id="showYAxis" data-change="ps-y" checked> Y-axis</label><label class="check"><input type="checkbox" id="showXAxis" data-change="ps-x" checked> X-axis</label></div>
+                            <label class="field-inline" for="dotSize">Ball Size <input type="range" id="dotSize" min="3" max="14" step="0.5" value="6.5" data-change="ps-size" data-live aria-label="Ball size"><span id="dotSizeVal" class="ps-val">6.5</span></label>
+                            <div class="pt-colors"><label class="field-inline" for="minColor">Minima <input type="color" id="minColor" data-change="ps-min" data-live aria-label="Colour of minima"></label><label class="field-inline" for="tsColor">TS <input type="color" id="tsColor" data-change="ps-ts" data-live aria-label="Colour of transition states"></label></div>
+                            <button type="button" class="btn btn-sm" data-action="ps-reset"><i class="fa-solid fa-rotate-left"></i> Reset Appearance</button>
+                        </div>
+                        <div class="pt-group">
+                            <details class="ps-paths" id="pathwayDetails">
                         <summary>Pathway Lines (colour, width, type)</summary>
                         <div id="pathwayList" class="ps-list"></div>
                     </details>
-                </div>
-                <p id="profileNote" class="note"></p>
-                <div class="profile-layout">
-                    <div id="profileChart" class="profile-chart"></div>
-                    <aside class="profile-side">
-                        <div class="table-wrap"><table class="data" id="profileTable"></table></div>
-                        <button type="button" class="btn hidden" id="profileTableReset" data-action="parents-reset"><i class="fa-solid fa-rotate-left"></i> Reset to Sequential</button>
-                        <p class="note note-small">Choose where each stage comes from to draw branched paths; stages with the same number of steps share a column.</p>
+                        </div>
+                        <div class="pt-actions"><button type="button" class="btn" data-action="profile-svg"><i class="fa-solid fa-file-code"></i> Save SVG</button><button type="button" class="btn" data-action="profile-png"><i class="fa-solid fa-image"></i> Save PNG</button></div>
                     </aside>
                 </div>
-                <p class="note note-small">Structures are plotted in the order of the energy table (drag the rows there to reorder). Exports use a white background and are ready for papers and slides.</p>
             </div>
             <div id="profileEmpty" class="empty hidden">
                 <div class="empty-icon"><i class="fa-solid fa-chart-line"></i></div>
