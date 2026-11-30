@@ -763,31 +763,28 @@
         doc.body.classList.toggle('lt-full-open', on);
         const shell = $('.lt-shell');
         if (on) {
-            // full screen: the work area fills the screen; the menu becomes a slide-over drawer (button in the top bar)
+            // full screen: the work area fills the screen; everything sits on top
             state.sideWasCollapsed = !!(shell && shell.classList.contains('is-collapsed'));
             if (shell) shell.classList.remove('is-collapsed');
-            // the view tabs move to the top bar; the drawer then only holds Project and Options
-            const menu = $('.lt-menu'), bar = $('.bar-tools');
+            // everything moves to the top: the view tabs into the bar, Project and Options into a toolbar under it
+            const menu = $('.lt-menu'), bar = $('.bar-tools'), tools = $('#ltFullTools');
             if (menu && bar) { bar.insertBefore(menu, bar.firstChild); menu.setAttribute('aria-orientation', 'horizontal'); }
+            if (tools) { const pr = $('.lt-project'), op = $('.panel.options'); if (pr) tools.appendChild(pr); if (op) tools.appendChild(op); }
             if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen().catch(() => {});
             showTab(state.settings.tab, true);
             app.scrollTop = 0;
         } else {
-            app.classList.remove('menu-open');
             const menu = $('.lt-menu'), side = $('#ltSide');
-            if (menu && side) { side.insertBefore(menu, side.querySelector('.lt-project')); menu.setAttribute('aria-orientation', 'vertical'); }
+            if (menu && side) {
+                menu.setAttribute('aria-orientation', 'vertical');
+                [menu, $('.lt-project'), $('.panel.options')].forEach(el => { if (el) side.appendChild(el); });
+            }
             if (shell && state.sideWasCollapsed) shell.classList.add('is-collapsed');
             if (!fromBrowser && doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
             showTab(state.settings.tab, true);
         }
         state.viewers.forEach(v => { if (v && v.resize) v.resize(); });
         root.dispatchEvent(new Event('resize'));
-    }
-
-    function setDrawer(on) {
-        const app = $('.logidft-app');
-        if (!app) return;
-        app.classList.toggle('menu-open', !!on && state.full);
     }
 
     // ------------------------------------------------------------------ actions
@@ -954,12 +951,10 @@
         },
         'export-csv': () => exportCSV(),
         'save-project': () => saveProject(),
-        'toggle-side': () => { if (state.full) setDrawer(false); else setSide(!$('.lt-shell').classList.contains('is-collapsed')); },
+        'toggle-side': () => setSide(!$('.lt-shell').classList.contains('is-collapsed')),
         'open-project': () => { const i = $('#projectInput'); if (i) i.click(); },
         'clear-all': () => clearAll(),
-        'tab': t => { showTab(t.dataset.value); if (state.full) setDrawer(false); },
-        'toggle-drawer': () => setDrawer(!$('.logidft-app').classList.contains('menu-open')),
-        'close-drawer': () => setDrawer(false),
+        'tab': t => showTab(t.dataset.value),
         'toggle-full': () => setFull(!state.full),
         'parent-remove': (t, key) => {
             const g = stageGraph(currentProfile());
@@ -1340,8 +1335,8 @@
             if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey) return;
             const t = e.target;
             if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-            if (state.full) setDrawer(!$('.logidft-app').classList.contains('menu-open'));
-            else setSide(!$('.lt-shell').classList.contains('is-collapsed'));
+            if (state.full) return;
+            setSide(!$('.lt-shell').classList.contains('is-collapsed'));
         });
     }
 
