@@ -650,3 +650,10 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app.is-full .lt-fulltools .field-row { display: flex; flex-direction: row; gap: 12px; }
 .logidft-app.is-full .lt-fulltools .panel-actions { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0 0 0 auto; padding: 0; border: 0; }
 .logidft-app.is-full .lt-fulltools .panel-actions .btn-success, .logidft-app.is-full .lt-fulltools .panel-actions .btn-danger { flex: 0 0 auto; }
+
+/* Full screen: the menu and project buttons are icons only (tooltips show the names) */
+.logidft-app.is-full .bar-tools .lt-menu .tab { width: 42px; padding: 0; gap: 0; justify-content: center; }
+.logidft-app.is-full .bar-tools .lt-menu .tab i { font-size: 15px; }
+.logidft-app.is-full .lt-fulltools .lt-project-btns .btn { width: 42px; height: 32px; padding: 0; gap: 0; justify-content: center; }
+.logidft-app.is-full .bar-tools .lt-menu .lt-label,
+.logidft-app.is-full .lt-fulltools .lt-project-btns .lt-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
