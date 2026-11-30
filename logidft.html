@@ -27,7 +27,7 @@
 <script src="js/tailwind-config.js"></script>
 <script src="https://unpkg.com/lucide@1.83.0/dist/umd/lucide.min.js" integrity="sha384-+q43d76peVxg8ebEnx/s7wsDPz11/ytrwuJnAfNJMS9asISEDqda+U1CHt9/BpVI" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
-<link href="css/logidft.css?v=20" rel="stylesheet"/>
+<link href="css/logidft.css?v=21" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-navy-900" data-page="logidft">
@@ -176,7 +176,7 @@
                 <h3>Drop your DFT calculation log files here</h3>
                 <p>Load each frequency log together with its single-point log (e.g. <code>name.log</code> + <code>name_sp.log</code>) — they are paired automatically and G = HF(sp) + thermal correction.</p>
                 <p class="privacy-note"><i class="fa-solid fa-lock"></i> Files are parsed locally in your browser &mdash; nothing is uploaded.</p>
-                <span class="btn btn-primary"><i class="fa-solid fa-folder-open"></i> Browse log files</span>
+                <p class="dz-hint">Click anywhere in this box to browse your files</p>
                 <div class="dropzone-busy" aria-hidden="true"><span class="spinner"></span><span id="busyText">Parsing…</span></div>
             </div>
         </section>
