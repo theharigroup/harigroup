@@ -208,6 +208,7 @@
             state.logs.push(...added);
             rebuildSpecies();
             renderAll();
+            if (state.settings.tab === 'files') showTab('structures');
             const paired = state.files.filter(f => f.freqFileName && f.spFileName).length;
             const withWarnings = state.files.filter(f => f.warnings.length).length;
             let msg = `Processed ${added.length} log file(s) → ${state.files.length} structure(s), ${paired} with freq + sp paired.`;
@@ -736,22 +737,17 @@
         $('#showValues').checked = !!s.showValues;
         $('#gridLines').checked = s.gridLines !== false;
         $('#lineStyle').value = s.lineStyle || 'solid';
-        showTab(s.tab, true);
+        showTab('files', true); // landing page: Upload Files
     }
 
     function showTab(name, skipSave) {
         if (!['structures', 'profile', 'table', 'files'].includes(name)) name = 'structures';
-        if (name === 'files' && !state.full) {
-            name = 'structures';
-            const dz = !skipSave && $('#dropzone');
-            if (dz) { dz.scrollIntoView({ behavior: 'smooth', block: 'center' }); dz.focus({ preventScroll: true }); }
-        }
         state.settings.tab = name;
         $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.value === name)));
         const sb = $('#stickyBar'); if (sb) sb.dataset.tab = name;
         ['structures', 'profile', 'table'].forEach(n => $('#tab-' + n).classList.toggle('hidden', n !== name));
         const app = $('.logidft-app');
-        if (app) app.classList.toggle('show-files', state.full && name === 'files');
+        if (app) app.classList.toggle('show-files', name === 'files');
         if (name === 'profile') renderProfile();
         if (!skipSave) saveSettings();
     }
@@ -765,12 +761,11 @@
         doc.body.classList.toggle('lt-full-open', on);
         if (on) {
             if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen().catch(() => {});
-            showTab(state.files.length ? (state.settings.tab === 'files' ? 'structures' : state.settings.tab) : 'files', true);
+            showTab(state.settings.tab, true);
             app.scrollTop = 0;
         } else {
             if (!fromBrowser && doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
-            if (state.settings.tab === 'files') showTab('structures', true);
-            else showTab(state.settings.tab, true);
+            showTab(state.settings.tab, true);
         }
         state.viewers.forEach(v => { if (v && v.resize) v.resize(); });
         root.dispatchEvent(new Event('resize'));
@@ -903,6 +898,7 @@
         state.settings.refId = '';
         $('#filterInput').value = '';
         renderAll();
+        showTab('files');
         showToast('Cleared all loaded data.', 'info');
     }
 
