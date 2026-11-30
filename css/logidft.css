@@ -530,7 +530,6 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app .lt-content .top-grid { grid-template-columns: 1fr; }
 .logidft-app .bar-tools { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; }
 .logidft-app:not(.is-full) .sticky-bar:has(#barSearch.hidden) { display: none; }
-.logidft-app.is-full .lt-side { top: 16px; max-height: calc(100vh - 32px); }
 .logidft-app.is-full .lt-content .sticky-bar { margin: 0; padding: 8px 12px; }
 @media (min-width: 768px) and (max-width: 1023px) { .logidft-app .main.lt-shell { grid-template-columns: 232px minmax(0, 1fr); gap: 14px; } }
 @media (max-width: 767px) {
@@ -596,18 +595,13 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app .lt-shell.is-collapsed .lt-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (min-width: 768px) and (max-width: 1023px) { .logidft-app .lt-shell.is-collapsed { grid-template-columns: 56px minmax(0, 1fr); } }
 
-/* Full-screen mode: the work area fills the screen edge to edge (light grey frame); the menu is a slide-over drawer */
-.logidft-app .lt-drawer-backdrop { display: none; }
+/* Full-screen mode: the work area fills the screen edge to edge (light grey frame); the menu and tools sit on top */
 .logidft-app.is-full .main.lt-shell { display: block; padding: 0 16px 16px; }
 .logidft-app.is-full .lt-content { gap: 14px; }
-.logidft-app.is-full .lt-side { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; max-height: none; z-index: 260; transform: translateX(-102%); transition: transform .2s ease; box-shadow: 8px 0 24px -8px rgba(15, 23, 42, .35); overflow-y: auto; }
-.logidft-app.is-full.menu-open .lt-side { transform: none; }
-.logidft-app.is-full.menu-open .lt-drawer-backdrop { display: block; position: fixed; inset: 0; z-index: 250; background: rgba(15, 23, 42, .35); }
 .logidft-app.is-full .lt-content .sticky-bar { margin: 0 -16px; padding: 8px 16px; border-left: 0; border-right: 0; }
 .logidft-app.is-full .bar-tools .bar-search { margin-left: 0; }
 .logidft-app.is-full .bar-tools [data-action="toggle-theme"] { margin-left: auto; }
 .logidft-app.is-full .profile-tools { top: 70px; max-height: calc(100vh - 86px); }
-@media (prefers-reduced-motion: reduce) { .logidft-app.is-full .lt-side { transition: none; } }
 
 /* Full screen, Energy Profile: the tools sit in a toolbar across the top of the chart (like the 3D viewer toolbar) */
 .logidft-app.is-full .profile-grid { display: flex; flex-direction: column-reverse; gap: 12px; }
@@ -625,10 +619,7 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app.is-full .profile-tools .pt-actions { display: flex; gap: 8px; margin-left: auto; padding-top: 0; border-top: 0; }
 .logidft-app.is-full .profile-tools .ps-paths .ps-list { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; width: 440px; max-width: 80vw; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 24px -8px rgba(15, 23, 42, .35); padding: 10px; margin-top: 0; }
 
-/* Full screen: the view tabs sit in the top bar (left); Options and Project open in the drawer */
-.logidft-app .lt-h-full { display: none; }
-.logidft-app.is-full .lt-h-normal { display: none; }
-.logidft-app.is-full .lt-h-full { display: inline; }
+/* Full screen: the view tabs sit in the top bar (left); */
 .logidft-app.is-full .bar-tools { gap: 8px; flex-wrap: wrap; }
 .logidft-app.is-full .bar-tools .lt-menu { order: 0; display: flex; gap: 6px; padding: 0; border: 0; }
 .logidft-app.is-full .bar-tools .lt-menu .tab { width: auto; height: 36px; padding: 0 14px; border: 1px solid #cbd5e1; background: #fff; color: #334155; border-left-width: 1px; }
@@ -638,6 +629,24 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app.is-full .bar-tools .lt-menu .tab[aria-selected="true"] i { color: #facc15; }
 .logidft-app[data-theme="dark"].is-full .bar-tools .lt-menu .tab { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
 .logidft-app.is-full .bar-tools .bar-search { order: 1; margin-left: 12px; }
-.logidft-app.is-full .bar-tools [data-action="toggle-drawer"] { order: 2; margin-left: auto; }
-.logidft-app.is-full .bar-tools [data-action="toggle-theme"] { order: 3; margin-left: 0; }
+.logidft-app.is-full .bar-tools [data-action="toggle-theme"] { order: 3; margin-left: auto; }
 .logidft-app.is-full .bar-tools [data-action="toggle-full"] { order: 4; }
+
+/* Full screen: the menu tabs, Project and Options all sit on top (no drawer) */
+.logidft-app.is-full .lt-side { display: none; }
+.logidft-app .lt-fulltools:empty { display: none; }
+.logidft-app.is-full .lt-content .sticky-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+.logidft-app.is-full .bar-tools { width: 100%; }
+.logidft-app.is-full .lt-fulltools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; width: 100%; padding-top: 8px; border-top: 1px solid var(--border); }
+.logidft-app.is-full .lt-fulltools .lt-project { padding: 0; border: 0; display: flex; align-items: flex-end; }
+.logidft-app.is-full .lt-fulltools .lt-project .lt-menu-h { display: none; }
+.logidft-app.is-full .lt-fulltools .lt-project-btns { display: flex; gap: 8px; }
+.logidft-app.is-full .lt-fulltools .panel.options { display: contents; }
+.logidft-app.is-full .lt-fulltools .options > .lt-tags, .logidft-app.is-full .lt-fulltools .options > .panel-title { display: none; }
+.logidft-app.is-full .lt-fulltools .field { display: flex; flex-direction: column; gap: 3px; }
+.logidft-app.is-full .lt-fulltools .field label { font-size: 11px; }
+.logidft-app.is-full .lt-fulltools .field select { width: auto; max-width: 230px; height: 32px; padding-top: 0; padding-bottom: 0; }
+.logidft-app.is-full .lt-fulltools .seg button { padding: 6px 10px; white-space: nowrap; }
+.logidft-app.is-full .lt-fulltools .field-row { display: flex; flex-direction: row; gap: 12px; }
+.logidft-app.is-full .lt-fulltools .panel-actions { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0 0 0 auto; padding: 0; border: 0; }
+.logidft-app.is-full .lt-fulltools .panel-actions .btn-success, .logidft-app.is-full .lt-fulltools .panel-actions .btn-danger { flex: 0 0 auto; }
