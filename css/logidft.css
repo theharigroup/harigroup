@@ -413,8 +413,8 @@ body.lt-full-open { overflow: hidden; }
 .logidft-app.is-full .full-only { display: inline-flex; }
 .logidft-app.is-full .sticky-bar { top: 0; box-shadow: 0 6px 16px -8px rgba(15, 23, 42, .25); margin-bottom: 18px; }
 .logidft-app.is-full .sticky-bar .sticky-only { display: inline-flex; }
-.logidft-app.is-full .top-grid { display: none; }
-.logidft-app.is-full.show-files .top-grid { display: grid; }
+.logidft-app .top-grid { display: none; }
+.logidft-app.show-files .top-grid { display: grid; }
 .logidft-app.is-full .toast { z-index: 300; }
 .logidft-app.is-full .profile-chart { overflow: auto; }
 /* the page-view wrapper has an entry animation (transform) that would trap a fixed overlay */
@@ -537,3 +537,4 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
   .logidft-app .main.lt-shell, .logidft-app .toast { display: none !important; }
 }
 .logidft-app .lt-side .seg button { font-size: 11.5px; padding: 8px 4px; white-space: nowrap; }
+.logidft-app:not(.is-full) .sticky-bar:not([data-tab="structures"]) { display: none; }
