@@ -546,3 +546,4 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app .dropzone p { line-height: 1.7; }
 .logidft-app .dropzone .privacy-note { margin-top: 4px; }
 .logidft-app .dropzone .dz-hint { font-size: 13px; color: var(--muted); }
+.logidft-app #resultsContainer:empty { display: none; }
