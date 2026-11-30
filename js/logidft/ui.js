@@ -165,7 +165,9 @@
     }
 
     async function handleFiles(fileList) {
-        const list = Array.from(fileList || []);
+        let list = Array.from(fileList || []);
+        const projectFile = list.find(f => /\.logidft$/i.test(f.name));
+        if (projectFile) { await openProject(projectFile); list = list.filter(f => f !== projectFile); }
         if (list.length === 0) return;
 
         setBusy(true, `Parsing ${list.length} file${list.length > 1 ? 's' : ''}…`);
@@ -934,6 +936,8 @@
             showToast('Downloaded Supporting Information .txt file', 'success');
         },
         'export-csv': () => exportCSV(),
+        'save-project': () => saveProject(),
+        'open-project': () => { const i = $('#projectInput'); if (i) i.click(); },
         'clear-all': () => clearAll(),
         'tab': t => showTab(t.dataset.value),
         'toggle-full': () => setFull(!state.full),
@@ -1148,6 +1152,8 @@
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
         });
         input.addEventListener('change', () => { handleFiles(input.files); input.value = ''; });
+        const projectInput = $('#projectInput');
+        if (projectInput) projectInput.addEventListener('change', () => { openProject(projectInput.files[0]); projectInput.value = ''; });
 
         const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
         let dragDepth = 0;
@@ -1174,6 +1180,117 @@
         };
         root.addEventListener('resize', resizeViewers);
         doc.addEventListener('fullscreenchange', resizeViewers);
+    }
+
+
+    // ------------------------------------------------------------------ projects (save / open)
+
+    const PROJECT_FORMAT = 1;
+    const PROJECT_SETTINGS = ['coordFormat', 'energyFormat', 'unit', 'energyType', 'showValues', 'gridLines', 'lineStyle', 'showRefLine', 'showYAxis', 'showXAxis', 'dotSize', 'minColor', 'tsColor', 'refId'];
+
+    function saveProject() {
+        if (!state.files.length) { showToast('Load some log files first, then save them as a project.', 'info'); return; }
+        const settings = {};
+        PROJECT_SETTINGS.forEach(k => { settings[k] = state.settings[k]; });
+        const project = {
+            app: 'LogiDFT',
+            format: PROJECT_FORMAT,
+            savedAt: new Date().toISOString(),
+            logs: state.logs,
+            species: state.files.map(f => ({ key: f.key, title: f.title, role: f.role, stageLabel: f.stageLabel, view: f.view })),
+            parents: state.parents,
+            edgeStyles: state.edgeStyles,
+            settings
+        };
+        downloadText(JSON.stringify(project), `LogiDFT_project_${stamp()}.logidft`, 'application/json');
+        showToast(`Saved project with ${state.files.length} structure(s).`, 'success');
+    }
+
+    /** Checks an opened project file and returns clean copies; throws an Error with a readable message. */
+    function validateProject(p) {
+        const bad = msg => { throw new Error(msg); };
+        if (!p || typeof p !== 'object' || p.app !== 'LogiDFT' || !Array.isArray(p.logs)) bad('This is not a LogiDFT project file.');
+        if (p.format !== PROJECT_FORMAT) bad('This project was saved by a different version of LogiDFT.');
+        if (p.logs.length === 0 || p.logs.length > 500) bad('The project has no log files, or too many.');
+        const ids = new Set();
+        const num = v => typeof v === 'number' && isFinite(v);
+        const logs = p.logs.map(l => {
+            if (!l || typeof l !== 'object' || typeof l.fileName !== 'string' || typeof l.id !== 'string' || ids.has(l.id)) bad('The project file is damaged.');
+            ids.add(l.id);
+            if (l.program !== 'Gaussian' && l.program !== 'ORCA') bad('The project file is damaged.');
+            if (!Array.isArray(l.atoms) || l.atoms.length > 5000 || !l.atoms.every(a => a && typeof a.symbol === 'string' && num(a.x) && num(a.y) && num(a.z))) bad('The project file is damaged.');
+            if (!Array.isArray(l.warnings)) l.warnings = [];
+            return l;
+        });
+        const species = (Array.isArray(p.species) ? p.species : []).filter(x => x && typeof x.key === 'string').map(x => ({
+            key: x.key,
+            title: typeof x.title === 'string' ? x.title.slice(0, 200) : '',
+            role: x.role === 'balance' ? 'balance' : 'stage',
+            stageLabel: typeof x.stageLabel === 'string' ? x.stageLabel.slice(0, 200) : '',
+            view: Object.assign({}, VIEW_DEFAULTS, x.view && typeof x.view === 'object' ? {
+                style: typeof x.view.style === 'string' ? x.view.style : VIEW_DEFAULTS.style,
+                labels: typeof x.view.labels === 'string' ? x.view.labels : VIEW_DEFAULTS.labels,
+                hideH: !!x.view.hideH,
+                bg: x.view.bg === 'dark' || x.view.bg === 'white' ? x.view.bg : VIEW_DEFAULTS.bg
+            } : {}),
+            viewerOpen: false
+        }));
+        const st = p.settings && typeof p.settings === 'object' ? p.settings : {};
+        const hex = v => (typeof v === 'string' && (v === '' || /^#[0-9a-f]{6}$/i.test(v))) ? v : '';
+        const settings = {};
+        if (st.coordFormat === 'atomic' || st.coordFormat === 'symbol') settings.coordFormat = st.coordFormat;
+        if (['HF', 'E_DFT', 'PLAIN'].includes(st.energyFormat)) settings.energyFormat = st.energyFormat;
+        if (NS.UNITS[st.unit]) settings.unit = st.unit;
+        if (NS.ENERGY_TYPES[st.energyType]) settings.energyType = st.energyType;
+        ['showValues', 'gridLines', 'showRefLine', 'showYAxis', 'showXAxis'].forEach(k => { if (typeof st[k] === 'boolean') settings[k] = st[k]; });
+        if (['solid', 'dashed', 'dotted'].includes(st.lineStyle)) settings.lineStyle = st.lineStyle;
+        if (num(st.dotSize)) settings.dotSize = Math.max(3, Math.min(14, st.dotSize));
+        settings.minColor = hex(st.minColor);
+        settings.tsColor = hex(st.tsColor);
+        settings.refId = typeof st.refId === 'string' ? st.refId.slice(0, 200) : '';
+        const parents = {};
+        if (p.parents && typeof p.parents === 'object') {
+            Object.keys(p.parents).forEach(k => { if (Array.isArray(p.parents[k])) parents[k] = p.parents[k].filter(v => typeof v === 'string'); });
+        }
+        const edgeStyles = {};
+        if (p.edgeStyles && typeof p.edgeStyles === 'object') {
+            Object.keys(p.edgeStyles).forEach(k => {
+                const e = p.edgeStyles[k];
+                if (!e || typeof e !== 'object') return;
+                const o = {};
+                if (typeof e.color === 'string' && /^#[0-9a-f]{6}$/i.test(e.color)) o.color = e.color;
+                if (num(e.width)) o.width = Math.max(0.5, Math.min(8, e.width));
+                if (['solid', 'dashed', 'dotted'].includes(e.style)) o.style = e.style;
+                edgeStyles[k] = o;
+            });
+        }
+        return { logs, species, settings, parents, edgeStyles };
+    }
+
+    async function openProject(file) {
+        if (!file) return;
+        if (file.size > 30 * 1024 * 1024) { showToast('That file is too large to be a LogiDFT project.', 'error'); return; }
+        if (state.files.length && !root.confirm('Opening a project replaces the files that are loaded now. Continue?')) return;
+        let proj;
+        try {
+            proj = validateProject(JSON.parse(await readFileText(file)));
+        } catch (err) {
+            showToast(err instanceof SyntaxError ? 'This is not a LogiDFT project file.' : err.message, 'error');
+            return;
+        }
+        closeAllViewers();
+        state.logs = proj.logs;
+        state.files = proj.species; // carries titles, roles, stage names, view options and the order into rebuildSpecies
+        rebuildSpecies();
+        state.parents = proj.parents;
+        state.edgeStyles = proj.edgeStyles;
+        state.edgeSig = '';
+        Object.assign(state.settings, proj.settings);
+        saveSettings();
+        syncSettingsUI();
+        renderAll();
+        showTab('structures');
+        showToast(`Opened project: ${state.files.length} structure(s).`, 'success');
     }
 
     function init() {
