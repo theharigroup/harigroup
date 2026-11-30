@@ -595,3 +595,16 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app .lt-shell.is-collapsed .lt-menu .tab { justify-content: center; padding: 0; gap: 0; }
 .logidft-app .lt-shell.is-collapsed .lt-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (min-width: 768px) and (max-width: 1023px) { .logidft-app .lt-shell.is-collapsed { grid-template-columns: 56px minmax(0, 1fr); } }
+
+/* Full-screen mode: the work area fills the screen edge to edge (light grey frame); the menu is a slide-over drawer */
+.logidft-app .lt-drawer-backdrop { display: none; }
+.logidft-app.is-full .main.lt-shell { display: block; padding: 0 16px 16px; }
+.logidft-app.is-full .lt-content { gap: 14px; }
+.logidft-app.is-full .lt-side { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; max-height: none; z-index: 260; transform: translateX(-102%); transition: transform .2s ease; box-shadow: 8px 0 24px -8px rgba(15, 23, 42, .35); overflow-y: auto; }
+.logidft-app.is-full.menu-open .lt-side { transform: none; }
+.logidft-app.is-full.menu-open .lt-drawer-backdrop { display: block; position: fixed; inset: 0; z-index: 250; background: rgba(15, 23, 42, .35); }
+.logidft-app.is-full .lt-content .sticky-bar { margin: 0 -16px; padding: 8px 16px; border-left: 0; border-right: 0; }
+.logidft-app.is-full .bar-tools .bar-search { margin-left: 0; }
+.logidft-app.is-full .bar-tools [data-action="toggle-theme"] { margin-left: auto; }
+.logidft-app.is-full .profile-tools { top: 70px; max-height: calc(100vh - 86px); }
+@media (prefers-reduced-motion: reduce) { .logidft-app.is-full .lt-side { transition: none; } }
