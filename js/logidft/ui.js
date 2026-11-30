@@ -769,7 +769,9 @@
             // everything moves to the top: the view tabs into the bar, Project and Options into a toolbar under it
             const menu = $('.lt-menu'), bar = $('.bar-tools'), tools = $('#ltFullTools');
             if (menu && bar) { bar.insertBefore(menu, bar.firstChild); menu.setAttribute('aria-orientation', 'horizontal'); }
-            if (tools) { const pr = $('.lt-project'), op = $('.panel.options'); if (pr) tools.appendChild(pr); if (op) tools.appendChild(op); }
+            const pr = $('.lt-project'), op = $('.panel.options');
+            if (pr && menu && bar) bar.insertBefore(pr, menu.nextSibling); // Project icons join the tab icons in one row
+            if (tools && op) tools.appendChild(op);
             if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen().catch(() => {});
             showTab(state.settings.tab, true);
             app.scrollTop = 0;
