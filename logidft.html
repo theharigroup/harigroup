@@ -27,7 +27,7 @@
 <script src="js/tailwind-config.js"></script>
 <script src="https://unpkg.com/lucide@1.83.0/dist/umd/lucide.min.js" integrity="sha384-+q43d76peVxg8ebEnx/s7wsDPz11/ytrwuJnAfNJMS9asISEDqda+U1CHt9/BpVI" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
-<link href="css/logidft.css?v=16" rel="stylesheet"/>
+<link href="css/logidft.css?v=18" rel="stylesheet"/>
 <script src="https://3dmol.org/build/3Dmol-min.js"></script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-navy-900" data-page="logidft">
@@ -99,23 +99,18 @@
 </section>
 <!-- Main Tool Workspace (LogiDFT app from theharigroup/dft-log-parser) -->
 <section class="logidft-app" data-theme="light">
+<div class="lt-mobile-note" role="note"><i class="fa-solid fa-display"></i><h2>LogiDFT needs a larger screen</h2><p>Please open this page on a desktop, laptop or tablet to use LogiDFT.</p></div>
 <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-<div class="main">
+<div class="main lt-shell">
 
-        <!-- Upload & settings -->
-        <section class="top-grid no-print" aria-label="Upload and options">
-
-            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose or drop DFT log files">
-                <input type="file" id="fileInput" aria-label="Choose DFT log files" multiple accept=".log,.out,.txt,.output" class="visually-hidden">
-                <div class="lt-tags dz-tags"><span class="lt-tag n">Step 1</span><span class="lt-tag">Gaussian</span><span class="lt-tag">ORCA</span></div>
-                <div class="dropzone-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
-                <h3>Drop your DFT calculation log files here</h3>
-                <p>Load each frequency log together with its single-point log (e.g. <code>name.log</code> + <code>name_sp.log</code>) — they are paired automatically and G = HF(sp) + thermal correction.</p>
-                <p class="privacy-note"><i class="fa-solid fa-lock"></i> Files are parsed locally in your browser &mdash; nothing is uploaded.</p>
-                <span class="btn btn-primary"><i class="fa-solid fa-folder-open"></i> Browse log files</span>
-                <div class="dropzone-busy" aria-hidden="true"><span class="spinner"></span><span id="busyText">Parsing…</span></div>
-            </div>
-
+        <aside class="lt-side no-print" aria-label="Menu and options">
+            <nav class="lt-menu" role="tablist" aria-orientation="vertical" aria-label="Views">
+                <div class="lt-menu-h">Menu</div>
+                <button type="button" role="tab" class="tab" data-action="tab" data-value="files" aria-selected="false"><i class="fa-solid fa-upload"></i> Upload &amp; Options</button>
+                <button type="button" role="tab" class="tab" data-action="tab" data-value="structures" aria-selected="true"><i class="fa-solid fa-cube"></i> Structures</button>
+                <button type="button" role="tab" class="tab" data-action="tab" data-value="table" aria-selected="false"><i class="fa-solid fa-table"></i> Energy Table</button>
+                <button type="button" role="tab" class="tab" data-action="tab" data-value="profile" aria-selected="false"><i class="fa-solid fa-chart-line"></i> Energy Profile</button>
+            </nav>
             <div class="panel options">
                 <div class="lt-tags"><span class="lt-tag n">Options</span></div>
                 <h3 class="panel-title"><i class="fa-solid fa-sliders"></i> Parsing &amp; Output Options</h3>
@@ -161,24 +156,30 @@
                     <button type="button" class="btn btn-danger" data-action="clear-all"><i class="fa-solid fa-trash-can"></i> Clear All</button>
                 </div>
             </div>
-        </section>
-
-        <!-- Sticky bar: file information (left, once files are loaded) + view tabs and Copy all SI text (right) -->
+        </aside>
+        <div class="lt-content">
         <div id="stickyBar" class="sticky-bar no-print">
-            <nav class="tabs" role="tablist" aria-label="Views">
-                <button type="button" role="tab" class="tab full-only" data-action="tab" data-value="files" aria-selected="false"><i class="fa-solid fa-upload"></i> Upload &amp; Options</button>
-                <button type="button" role="tab" class="tab" data-action="tab" data-value="structures" aria-selected="true"><i class="fa-solid fa-cube"></i> Structures</button>
-                <button type="button" role="tab" class="tab" data-action="tab" data-value="table" aria-selected="false"><i class="fa-solid fa-table"></i> Energy Table</button>
-                <button type="button" role="tab" class="tab" data-action="tab" data-value="profile" aria-selected="false"><i class="fa-solid fa-chart-line"></i> Energy Profile</button>
+            <div class="bar-tools">
                 <div class="search bar-search hidden" id="barSearch">
 <i class="fa-solid fa-magnifying-glass"></i>
 <input type="search" id="filterInput" placeholder="Filter structures by name…" aria-label="Filter structures by name" autocomplete="off">
 </div>
-                <button type="button" class="btn btn-success sticky-only" id="stickyCopyAll" data-action="copy-all"><i class="fa-regular fa-copy"></i> Copy All SI Text</button>
                 <button type="button" class="btn icon-btn full-only" data-action="toggle-theme" aria-label="Toggle light / dark theme" title="Toggle light / dark theme"><i class="theme-icon fa-solid fa-moon"></i></button>
                 <button type="button" class="btn icon-btn full-only" data-action="toggle-full" aria-label="Exit full-screen mode" title="Exit full-screen mode"><i class="fa-solid fa-compress"></i></button>
-            </nav>
+            </div>
         </div>
+        <section class="top-grid no-print" aria-label="Upload files">
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose or drop DFT log files">
+                <input type="file" id="fileInput" aria-label="Choose DFT log files" multiple accept=".log,.out,.txt,.output" class="visually-hidden">
+                <div class="lt-tags dz-tags"><span class="lt-tag n">Step 1</span><span class="lt-tag">Gaussian</span><span class="lt-tag">ORCA</span></div>
+                <div class="dropzone-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                <h3>Drop your DFT calculation log files here</h3>
+                <p>Load each frequency log together with its single-point log (e.g. <code>name.log</code> + <code>name_sp.log</code>) — they are paired automatically and G = HF(sp) + thermal correction.</p>
+                <p class="privacy-note"><i class="fa-solid fa-lock"></i> Files are parsed locally in your browser &mdash; nothing is uploaded.</p>
+                <span class="btn btn-primary"><i class="fa-solid fa-folder-open"></i> Browse log files</span>
+                <div class="dropzone-busy" aria-hidden="true"><span class="spinner"></span><span id="busyText">Parsing…</span></div>
+            </div>
+        </section>
 
         <!-- Minor summary line -->
             <div id="summaryBanner" class="summary summary-minor hidden" aria-label="Summary">
@@ -300,6 +301,7 @@
                 <p>Load log files to see their energies side by side.</p>
             </div>
         </section>
+        </div>
     </div>
 <div id="toast" class="toast" role="status" aria-live="polite">
         <i id="toastIcon" class="fa-solid fa-circle-check"></i>
@@ -320,7 +322,7 @@
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=4"></script>
 <script src="js/logidft/profile.js?v=7"></script>
-<script src="js/logidft/ui.js?v=12"></script>
+<script src="js/logidft/ui.js?v=13"></script>
 <script src="js/logidft/app.js?v=3"></script>
 <hr style="border: none; border-top: 3px solid; border-image: linear-gradient(90deg, #2563eb, #10b981, #f59e0b, #ef4444, #10b981, #2563eb) 1; width: 100%; margin: 0;"/>
 <footer class="relative overflow-hidden bg-navy-950 text-slate-400 text-xs border-t border-slate-800 py-7 mt-auto">

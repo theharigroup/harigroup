@@ -741,7 +741,11 @@
 
     function showTab(name, skipSave) {
         if (!['structures', 'profile', 'table', 'files'].includes(name)) name = 'structures';
-        if (name === 'files' && !state.full) name = 'structures';
+        if (name === 'files' && !state.full) {
+            name = 'structures';
+            const dz = !skipSave && $('#dropzone');
+            if (dz) { dz.scrollIntoView({ behavior: 'smooth', block: 'center' }); dz.focus({ preventScroll: true }); }
+        }
         state.settings.tab = name;
         $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.value === name)));
         const sb = $('#stickyBar'); if (sb) sb.dataset.tab = name;
