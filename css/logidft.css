@@ -546,6 +546,7 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app .dropzone p { line-height: 1.7; }
 .logidft-app .dropzone .privacy-note { margin-top: 4px; }
 .logidft-app .dropzone .dz-hint { font-size: 13px; color: var(--muted); }
+.logidft-app #resultsContainer:empty { display: none; }
 
 /* Energy profile: chart on the left, all tools in a box on the right (like the left menu) */
 .logidft-app .profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
