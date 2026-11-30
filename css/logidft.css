@@ -577,3 +577,21 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app .lt-project .lt-menu-h { padding-top: 0; }
 .logidft-app .lt-project-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .logidft-app .lt-project-btns .btn { justify-content: center; padding-left: 8px; padding-right: 8px; font-size: 12.5px; white-space: nowrap; }
+
+/* Collapsible left menu */
+.logidft-app .lt-side-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 0 18px; }
+.logidft-app .lt-side-head .lt-menu-h { padding: 0; }
+.logidft-app .lt-menu { padding-top: 6px; }
+.logidft-app .lt-toggle { width: 30px; height: 30px; display: inline-grid; place-items: center; background: transparent; border: 1px solid var(--border); color: var(--muted); }
+.logidft-app .lt-toggle:hover { background: var(--surface-2); color: var(--text); }
+.logidft-app .lt-shell.is-collapsed { grid-template-columns: 56px minmax(0, 1fr); }
+.logidft-app .lt-shell.is-collapsed .lt-side { overflow: hidden; }
+.logidft-app .lt-shell.is-collapsed .lt-side-head { justify-content: center; padding: 10px 0 0; }
+.logidft-app .lt-shell.is-collapsed .lt-side-head .lt-menu-h,
+.logidft-app .lt-shell.is-collapsed .lt-project,
+.logidft-app .lt-shell.is-collapsed .lt-side .panel.options { display: none; }
+.logidft-app .lt-shell.is-collapsed .lt-toggle i { transform: rotate(180deg); }
+.logidft-app .lt-shell.is-collapsed .lt-menu { padding: 6px 4px 8px; border-bottom: 0; }
+.logidft-app .lt-shell.is-collapsed .lt-menu .tab { justify-content: center; padding: 0; gap: 0; }
+.logidft-app .lt-shell.is-collapsed .lt-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-width: 768px) and (max-width: 1023px) { .logidft-app .lt-shell.is-collapsed { grid-template-columns: 56px minmax(0, 1fr); } }

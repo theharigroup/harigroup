@@ -27,7 +27,7 @@
 <script src="js/tailwind-config.js"></script>
 <script src="https://unpkg.com/lucide@1.83.0/dist/umd/lucide.min.js" integrity="sha384-+q43d76peVxg8ebEnx/s7wsDPz11/ytrwuJnAfNJMS9asISEDqda+U1CHt9/BpVI" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
-<link href="css/logidft.css?v=26" rel="stylesheet"/>
+<link href="css/logidft.css?v=27" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-navy-900" data-page="logidft">
@@ -103,13 +103,13 @@
 <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 <div class="main lt-shell">
 
-        <aside class="lt-side no-print" aria-label="Menu and options">
+        <aside class="lt-side no-print" id="ltSide" aria-label="Menu and options">
+            <div class="lt-side-head"><span class="lt-menu-h">Menu</span><button type="button" class="lt-toggle" id="sideToggle" data-action="toggle-side" aria-expanded="true" aria-controls="ltSide" aria-label="Hide menu" title="Hide menu ( [ )"><i class="fa-solid fa-angles-left"></i></button></div>
             <nav class="lt-menu" role="tablist" aria-orientation="vertical" aria-label="Views">
-                <div class="lt-menu-h">Menu</div>
-                <button type="button" role="tab" class="tab" data-action="tab" data-value="files" aria-selected="false"><i class="fa-solid fa-upload"></i> Upload Files</button>
-                <button type="button" role="tab" class="tab" data-action="tab" data-value="structures" aria-selected="true"><i class="fa-solid fa-cube"></i> Structures</button>
-                <button type="button" role="tab" class="tab" data-action="tab" data-value="table" aria-selected="false"><i class="fa-solid fa-table"></i> Energy Table</button>
-                <button type="button" role="tab" class="tab" data-action="tab" data-value="profile" aria-selected="false"><i class="fa-solid fa-chart-line"></i> Energy Profile</button>
+                <button type="button" role="tab" aria-label="Upload Files" title="Upload Files" class="tab" data-action="tab" data-value="files" aria-selected="false"><i class="fa-solid fa-upload"></i><span class="lt-label">Upload Files</span></button>
+                <button type="button" role="tab" aria-label="Structures" title="Structures" class="tab" data-action="tab" data-value="structures" aria-selected="true"><i class="fa-solid fa-cube"></i><span class="lt-label">Structures</span></button>
+                <button type="button" role="tab" aria-label="Energy Table" title="Energy Table" class="tab" data-action="tab" data-value="table" aria-selected="false"><i class="fa-solid fa-table"></i><span class="lt-label">Energy Table</span></button>
+                <button type="button" role="tab" aria-label="Energy Profile" title="Energy Profile" class="tab" data-action="tab" data-value="profile" aria-selected="false"><i class="fa-solid fa-chart-line"></i><span class="lt-label">Energy Profile</span></button>
             </nav>
             <div class="lt-project no-print">
                 <div class="lt-menu-h">Project</div>
@@ -327,7 +327,7 @@
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=4"></script>
 <script src="js/logidft/profile.js?v=7"></script>
-<script src="js/logidft/ui.js?v=15"></script>
+<script src="js/logidft/ui.js?v=16"></script>
 <script src="js/logidft/app.js?v=3"></script>
 <hr style="border: none; border-top: 3px solid; border-image: linear-gradient(90deg, #2563eb, #10b981, #f59e0b, #ef4444, #10b981, #2563eb) 1; width: 100%; margin: 0;"/>
 <footer class="relative overflow-hidden bg-navy-950 text-slate-400 text-xs border-t border-slate-800 py-7 mt-auto">
