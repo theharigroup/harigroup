@@ -547,3 +547,27 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app .dropzone .privacy-note { margin-top: 4px; }
 .logidft-app .dropzone .dz-hint { font-size: 13px; color: var(--muted); }
 .logidft-app #resultsContainer:empty { display: none; }
+
+/* Energy profile: chart on the left, all tools in a box on the right (like the left menu) */
+.logidft-app .profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
+.logidft-app .profile-main { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.logidft-app .profile-tools { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(15, 23, 42, .06); padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.logidft-app .profile-tools .pt-group { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+.logidft-app .profile-tools .pt-group:first-of-type { border-top: 0; padding-top: 0; }
+.logidft-app .profile-tools .pt-h { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.logidft-app .profile-tools .field-inline { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
+.logidft-app .profile-tools .field-inline select { width: 100%; }
+.logidft-app .profile-tools .field-inline input[type="range"] { width: 100%; }
+.logidft-app .profile-tools .pt-checks { display: flex; flex-direction: column; gap: 8px; }
+.logidft-app .profile-tools .pt-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.logidft-app .profile-tools .pt-colors .field-inline { flex-direction: row; align-items: center; justify-content: space-between; }
+.logidft-app .profile-tools .pt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.logidft-app .profile-tools .btn { justify-content: center; }
+.logidft-app .profile-tools .ps-edge { grid-template-columns: minmax(0, 1fr) 34px 54px; }
+.logidft-app .profile-tools .ps-edge select { grid-column: 1 / -1; }
+.logidft-app.is-full .profile-tools { top: 16px; max-height: calc(100vh - 32px); }
+@media (min-width: 768px) and (max-width: 1023px) { .logidft-app .profile-grid { grid-template-columns: minmax(0, 1fr) 240px; gap: 14px; } }
+.logidft-app .profile-tools .ps-edge input[type="number"] { width: 100%; }
+.logidft-app .profile-tools label[for="dotSize"] { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; align-items: center; }
+.logidft-app .profile-tools label[for="dotSize"] #dotSizeVal { grid-row: 1; grid-column: 2; }
+.logidft-app .profile-tools label[for="dotSize"] input[type="range"] { grid-row: 2; grid-column: 1 / -1; }
