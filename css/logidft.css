@@ -657,3 +657,10 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app.is-full .lt-fulltools .lt-project-btns .btn { width: 42px; height: 32px; padding: 0; gap: 0; justify-content: center; }
 .logidft-app.is-full .bar-tools .lt-menu .lt-label,
 .logidft-app.is-full .lt-fulltools .lt-project-btns .lt-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Full screen: tab icons and project icons share one row */
+.logidft-app.is-full .bar-tools .lt-project { order: 0; display: flex; align-items: center; padding: 0 0 0 12px; margin-left: 4px; border: 0; border-left: 1px solid var(--border); }
+.logidft-app.is-full .bar-tools .lt-project .lt-menu-h { display: none; }
+.logidft-app.is-full .bar-tools .lt-project-btns { display: flex; gap: 6px; }
+.logidft-app.is-full .bar-tools .lt-project-btns .btn { width: 42px; height: 36px; padding: 0; gap: 0; justify-content: center; }
+.logidft-app.is-full .bar-tools .lt-project-btns .lt-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
