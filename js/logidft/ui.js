@@ -937,6 +937,7 @@
         },
         'export-csv': () => exportCSV(),
         'save-project': () => saveProject(),
+        'toggle-side': () => setSide(!$('.lt-shell').classList.contains('is-collapsed')),
         'open-project': () => { const i = $('#projectInput'); if (i) i.click(); },
         'clear-all': () => clearAll(),
         'tab': t => showTab(t.dataset.value),
@@ -1293,9 +1294,41 @@
         showToast(`Opened project: ${state.files.length} structure(s).`, 'success');
     }
 
+    // ------------------------------------------------------------------ collapsible left menu
+
+    const SIDE_KEY = 'logidft.site.sidebar.v1';
+
+    function setSide(collapsed, skipSave) {
+        const shell = $('.lt-shell');
+        if (!shell) return;
+        shell.classList.toggle('is-collapsed', collapsed);
+        const btn = $('#sideToggle');
+        if (btn) {
+            btn.setAttribute('aria-expanded', String(!collapsed));
+            btn.setAttribute('aria-label', collapsed ? 'Show menu' : 'Hide menu');
+            btn.title = collapsed ? 'Show menu ( [ )' : 'Hide menu ( [ )';
+        }
+        if (!skipSave) { try { root.localStorage.setItem(SIDE_KEY, collapsed ? '1' : '0'); } catch (e) { /* ignore */ } }
+        state.viewers.forEach(v => { if (v && v.resize) v.resize(); });
+        root.dispatchEvent(new Event('resize'));
+    }
+
+    function initSide() {
+        let saved = false;
+        try { saved = root.localStorage.getItem(SIDE_KEY) === '1'; } catch (e) { /* ignore */ }
+        if (saved) setSide(true, true);
+        doc.addEventListener('keydown', e => {
+            if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey) return;
+            const t = e.target;
+            if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+            setSide(!$('.lt-shell').classList.contains('is-collapsed'));
+        });
+    }
+
     function init() {
         applyTheme();
         bindEvents();
+        initSide();
         syncSettingsUI();
         renderAll();
     }
