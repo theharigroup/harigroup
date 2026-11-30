@@ -624,3 +624,20 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app.is-full .profile-tools .pt-h { display: none; }
 .logidft-app.is-full .profile-tools .pt-actions { display: flex; gap: 8px; margin-left: auto; padding-top: 0; border-top: 0; }
 .logidft-app.is-full .profile-tools .ps-paths .ps-list { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; width: 440px; max-width: 80vw; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 24px -8px rgba(15, 23, 42, .35); padding: 10px; margin-top: 0; }
+
+/* Full screen: the view tabs sit in the top bar (left); Options and Project open in the drawer */
+.logidft-app .lt-h-full { display: none; }
+.logidft-app.is-full .lt-h-normal { display: none; }
+.logidft-app.is-full .lt-h-full { display: inline; }
+.logidft-app.is-full .bar-tools { gap: 8px; flex-wrap: wrap; }
+.logidft-app.is-full .bar-tools .lt-menu { order: 0; display: flex; gap: 6px; padding: 0; border: 0; }
+.logidft-app.is-full .bar-tools .lt-menu .tab { width: auto; height: 36px; padding: 0 14px; border: 1px solid #cbd5e1; background: #fff; color: #334155; border-left-width: 1px; }
+.logidft-app.is-full .bar-tools .lt-menu .tab i { color: #64748b; }
+.logidft-app.is-full .bar-tools .lt-menu .tab:hover { border-color: #263A67; color: #263A67; background: #fff; }
+.logidft-app.is-full .bar-tools .lt-menu .tab[aria-selected="true"] { background: #263A67; border-color: #263A67; color: #fff; }
+.logidft-app.is-full .bar-tools .lt-menu .tab[aria-selected="true"] i { color: #facc15; }
+.logidft-app[data-theme="dark"].is-full .bar-tools .lt-menu .tab { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+.logidft-app.is-full .bar-tools .bar-search { order: 1; margin-left: 12px; }
+.logidft-app.is-full .bar-tools [data-action="toggle-drawer"] { order: 2; margin-left: auto; }
+.logidft-app.is-full .bar-tools [data-action="toggle-theme"] { order: 3; margin-left: 0; }
+.logidft-app.is-full .bar-tools [data-action="toggle-full"] { order: 4; }
