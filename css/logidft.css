@@ -516,7 +516,8 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app .lt-side .panel.options { border: 0; box-shadow: none; background: transparent; padding: 14px 14px 16px; }
 .logidft-app .lt-side .options .panel-actions { flex-wrap: wrap; }
 .logidft-app .lt-side .options .panel-actions .btn-success { flex: 1 1 100%; }
-.logidft-app .lt-side .options .panel-actions .btn-danger { flex: 1 1 100%; }
+.logidft-app .lt-side .options .panel-actions .btn-icon { flex: 0 0 auto; }
+.logidft-app .lt-side .options .panel-actions .btn-danger { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 .logidft-app .lt-side .options .field-row { flex-direction: column; }
 .logidft-app .lt-side .options .field-narrow { flex: 1 1 auto; }
 .logidft-app .lt-menu { padding: 10px; border-bottom: 1px solid var(--border); }
