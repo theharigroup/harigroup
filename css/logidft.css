@@ -530,7 +530,7 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app .lt-content .top-grid { grid-template-columns: 1fr; }
 .logidft-app .bar-tools { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; }
 .logidft-app:not(.is-full) .sticky-bar:has(#barSearch.hidden) { display: none; }
-.logidft-app.is-full .lt-side { top: 16px; max-height: calc(100vh - 32px); }
+.logidft-app.is-full .lt-side { top: 20px; max-height: calc(100vh - 40px); }
 .logidft-app.is-full .lt-content .sticky-bar { margin: 0; padding: 8px 12px; }
 @media (min-width: 768px) and (max-width: 1023px) { .logidft-app .main.lt-shell { grid-template-columns: 232px minmax(0, 1fr); gap: 14px; } }
 @media (max-width: 767px) {
@@ -597,7 +597,7 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 @media (min-width: 768px) and (max-width: 1023px) { .logidft-app .lt-shell.is-collapsed { grid-template-columns: 56px minmax(0, 1fr); } }
 
 /* Full-screen mode: the work area fills the screen edge to edge (light grey frame); the menu stays docked and open */
-.logidft-app.is-full .main.lt-shell { padding: 0 16px 16px; align-items: start; }
+.logidft-app.is-full .main.lt-shell { padding: 20px 16px 16px; align-items: start; }
 .logidft-app.is-full .lt-content { gap: 14px; }
 .logidft-app.is-full .bar-tools .bar-search { margin-left: 0; }
 .logidft-app.is-full .bar-tools [data-action="toggle-theme"] { margin-left: auto; }
@@ -610,3 +610,15 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app .lt-brand-name span { color: #d4a40a; }
 .logidft-app[data-theme="dark"] .lt-brand-name { color: #e2e8f0; }
 @media (max-width: 767px) { .logidft-app .lt-brand { display: none !important; } }
+
+/* Full screen: breathing room above the left menu and the top bar */
+.logidft-app.is-full .lt-content .sticky-bar { top: 20px; box-shadow: 0 -20px 0 0 var(--bg), 0 6px 16px -8px rgba(15, 23, 42, .25); }
+.logidft-app.is-full .profile-tools { top: 80px; max-height: calc(100vh - 100px); }
+/* Energy Profile tools panel: hide / show */
+.logidft-app .profile-tools .pt-head { display: flex; align-items: center; justify-content: space-between; }
+.logidft-app .profile-grid.tools-hidden { grid-template-columns: minmax(0, 1fr) 48px; }
+.logidft-app .profile-grid.tools-hidden .profile-tools { padding: 8px; overflow: hidden; }
+.logidft-app .profile-grid.tools-hidden .profile-tools > :not(.pt-head) { display: none; }
+.logidft-app .profile-grid.tools-hidden .pt-head { flex-direction: column; gap: 10px; }
+.logidft-app .profile-grid.tools-hidden .pt-head .lt-tag { writing-mode: vertical-rl; padding: 8px 4px; }
+.logidft-app .profile-grid.tools-hidden .lt-toggle i { transform: rotate(180deg); }
