@@ -1,37 +1,10 @@
-/* Lab cleaning rota page (uses the booking portal styles in booking.css) */
-.cl-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:4px}
-.cl-two>*{min-width:0}
-.cl-lab{display:inline-block;padding:2px 8px;margin-right:6px;font-weight:800;font-size:12px;letter-spacing:.02em;background:#e7ecf3;color:#263a67}
-.cl-tag{display:inline-block;padding:3px 9px;font-size:11px;font-weight:800;letter-spacing:.05em;border:1px solid;white-space:nowrap}
-.cl-tag.ok{color:#047857;border-color:#6ee7b7;background:#ecfdf5}.cl-tag.pen{color:#b45309;border-color:#fcd34d;background:#fffbeb}
-.cl-tag.bad{color:#b91c1c;border-color:#fca5a5;background:#fef2f2}.cl-tag.up{color:#475569;border-color:#cbd5e1;background:#f8fafc}
-.cl-mine{padding:18px;border-bottom:1px solid #e2e8f0}.cl-mine:last-child{border-bottom:0}
-.cl-mine .dt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#64748b;font-weight:600}
-.cl-mine .pl{font-size:26px;font-weight:800;color:#263a67;margin:8px 0 4px;line-height:1.2;overflow-wrap:anywhere}
-.cl-mine .dl{font-size:13px;color:#475569;margin-bottom:14px}.cl-mine .dl b.bad{color:#b91c1c}
-.cl-mine .bk-btn{height:50px;font-size:15px;padding:0 24px}
-.cl-empty{padding:26px 18px;color:#475569;font-size:14px;line-height:1.7}
-.cl-empty b{color:#263a67}
-.cl-labs{display:grid;grid-template-columns:1fr 1fr;gap:0}
-.cl-labs>div+div{border-left:1px solid #e2e8f0}
-.cl-labs h3{margin:0;padding:12px 18px;font-size:14px;color:#263a67;background:#f8fafc;border-bottom:1px solid #e2e8f0}
-table.cl-t{width:100%;border-collapse:collapse}
-table.cl-t th{text-align:left;padding:9px 18px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;border-bottom:1px solid #e2e8f0}
-table.cl-t td{padding:11px 18px;border-top:1px solid #e2e8f0;font-size:13.5px;vertical-align:middle}
-table.cl-t tr.me td{background:#fffbeb}table.cl-t tr.me td:first-child{box-shadow:inset 3px 0 #facc15}
-table.cl-t td .mut{color:#64748b;font-size:12px}
-.cl-hist{width:100%;border-collapse:collapse}
-.cl-hist td{padding:11px 18px;border-top:1px solid #e2e8f0;font-size:13.5px}.cl-hist tr:first-child td{border-top:0}
-.cl-hist .d{color:#64748b;white-space:nowrap}
+/* Lab cleaning portal: only what booking.css does not already provide (everything else uses the bk-* classes) */
+.cl-ph{display:grid;place-items:center;font-weight:800;font-size:13px;color:#263a67;letter-spacing:.02em}
+.bk-tab .cl-ph{width:84px;height:64px}
+.bk-pill.a{background:#fef3c7;color:#92400e}
+.bk-pill.r{background:#fee2e2;color:#991b1b}
+.bk-m tr.me td{background:#fffbeb}.bk-m tr.me td:first-child{box-shadow:inset 3px 0 #facc15}
+.bk-item .row{gap:8px;flex-wrap:wrap}
 .cl-set{display:grid;gap:18px;max-width:760px;padding-bottom:70px}
-.cl-hrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #e2e8f0;font-size:13.5px}
-.cl-prow{display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid #e2e8f0}
-.cl-prow .nm{flex:1;font-weight:600;color:#263a67;overflow-wrap:anywhere}.cl-prow.off .nm{color:#94a3b8;text-decoration:line-through}
-.cl-sec{padding:11px 18px;background:#f8fafc;font-weight:800;color:#263a67;font-size:13px;border-top:1px solid #e2e8f0}
-.cl-sec:first-child{border-top:0}
-.bk-m select,.bk-m input[type=date]{height:32px;border:1px solid #cbd5e1;font:inherit;font-size:13px;padding:0 6px;background:#fff;max-width:140px}
-@media (max-width:860px){.cl-two{grid-template-columns:1fr}.cl-labs{grid-template-columns:1fr}.cl-labs>div+div{border-left:0;border-top:1px solid #e2e8f0}.cl-mine .pl{font-size:22px}table.cl-t th,table.cl-t td{padding:10px 14px}.cl-mine .bk-btn{width:100%}}
-#v-adm table.bk-m th,#v-adm table.bk-m td{padding:10px 8px}
-#v-adm table.bk-m td:first-child{min-width:140px}
-#v-adm table.bk-m th:last-child,#v-adm table.bk-m td:last-child{width:auto}
-.bk-m select{max-width:92px}.bk-m input[type=date]{max-width:128px}
+.cl-hrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #e2e8f0;font-size:13px}
+@media (max-width:560px){.bk-tab .cl-ph{width:64px;height:50px}}
