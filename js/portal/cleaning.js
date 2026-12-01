@@ -34,7 +34,7 @@
   let client = null, session = null, me = null;
   let settings = { clean_dow: 6, group_email: '' }, holidays = [], places = [], members = [];
   let asg = [], myHist = [], dates = [], dIdx = -1;
-  let curLab = '', view = 'out', pane = 'plc', editingPlace = null, editingMember = null, pAct = true;
+  let moves = [], curLab = '', view = 'out', pane = 'plc', editingPlace = null, editingMember = null, pAct = true;
 
   function say(id, text, kind) { const el = $(id); if (!el) return; el.className = 'bk-msg' + (text ? ' ' + (kind || 'err') : ''); el.textContent = text || ''; }
   const errText = e => (e && e.message) ? e.message : 'Something went wrong. Please try again.';
@@ -131,13 +131,14 @@
   }
 
   async function loadCommon() {
-    const [s, h, p] = await Promise.all([
+    const [s, h, p, mv] = await Promise.all([
       client.from('cl_settings').select('*').eq('id', 1).maybeSingle(),
       client.from('cl_holidays').select('*').order('day'),
-      client.from('cl_places').select('*').order('lab').order('sort_order').order('name')
+      client.from('cl_places').select('*').order('lab').order('sort_order').order('name'),
+      client.from('cl_moves').select('*').order('to_day')
     ]);
     if (s.data) settings = s.data;
-    holidays = h.data || []; places = p.data || [];
+    holidays = h.data || []; places = p.data || []; moves = mv.data || [];
     await loadAsg();
   }
   async function loadAsg() {
@@ -152,12 +153,19 @@
     dIdx = dates.findIndex(d => d >= t); if (dIdx < 0) dIdx = dates.length - 1;
   }
 
-  // next cleaning date: the saved weekday, skipping holidays (same rule as the database)
-  function nextCleaning() {
-    const hs = new Set(holidays.map(x => x.day)), t = todayIST();
-    for (let i = 0; i <= 40; i++) { const d = addDays(t, i); if (dowOf(d) === settings.clean_dow && !hs.has(d)) return d; }
-    return null;
+  // upcoming cleaning dates: the saved weekday minus holidays and moved-away dates, plus dates moved to (same rule as the database)
+  function upcomingDays(n) {
+    const hs = new Set(holidays.map(x => x.day)), t = todayIST(), out = [];
+    for (let i = 0; i <= 90 && out.length < n; i++) {
+      const d = addDays(t, i); if (hs.has(d)) continue;
+      const mv = moves.find(m => m.to_day === d);
+      if (mv) out.push({ d, from: mv.from_day, note: mv.note });
+      else if (i <= 40 && dowOf(d) === settings.clean_dow && !moves.some(m => m.from_day === d)) out.push({ d });
+    }
+    return out;
   }
+  const nextCleaning = () => (upcomingDays(1)[0] || {}).d || null;
+  const movedFrom = d => { const m = moves.find(x => x.to_day === d); return m ? m.from_day : null; };
 
   // ---------- status (same pill style as the member status in booking) ----------
   function statusOf(a) {
@@ -242,7 +250,7 @@
       return;
     }
     $('sc-h').textContent = 'Lab ' + curLab + ' · ' + DAYFULL[dowOf(d)];
-    $('sc-sub').textContent = dmy(d) + ' · drawn automatically, deadline 12:00 noon';
+    $('sc-sub').textContent = dmy(d) + ' · drawn automatically, deadline 12:00 noon' + (movedFrom(d) ? ' · rescheduled from ' + dmy(movedFrom(d)) : '');
     const r = asg.filter(a => a.clean_date === d && a.lab === curLab);
     $('sc').innerHTML = '<thead><tr><th>Place</th><th>Person</th><th>Status</th></tr></thead><tbody>' + (r.length
       ? r.map(a => '<tr' + (a.member_email === me.email ? ' class="me"' : '') + '><td><b>' + esc(a.place_name) + '</b></td><td>' + esc(a.member_name) + '</td><td>' + tag(statusOf(a)) + '</td></tr>').join('')
@@ -365,11 +373,43 @@
     $('g-email').value = settings.group_email || '';
     const nd = nextCleaning();
     $('s-next').textContent = nd ? 'Next cleaning: ' + fmtLong(nd) + '. Places are drawn automatically on ' + fmtDay(addDays(nd, -2)) + ' at 6:00 PM.' : '';
-    renderHolidays();
+    renderUpcoming(); renderHolidays();
   }
+  let mvFrom = null;
+  function renderUpcoming() {
+    const up = upcomingDays(6);
+    $('ulist').innerHTML = up.length ? up.map(u => '<div class="cl-hrow"><span><b>' + esc(dmyd(u.d)) + '</b>' + (u.from ? ' · rescheduled from ' + esc(dmy(u.from)) + (u.note ? ' (' + esc(u.note) + ')' : '') : '') + '</span><span style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="bk-btn line sm" type="button" data-ur="' + esc(u.d) + '">Reschedule</button>' +
+      (u.from ? '<button class="bk-btn line sm" type="button" data-uu="' + esc(u.d) + '">Put Back</button>' : '') +
+      '<button class="bk-btn line sm" type="button" data-uc="' + esc(u.d) + '">Cancel</button></span></div>').join('') : '<div class="bk-hint">No upcoming cleaning day. Save the cleaning weekday above.</div>';
+    $('ulist').querySelectorAll('[data-ur]').forEach(b => b.addEventListener('click', () => { mvFrom = b.dataset.ur; $('u-mvt').textContent = 'Move the cleaning of ' + dmyd(mvFrom) + ' to:'; $('u-to').value = ''; $('u-note').value = ''; $('u-mv').hidden = false; say('u-msg', ''); }));
+    $('ulist').querySelectorAll('[data-uc]').forEach(b => b.addEventListener('click', async () => {
+      const d = b.dataset.uc;
+      if (!confirm('Cancel the cleaning on ' + dmyd(d) + '? Nothing is drawn or emailed for that day. Cleaning continues on the usual day the week after.')) return;
+      const r = await client.from('cl_holidays').insert({ day: d, note: 'Cancelled' });
+      if (r.error) return say('u-msg', errText(r.error));
+      holidays.push({ day: d, note: 'Cancelled' }); holidays.sort((x, y) => x.day < y.day ? -1 : 1);
+      $('u-mv').hidden = true; say('u-msg', 'Cleaning on ' + dmyd(d) + ' is cancelled.', 'ok'); renderSettings(); await client.rpc('cl_sync');
+    }));
+    $('ulist').querySelectorAll('[data-uu]').forEach(b => b.addEventListener('click', async () => {
+      const r = await client.rpc('cl_unmove_day', { p_to: b.dataset.uu });
+      if (r.error) return say('u-msg', errText(r.error));
+      await reloadMoves(); $('u-mv').hidden = true; say('u-msg', 'Put back on the usual day.', 'ok'); renderSettings(); await client.rpc('cl_sync');
+    }));
+  }
+  async function reloadMoves() { const r = await client.from('cl_moves').select('*').order('to_day'); moves = r.data || []; await loadAsg(); }
+  $('u-x').addEventListener('click', () => { $('u-mv').hidden = true; });
+  $('u-go').addEventListener('click', async () => {
+    const to = $('u-to').value; if (!to) return say('u-msg', 'Choose the new date.');
+    $('u-go').disabled = true;
+    const r = await client.rpc('cl_reschedule_day', { p_from: mvFrom, p_to: to, p_note: $('u-note').value.trim() || null });
+    $('u-go').disabled = false;
+    if (r.error) return say('u-msg', errText(r.error));
+    await reloadMoves(); $('u-mv').hidden = true; say('u-msg', 'Cleaning moved to ' + dmyd(to) + '.', 'ok'); renderSettings(); await client.rpc('cl_sync');
+  });
   function renderHolidays() {
     const t = todayIST(), up = holidays.filter(h => h.day >= t);
-    $('hlist').innerHTML = up.length ? up.map(h => '<div class="cl-hrow"><span><b>' + esc(fmtLong(h.day)) + '</b>' + (h.note ? ' · ' + esc(h.note) : '') + '</span><button class="bk-btn line sm" type="button" data-hd="' + esc(h.day) + '">Remove</button></div>').join('') : '<div class="bk-hint">No upcoming holidays.</div>';
+    $('hlist').innerHTML = up.length ? up.map(h => '<div class="cl-hrow"><span><b>' + esc(fmtLong(h.day)) + '</b>' + (h.note ? ' · ' + esc(h.note) : '') + '</span><button class="bk-btn line sm" type="button" data-hd="' + esc(h.day) + '">Restore</button></div>').join('') : '<div class="bk-hint">No cancelled days or holidays ahead.</div>';
     $('hlist').querySelectorAll('[data-hd]').forEach(b => b.addEventListener('click', async () => {
       const r = await client.from('cl_holidays').delete().eq('day', b.dataset.hd);
       if (r.error) return say('h-msg', errText(r.error));
