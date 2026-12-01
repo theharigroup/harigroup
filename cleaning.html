@@ -10,7 +10,7 @@
 <link href="https://cdn-icons-png.flaticon.com/512/9183/9183391.png" rel="icon"/>
 <link href="css/style.css?v=10" rel="stylesheet"/>
 <link href="css/booking.css?v=22" rel="stylesheet"/>
-<link href="css/cleaning.css?v=2" rel="stylesheet"/>
+<link href="css/cleaning.css?v=3" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -70,7 +70,7 @@
 <div class="bk-in">
 <div>
 <div class="bk-crumb"><a href="index.html">Home</a><span>/</span><span>Lab Cleaning</span></div>
-<h1>Lab Cleaning <span class="grad-text">Rota</span></h1>
+<h1>Lab Cleaning <span class="grad-text">Portal</span></h1>
 </div>
 <div class="bk-acts" id="acts" hidden></div>
 </div>
@@ -114,15 +114,17 @@
 
 <!-- SIGNED IN -->
 <div id="v-in" hidden>
-<div class="cl-two">
-<div class="bk-card"><div class="bk-ph"><h2>My Cleaning</h2></div><div id="my"></div></div>
-<div class="bk-card"><div class="bk-ph"><h2>My Last Cleanings</h2></div><div id="hist"></div></div>
-</div>
-<div class="bk-card" style="margin-top:18px;margin-bottom:60px">
-<div class="bk-top"><div><h2 id="sc-h">Schedule</h2><div class="sub" id="sc-sub">&nbsp;</div></div>
-<div class="bk-nav"><button class="bk-btn line sm" id="sc-prev" type="button">&lsaquo; Earlier</button><button class="bk-btn line sm" id="sc-now" type="button">Next Cleaning</button><button class="bk-btn line sm" id="sc-next" type="button">Later &rsaquo;</button></div></div>
-<div id="sc"></div>
+<div class="bk-tabs" id="tabs"></div>
+<div class="bk-main">
+<div class="bk-card">
+<div class="bk-top"><div><h2 id="sc-h">&nbsp;</h2><div class="sub" id="sc-sub">&nbsp;</div></div>
+<div class="bk-nav"><button class="bk-btn line sm" id="sc-prev" type="button">&lsaquo; Previous</button><button class="bk-btn line sm" id="sc-now" type="button">Next Cleaning</button><button class="bk-btn line sm" id="sc-next" type="button">Next &rsaquo;</button></div></div>
+<div class="bk-tbl"><table class="bk-m" id="sc" aria-label="Cleaning schedule"></table></div>
+<div class="bk-legend"><span><i style="background:#dcfce7"></i>Done</span><span><i style="background:#fef3c7"></i>Pending</span><span><i style="background:#fee2e2"></i>Overdue (not signed off after 12:00 noon)</span><span><i style="background:#e2e8f0"></i>Upcoming</span><span><i style="background:#fffbeb;border:1px dashed #facc15"></i>Your place</span></div>
 <div class="bk-rules" id="sc-note"></div>
+</div>
+<div><div class="bk-card bk-side"><h3>My Cleaning</h3><div id="my"></div></div>
+<div class="bk-card bk-side" style="margin-top:16px"><h3>My Past Cleanings</h3><div id="hist"></div></div></div>
 </div>
 </div>
 
@@ -132,7 +134,7 @@
 <button type="button" data-pane="plc" class="on">Places</button><button type="button" data-pane="mem">Members</button><button type="button" data-pane="set">Settings</button></div>
 
 <div class="bk-adm" data-p="plc">
-<div class="bk-card"><div class="bk-ph"><h2>Cleaning Places</h2><button class="bk-btn navy sm" id="p-new" type="button">+ Add Place</button></div><div id="plist"></div></div>
+<div class="bk-card"><div class="bk-ph"><h2>Cleaning Places</h2><button class="bk-btn navy sm" id="p-new" type="button">+ Add Place</button></div><div class="bk-ilist" id="plist"></div></div>
 <form class="bk-card" id="p-form"><div class="bk-ph"><h2 id="p-title">Add New Place</h2><span class="bk-pill d" id="p-mode">NEW</span></div>
 <div class="bk-fm">
 <div class="bk-msg" id="p-msg"></div>
@@ -146,14 +148,15 @@
 
 <div class="bk-adm" data-p="mem" hidden>
 <div class="bk-card"><div class="bk-ph"><h2 id="m-count">Members</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="bk-srch" id="m-q" placeholder="Search name or email" aria-label="Search members"><button class="bk-btn navy sm" id="m-new" type="button">+ Add Member</button></div></div>
-<div class="bk-tbl"><table class="bk-m"><thead><tr><th>Member</th><th>Lab Door</th><th>Role</th><th>Status</th><th>On Leave Until</th><th>Actions</th></tr></thead><tbody id="mem"></tbody></table></div></div>
+<div class="bk-tbl"><table class="bk-m"><thead><tr><th>Member</th><th>Lab Door</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="mem"></tbody></table></div></div>
 <form class="bk-card" id="m-form"><div class="bk-ph"><h2 id="m-title">Add New Member</h2></div>
 <div class="bk-fm">
 <div class="bk-msg" id="m-msg"></div>
 <label class="bk-field">Full Name<input type="text" id="m-name" maxlength="80" required></label>
 <label class="bk-field">IISc Email<input type="email" id="m-email" required></label>
 <div class="bk-g2"><label class="bk-field">Lab Door<select id="m-lab"><option value="E222">E222</option><option value="E224">E224</option></select></label><label class="bk-field">Role<select id="m-role"><option value="member">Member</option><option value="admin">Admin</option></select></label></div>
-<div class="bk-hint">Adding a member does <b>not</b> send any email. If they have no login yet, press the mail icon in the table to send them a link to set a password. A member is only drawn for places in their own lab. The admin cannot choose who cleans what: places are drawn automatically and randomly.</div>
+<div class="bk-g2"><label class="bk-field">Status<select id="m-status"><option value="active">Active</option><option value="disabled">Disabled</option></select></label><label class="bk-field">On Leave Until (optional)<input type="date" id="m-leave"></label></div>
+<div class="bk-hint">Adding a member does <b>not</b> send any email. If they have no login yet, use the mail icon in the table to email them a link to set a password. A member is only drawn for places in their own lab. Members on leave are skipped by the draw and keep their turn. Nobody can choose who cleans what: places are drawn automatically and randomly.</div>
 <div class="bk-act"><button class="bk-btn line" type="button" id="m-cancel">Cancel</button><button class="bk-btn gold" type="submit" id="m-save">Add Member</button></div>
 </div></form>
 </div>
@@ -161,11 +164,11 @@
 <div class="bk-adm one" data-p="set" hidden>
 <div class="cl-set">
 <div class="bk-card"><div class="bk-ph"><h2>Cleaning Day</h2></div><div class="bk-fm"><div class="bk-msg" id="s-msg"></div>
-<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="bk-field" style="margin:0;min-width:200px">Cleaning happens every<select id="s-dow"></select></label><button class="bk-btn gold" id="s-save" type="button">Save Day</button></div>
+<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="bk-field" style="margin:0;min-width:200px">Cleaning happens every<select id="s-dow"></select></label><button class="bk-btn navy" id="s-save" type="button">Save Day</button></div>
 <div class="bk-hint" id="s-next"></div>
 <div class="bk-hint">The day stays the same every week until you change it here. The system draws the places automatically two days before (6:00 PM), emails the group at 6:00 PM the evening before and at 8:45 AM on the day. The deadline is 12:00 noon.</div></div></div>
 <div class="bk-card"><div class="bk-ph"><h2>Group Email</h2></div><div class="bk-fm"><div class="bk-msg" id="g-msg"></div>
-<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="bk-field" style="margin:0;flex:1;min-width:240px">Schedule emails are sent to<input type="email" id="g-email" maxlength="120"></label><button class="bk-btn gold" id="g-save" type="button">Save Email</button></div>
+<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="bk-field" style="margin:0;flex:1;min-width:240px">Schedule emails are sent to<input type="email" id="g-email" maxlength="120"></label><button class="bk-btn navy" id="g-save" type="button">Save Email</button></div>
 <div class="bk-hint">The schedule and the morning reminder go to this address (everyone). Overdue reminders go personally to the one person who has not signed off.</div></div></div>
 <div class="bk-card"><div class="bk-ph"><h2>Holidays (no cleaning on these dates)</h2></div><div class="bk-fm"><div class="bk-msg" id="h-msg"></div>
 <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="bk-field" style="margin:0">Date<input type="date" id="h-day"></label><label class="bk-field" style="margin:0;flex:1;min-width:180px">Note (optional)<input type="text" id="h-note" maxlength="80"></label><button class="bk-btn navy" id="h-add" type="button">Add Holiday</button></div>
@@ -232,6 +235,6 @@
 <script src="js/navigation.js?v=6"></script>
 <script src="js/hero.js?v=3"></script>
 <script src="js/portal/booking-config.js?v=3"></script>
-<script src="js/portal/cleaning.js?v=1"></script>
+<script src="js/portal/cleaning.js?v=2"></script>
 </body>
 </html>

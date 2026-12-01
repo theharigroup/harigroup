@@ -21,6 +21,9 @@
   const addDays = (ds, n) => new Date(dayMs(ds) + n * DAY).toISOString().slice(0, 10);
   const daysBetween = (a, b) => Math.round((dayMs(b) - dayMs(a)) / DAY);
   const dowOf = ds => new Date(dayMs(ds)).getUTCDay();
+  const DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const dmy = ds => ds.slice(8, 10) + '-' + ds.slice(5, 7) + '-' + ds.slice(0, 4);
+  const dmyd = ds => dmy(ds) + ' (' + DAYN[dowOf(ds)] + ')';
   const fmtDay = ds => new Date(dayMs(ds)).toLocaleDateString('en-IN', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
   const fmtLong = ds => new Date(dayMs(ds)).toLocaleDateString('en-IN', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const fmtTime = iso => { const d = istDate(Date.parse(iso)); const h = d.getUTCHours(), m = d.getUTCMinutes(); return ((h + 11) % 12 + 1) + ':' + pad(m) + ' ' + (h >= 12 ? 'PM' : 'AM'); };
@@ -31,7 +34,7 @@
   let client = null, session = null, me = null;
   let settings = { clean_dow: 6, group_email: '' }, holidays = [], places = [], members = [];
   let asg = [], myHist = [], dates = [], dIdx = -1;
-  let view = 'out', pane = 'plc', editingPlace = null, editingMember = null, pAct = true;
+  let curLab = '', view = 'out', pane = 'plc', editingPlace = null, editingMember = null, pAct = true;
 
   function say(id, text, kind) { const el = $(id); if (!el) return; el.className = 'bk-msg' + (text ? ' ' + (kind || 'err') : ''); el.textContent = text || ''; }
   const errText = e => (e && e.message) ? e.message : 'Something went wrong. Please try again.';
@@ -156,15 +159,15 @@
     return null;
   }
 
-  // ---------- status ----------
+  // ---------- status (same pill style as the member status in booking) ----------
   function statusOf(a) {
-    if (a.done_at) return { k: 'ok', t: 'DONE ' + fmtTime(a.done_at) };
+    if (a.done_at) return { k: '', t: 'Done ' + fmtTime(a.done_at) };
     const t = todayIST();
-    if (Date.now() > deadlineMs(a.clean_date)) { const d = daysBetween(a.clean_date, t); return { k: 'bad', t: 'OVERDUE' + (d > 0 ? ' · ' + d + (d === 1 ? ' DAY' : ' DAYS') : '') }; }
-    if (a.clean_date > t) return { k: 'up', t: 'UPCOMING' };
-    return { k: 'pen', t: 'PENDING' };
+    if (Date.now() > deadlineMs(a.clean_date)) { const d = daysBetween(a.clean_date, t); return { k: 'r', t: 'Overdue' + (d > 0 ? ' · ' + d + (d === 1 ? ' day' : ' days') : '') }; }
+    if (a.clean_date > t) return { k: 'd', t: 'Upcoming' };
+    return { k: 'a', t: 'Pending' };
   }
-  const tag = st => '<span class="cl-tag ' + st.k + '">' + esc(st.t) + '</span>';
+  const tag = st => '<span class="bk-pill' + (st.k ? ' ' + st.k : '') + '">' + esc(st.t) + '</span>';
 
   // ---------- views ----------
   function chip() {
@@ -176,13 +179,18 @@
     const adm = v === 'adm';
     $('v-in').hidden = adm; $('v-adm').hidden = !adm;
     const acts = $('acts'); acts.hidden = false;
-    acts.innerHTML = (adm ? '<button class="bk-go ghost" id="go-back" type="button">&larr; Back to Rota</button>' : (me.role === 'admin' ? '<button class="bk-go" id="go-adm" type="button">Admin Panel</button>' : '')) + chip();
+    acts.innerHTML = (adm ? '<button class="bk-go ghost" id="go-back" type="button">&larr; Back to Cleaning</button>' : (me.role === 'admin' ? '<button class="bk-go" id="go-adm" type="button">Admin Panel</button>' : '')) + chip();
     $('out').addEventListener('click', () => signOut());
     if (adm) { $('go-back').addEventListener('click', async () => { await loadAsg(); setView('in'); }); showPane(pane); }
-    else { if ($('go-adm')) $('go-adm').addEventListener('click', () => setView('adm')); renderMine(); renderHist(); renderSchedule(); }
+    else { if ($('go-adm')) $('go-adm').addEventListener('click', () => setView('adm')); curLab = curLab || me.lab; renderTabs(); renderMine(); renderHist(); renderSchedule(); }
   }
 
   // ---------- member view ----------
+  function renderTabs() {
+    $('tabs').innerHTML = LABS.map(l =>
+      '<button class="bk-tab' + (l === curLab ? ' on' : '') + '" type="button" data-lab="' + l + '"><div class="ph cl-ph">' + l + '</div><div><h3>Lab ' + l + '</h3><span>' + places.filter(p => p.lab === l && p.active).length + ' places' + (l === me.lab ? ' · your lab' : '') + '</span></div></button>').join('');
+    $('tabs').querySelectorAll('.bk-tab').forEach(b => b.addEventListener('click', () => { curLab = b.dataset.lab; renderTabs(); renderSchedule(); }));
+  }
   function renderMine() {
     const t = todayIST();
     const mine = asg.filter(a => a.member_email === me.email);
@@ -192,20 +200,20 @@
     const list = [...due, ...doneToday, ...upcoming];
     if (!list.length) {
       const nd = nextCleaning();
-      $('my').innerHTML = '<div class="cl-empty">You have no cleaning assigned right now.' + (nd ? '<br>Next cleaning day: <b>' + esc(fmtLong(nd)) + '</b>. The places are drawn automatically on <b>' + esc(fmtDay(addDays(nd, -2))) + ' at 6:00 PM</b>, and you will be named in the email to the group.' : '') + '</div>';
+      $('my').innerHTML = '<div class="bk-empty">You have no cleaning assigned right now.' + (nd ? ' The next cleaning day is ' + esc(dmyd(nd)) + '. Places are drawn automatically on ' + esc(dmyd(addDays(nd, -2))) + ' at 6:00 PM, and everyone is told by email.' : '') + '</div>';
       return;
     }
     $('my').innerHTML = list.map(a => {
       const st = statusOf(a);
-      let dl;
-      if (a.done_at) dl = 'Signed off at ' + fmtTime(a.done_at) + ' (IST). Thank you!';
-      else if (st.k === 'bad') dl = '<b class="bad">Overdue since 12:00 noon on ' + esc(fmtDay(a.clean_date)) + '.</b> You get a reminder every evening at 6:00 PM and every morning at 8:45 AM until you mark it.';
-      else if (a.clean_date === t) dl = 'Please finish <b>before 12:00 noon today</b>.';
-      else dl = 'Please finish <b>before 12:00 noon</b> on ' + esc(fmtLong(a.clean_date)) + '. You can sign off on that day.';
+      let line;
+      if (a.done_at) line = 'Signed off at ' + fmtTime(a.done_at) + '. Thank you!';
+      else if (st.k === 'r') line = 'Overdue since 12:00 noon. You get a reminder every 6:00 PM and 8:45 AM until you sign off.';
+      else if (a.clean_date === t) line = 'Finish before 12:00 noon today.';
+      else line = 'Finish before 12:00 noon. You can sign off on that day.';
       let btn = '';
-      if (!a.done_at && a.clean_date <= t) btn = '<button class="bk-btn gold" type="button" data-done="' + esc(a.id) + '">&#10004; I Have Cleaned This Place</button>';
-      else if (a.done_at && Date.now() - Date.parse(a.done_at) < UNDO_MS) btn = '<button class="bk-btn line" type="button" data-undo="' + esc(a.id) + '">Undo (within 30 minutes)</button>';
-      return '<div class="cl-mine"><div class="dt"><span>' + esc(fmtLong(a.clean_date)) + '</span>' + tag(st) + '</div><div class="pl"><span class="cl-lab">' + esc(a.lab) + '</span>' + esc(a.place_name) + '</div><div class="dl">' + dl + '</div>' + btn + '</div>';
+      if (!a.done_at && a.clean_date <= t) btn = '<button class="bk-btn gold sm" type="button" data-done="' + esc(a.id) + '">I Have Cleaned This Place</button>';
+      else if (a.done_at && Date.now() - Date.parse(a.done_at) < UNDO_MS) btn = '<button class="bk-btn line sm" type="button" data-undo="' + esc(a.id) + '">Undo</button>';
+      return '<div class="bk-item"><b>' + esc(a.lab) + ' · ' + esc(a.place_name) + '</b><span>' + esc(dmyd(a.clean_date)) + '<br>' + esc(line) + '</span><div class="row">' + tag(st) + btn + '</div></div>';
     }).join('') + '<div class="bk-msg" id="my-msg" style="margin:0 18px 14px"></div>';
     $('my').querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', () => act('cl_mark_done', b)));
     $('my').querySelectorAll('[data-undo]').forEach(b => b.addEventListener('click', () => act('cl_undo_done', b)));
@@ -217,33 +225,32 @@
     await loadAsg(); renderMine(); renderHist(); renderSchedule();
   }
   function renderHist() {
-    $('hist').innerHTML = myHist.length ? '<table class="cl-hist">' + myHist.map(a =>
-      '<tr><td class="d">' + esc(fmtDay(a.clean_date)) + '</td><td><span class="cl-lab">' + esc(a.lab) + '</span>' + esc(a.place_name) + '</td><td style="text-align:right">' + tag(statusOf(a)) + '</td></tr>').join('') + '</table>'
-      : '<div class="cl-empty">Nothing here yet. Your cleanings will be listed after the first draw.</div>';
+    const past = myHist.filter(a => a.clean_date <= todayIST() && (a.done_at || Date.now() > deadlineMs(a.clean_date)));
+    $('hist').innerHTML = past.length ? past.map(a => '<div class="bk-item"><b>' + esc(a.lab) + ' · ' + esc(a.place_name) + '</b><span>' + esc(dmyd(a.clean_date)) + '</span><div class="row">' + tag(statusOf(a)) + '</div></div>').join('')
+      : '<div class="bk-empty">No past cleanings yet.</div>';
   }
 
   function renderSchedule() {
-    const d = dates[dIdx], nd = nextCleaning();
+    const d = dates[dIdx], nd = nextCleaning(), t = todayIST();
+    const cur = dates.findIndex(x => x >= t);
     $('sc-prev').disabled = !(dIdx > 0); $('sc-next').disabled = !(dIdx >= 0 && dIdx < dates.length - 1);
-    if (!d) {
-      $('sc-h').textContent = 'Schedule'; $('sc-sub').textContent = '';
-      $('sc').innerHTML = '<div class="cl-empty">No schedule has been drawn yet.' + (nd ? ' The first draw for <b>' + esc(fmtLong(nd)) + '</b> happens automatically on <b>' + esc(fmtDay(addDays(nd, -2))) + ' at 6:00 PM</b>.' : '') + '</div>';
-      $('sc-note').innerHTML = noteHtml(); return;
-    }
-    $('sc-h').textContent = 'Schedule · ' + fmtLong(d);
-    $('sc-sub').textContent = 'Drawn automatically and randomly. Deadline 12:00 noon.';
-    const rows = asg.filter(a => a.clean_date === d);
-    $('sc').innerHTML = '<div class="cl-labs">' + LABS.map(l => {
-      const r = rows.filter(a => a.lab === l);
-      return '<div><h3><span class="cl-lab">' + l + '</span>Lab ' + l + '</h3>' + (r.length ? '<table class="cl-t"><thead><tr><th>Place</th><th>Person</th><th>Status</th></tr></thead><tbody>' +
-        r.map(a => '<tr class="' + (a.member_email === me.email ? 'me' : '') + '"><td>' + esc(a.place_name) + '</td><td><b>' + esc(a.member_name) + '</b></td><td>' + tag(statusOf(a)) + '</td></tr>').join('') + '</tbody></table>'
-        : '<div class="cl-empty">No places drawn for this lab.</div>') + '</div>';
-    }).join('') + '</div>';
+    $('sc-now').classList.toggle('on', d !== undefined && d === (cur < 0 ? dates[dates.length - 1] : dates[cur]));
     $('sc-note').innerHTML = noteHtml();
+    if (!d) {
+      $('sc-h').textContent = 'Lab ' + curLab; $('sc-sub').textContent = 'No schedule drawn yet';
+      $('sc').innerHTML = '<tbody><tr><td class="bk-empty">No schedule has been drawn yet.' + (nd ? ' The first draw for ' + esc(dmyd(nd)) + ' happens automatically on ' + esc(dmyd(addDays(nd, -2))) + ' at 6:00 PM.' : '') + '</td></tr></tbody>';
+      return;
+    }
+    $('sc-h').textContent = 'Lab ' + curLab + ' · ' + DAYFULL[dowOf(d)];
+    $('sc-sub').textContent = dmy(d) + ' · drawn automatically, deadline 12:00 noon';
+    const r = asg.filter(a => a.clean_date === d && a.lab === curLab);
+    $('sc').innerHTML = '<thead><tr><th>Place</th><th>Person</th><th>Status</th></tr></thead><tbody>' + (r.length
+      ? r.map(a => '<tr' + (a.member_email === me.email ? ' class="me"' : '') + '><td><b>' + esc(a.place_name) + '</b></td><td>' + esc(a.member_name) + '</td><td>' + tag(statusOf(a)) + '</td></tr>').join('')
+      : '<tr><td colspan="3" class="bk-empty">No places were drawn for this lab on this date.</td></tr>') + '</tbody>';
   }
   function noteHtml() {
     const nd = nextCleaning();
-    return '<span>' + (nd ? 'Next cleaning: <b>' + esc(fmtLong(nd)) + '</b>. ' : '') + 'Emails to the group: 6:00 PM the evening before and 8:45 AM on the day. Not signed off by 12:00 noon: a personal reminder every evening (6:00 PM) and morning (8:45 AM) until done.</span>';
+    return '<span>' + (nd ? '<b>Next cleaning:</b> ' + esc(dmyd(nd)) + '. ' : '') + '<b>Emails:</b> to the group at 6:00 PM the evening before and 8:45 AM on the day. <b>Not signed off after 12:00 noon:</b> a personal reminder every 6:00 PM and 8:45 AM until done.</span>';
   }
   $('sc-prev').addEventListener('click', () => { if (dIdx > 0) { dIdx--; renderSchedule(); } });
   $('sc-next').addEventListener('click', () => { if (dIdx < dates.length - 1) { dIdx++; renderSchedule(); } });
@@ -264,13 +271,10 @@
   async function refreshPlaces() {
     const r = await client.from('cl_places').select('*').order('lab').order('sort_order').order('name');
     places = r.data || [];
-    $('plist').innerHTML = LABS.map(l => '<div class="cl-sec">Lab ' + l + '</div>' + (places.filter(p => p.lab === l).map(p =>
-      '<div class="cl-prow' + (p.active ? '' : ' off') + '"><span class="nm">' + esc(p.name) + '</span><button class="bk-tg' + (p.active ? ' on' : '') + '" type="button" data-pt="' + esc(p.id) + '" aria-label="Active"></button><button class="bk-btn line sm" type="button" data-pe="' + esc(p.id) + '">Edit</button></div>').join('') || '<div class="cl-empty">No places yet.</div>')).join('');
-    $('plist').querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', async () => {
-      const p = places.find(x => x.id === b.dataset.pt); b.disabled = true;
-      const u = await client.from('cl_places').update({ active: !p.active }).eq('id', p.id);
-      if (u.error) say('p-msg', errText(u.error)); await refreshPlaces();
-    }));
+    $('plist').innerHTML = places.length ? places.map(p =>
+      '<div class="it"><div class="ph cl-ph">' + esc(p.lab) + '</div><div class="gr"><h3>' + esc(p.name) + '</h3><span>Lab ' + esc(p.lab) + '</span></div>' +
+      '<span class="bk-pill' + (p.active ? '' : ' d') + '">' + (p.active ? 'ACTIVE' : 'INACTIVE') + '</span><button class="bk-btn line sm" type="button" data-pe="' + esc(p.id) + '">Edit</button></div>').join('')
+      : '<div class="bk-empty">No places yet. Add the first one.</div>';
     $('plist').querySelectorAll('[data-pe]').forEach(b => b.addEventListener('click', () => editPlace(places.find(x => x.id === b.dataset.pe))));
   }
   function editPlace(p) {
@@ -287,15 +291,17 @@
   $('p-form').addEventListener('submit', async e => {
     e.preventDefault(); const name = $('p-name').value.trim(); if (!name) return say('p-msg', 'Please enter a place name.');
     $('p-save').disabled = true;
+    const wasNew = !editingPlace;
     const r = editingPlace
       ? await client.from('cl_places').update({ name, active: pAct }).eq('id', editingPlace.id)
       : await client.from('cl_places').insert({ lab: $('p-lab').value, name, active: pAct, sort_order: places.filter(p => p.lab === $('p-lab').value).length + 1 });
     $('p-save').disabled = false;
     if (r.error) return say('p-msg', /duplicate/i.test(r.error.message) ? 'This lab already has a place with that name.' : errText(r.error));
-    say('p-msg', editingPlace ? 'Place saved.' : 'Place added. It joins the next automatic draw.', 'ok'); editPlace(null); say('p-msg', 'Saved.', 'ok'); await refreshPlaces();
+    editPlace(null); say('p-msg', wasNew ? 'Place added. It joins the next automatic draw.' : 'Place saved.', 'ok'); await refreshPlaces();
   });
 
-  // members
+  // members (same table and icon buttons as the booking members list)
+  const ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>', ICON_MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>', ICON_EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   async function refreshMembers() {
     const r = await client.from('cl_members').select('*').order('lab').order('name');
     members = r.data || []; renderMembers();
@@ -303,19 +309,13 @@
   function renderMembers() {
     const q = $('m-q').value.trim().toLowerCase();
     const list = members.filter(m => !q || m.name.toLowerCase().includes(q) || m.email.includes(q));
-    $('m-count').textContent = members.length + ' Members · ' + members.filter(m => m.lab === 'E222').length + ' in E222 · ' + members.filter(m => m.lab === 'E224').length + ' in E224';
-    $('mem').innerHTML = list.map(m => '<tr><td>' + esc(m.name) + '<small>' + esc(m.email) + '</small></td>' +
-      '<td><select data-f="lab" data-e="' + esc(m.email) + '" aria-label="Lab door">' + LABS.map(l => '<option' + (m.lab === l ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></td>' +
-      '<td><select data-f="role" data-e="' + esc(m.email) + '" aria-label="Role"><option value="member"' + (m.role === 'member' ? ' selected' : '') + '>Member</option><option value="admin"' + (m.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td>' +
-      '<td><select data-f="status" data-e="' + esc(m.email) + '" aria-label="Status"><option value="active"' + (m.status === 'active' ? ' selected' : '') + '>Active</option><option value="disabled"' + (m.status === 'disabled' ? ' selected' : '') + '>Disabled</option></select></td>' +
-      '<td><input type="date" data-f="leave_until" data-e="' + esc(m.email) + '" value="' + esc(m.leave_until || '') + '" aria-label="On leave until"></td>' +
-      '<td><button class="bk-btn line sm" type="button" data-minv="' + esc(m.email) + '" title="Send the member a link to set their password" aria-label="Send login link">&#9993;</button> <button class="bk-btn line sm" type="button" data-med="' + esc(m.email) + '">Edit</button> <button class="bk-btn line sm" type="button" data-mdel="' + esc(m.email) + '" aria-label="Delete">&#128465;</button></td></tr>').join('') || '<tr><td colspan="6" class="bk-empty">No members yet.</td></tr>';
-    $('mem').querySelectorAll('select[data-f],input[data-f]').forEach(el => el.addEventListener('change', async () => {
-      const v = el.dataset.f === 'leave_until' ? (el.value || null) : el.value;
-      const u = await client.from('cl_members').update({ [el.dataset.f]: v }).eq('email', el.dataset.e);
-      say('m-msg', u.error ? errText(u.error) : 'Saved. Upcoming places of a member who is away or moved are re-drawn by the system.', u.error ? 'err' : 'ok');
-      await refreshMembers();
-    }));
+    $('m-count').innerHTML = 'Members <span style="font-weight:600;color:#64748b;font-size:13px">· ' + members.filter(m => m.status === 'active').length + ' active · ' + members.filter(m => m.lab === 'E222').length + ' in E222 · ' + members.filter(m => m.lab === 'E224').length + ' in E224</span>';
+    const t = todayIST();
+    $('mem').innerHTML = list.map(m => '<tr><td><b>' + esc(m.name) + '</b><small>' + esc(m.email) + '</small></td>' +
+      '<td><span class="bk-mini">' + esc(m.lab) + '</span></td><td>' + (m.role === 'admin' ? 'Admin' : 'Member') + '</td>' +
+      '<td><span class="bk-pill' + (m.status === 'active' ? '' : ' d') + '">' + m.status.toUpperCase() + '</span>' + (m.leave_until && m.leave_until >= t ? '<small>On leave until ' + esc(dmy(m.leave_until)) + '</small>' : '') + '</td>' +
+      '<td style="text-align:right"><button class="bk-ib" type="button" data-minv="' + esc(m.email) + '" title="Email a link to set or reset the password" aria-label="Send password link">' + ICON_MAIL + '</button><button class="bk-ib" type="button" data-med="' + esc(m.email) + '" title="Edit member" aria-label="Edit member">' + ICON_EDIT + '</button>' +
+      (m.email === me.email ? '' : '<button class="bk-ib danger" type="button" data-mdel="' + esc(m.email) + '" title="Delete member" aria-label="Delete member">' + ICON_TRASH + '</button>') + '</td></tr>').join('') || '<tr><td colspan="5" class="bk-empty">No members found.</td></tr>';
     $('mem').querySelectorAll('[data-minv]').forEach(b => b.addEventListener('click', async () => { b.disabled = true; const r = await invite(b.dataset.minv); b.disabled = false; say('m-msg', r.ok ? 'Password link sent to ' + b.dataset.minv + '.' : r.msg, r.ok ? 'ok' : 'err'); }));
     $('mem').querySelectorAll('[data-med]').forEach(b => b.addEventListener('click', () => editMember(members.find(x => x.email === b.dataset.med))));
     $('mem').querySelectorAll('[data-mdel]').forEach(b => b.addEventListener('click', async () => {
@@ -339,6 +339,7 @@
     $('m-title').textContent = m ? 'Edit Member' : 'Add New Member';
     $('m-name').value = m ? m.name : ''; $('m-email').value = m ? m.email : ''; $('m-email').disabled = !!m;
     $('m-lab').value = m ? m.lab : 'E222'; $('m-role').value = m ? m.role : 'member';
+    $('m-status').value = m ? m.status : 'active'; $('m-leave').value = m && m.leave_until ? m.leave_until : '';
     $('m-save').textContent = m ? 'Save Member' : 'Add Member';
   }
   $('m-q').addEventListener('input', renderMembers);
@@ -348,13 +349,14 @@
     e.preventDefault(); const name = $('m-name').value.trim(), email = $('m-email').value.trim().toLowerCase();
     if (!name || !email) return say('m-msg', 'Please enter the name and the email.');
     $('m-save').disabled = true;
+    const row = { name, lab: $('m-lab').value, role: $('m-role').value, status: $('m-status').value, leave_until: $('m-leave').value || null };
     const r = editingMember
-      ? await client.from('cl_members').update({ name, lab: $('m-lab').value, role: $('m-role').value }).eq('email', email)
-      : await client.from('cl_members').insert({ email, name, lab: $('m-lab').value, role: $('m-role').value });
+      ? await client.from('cl_members').update(row).eq('email', email)
+      : await client.from('cl_members').insert({ email, ...row });
     $('m-save').disabled = false;
     if (r.error) return say('m-msg', /duplicate/i.test(r.error.message) ? 'This email is already on the list.' : errText(r.error));
     const added = !editingMember; editMember(null);
-    say('m-msg', added ? 'Member added. No email was sent. Use the mail icon if they need a login link.' : 'Member saved.', 'ok'); await refreshMembers();
+    say('m-msg', added ? 'Member added. No email was sent. Use the mail icon if they need a login link.' : 'Member saved. Upcoming places of a member who is away or moved are re-drawn by the system.', 'ok'); await refreshMembers();
   });
 
   // settings
