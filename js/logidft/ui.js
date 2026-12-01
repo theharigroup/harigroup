@@ -947,6 +947,7 @@
         'clear-all': () => clearAll(),
         'tab': t => showTab(t.dataset.value),
         'toggle-full': () => setFull(!state.full),
+        'toggle-tools': () => setTools(!$('.profile-grid').classList.contains('tools-hidden')),
         'parent-remove': (t, key) => {
             const g = stageGraph(currentProfile());
             if (!key || !g.parents[key]) return;
@@ -1318,7 +1319,24 @@
         root.dispatchEvent(new Event('resize'));
     }
 
+    const TOOLS_KEY = 'logidft.site.profiletools.v1';
+
+    function setTools(hidden, skipSave) {
+        const grid = $('.profile-grid');
+        if (!grid) return;
+        grid.classList.toggle('tools-hidden', hidden);
+        const btn = $('#toolsToggle');
+        if (btn) {
+            btn.setAttribute('aria-expanded', String(!hidden));
+            btn.setAttribute('aria-label', hidden ? 'Show tools' : 'Hide tools');
+            btn.title = hidden ? 'Show tools' : 'Hide tools';
+        }
+        if (!skipSave) { try { root.localStorage.setItem(TOOLS_KEY, hidden ? '1' : '0'); } catch (e) { /* ignore */ } }
+        root.dispatchEvent(new Event('resize'));
+    }
+
     function initSide() {
+        try { if (root.localStorage.getItem(TOOLS_KEY) === '1') setTools(true, true); } catch (e) { /* ignore */ }
         let saved = false;
         try { saved = root.localStorage.getItem(SIDE_KEY) === '1'; } catch (e) { /* ignore */ }
         if (saved) setSide(true, true);
