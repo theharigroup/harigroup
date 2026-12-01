@@ -6,6 +6,9 @@
 | Booking | a slot is booked | the person who booked (only them) |
 | Booking | a booking is cancelled (by them or an admin) | the person whose booking it was |
 
+| Lab cleaning | evening before (6 PM) and cleaning day (8:45 AM) | the group address, see `cleaning-setup.md` |
+| Lab cleaning | not signed off after noon | only that person, every 6 PM and 8:45 AM |
+
 Maintenance blocks send nothing. Sender is the Gmail account below ("Hari Group Portal").
 
 ## Set-up (once)

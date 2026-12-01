@@ -1,5 +1,5 @@
 // Edge Function "portal-invite": admin actions on one person.
-//   { email, app: "invoice" | "booking" }                      -> email a "set your password" link
+//   { email, app: "invoice" | "booking" | "cleaning" }                      -> email a "set your password" link
 //   { email, app: "invoice" | "booking", action: "delete" }    -> remove the person from that portal
 // New person -> Supabase invitation (creates the account). Existing account -> password reset link.
 // invoice: caller must be an active Administrator in staff, target must be active staff.
@@ -7,7 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const SITE = 'https://harigroup.orgchem.iisc.ac.in/';
-const PAGE: Record<string, string> = { invoice: SITE + 'invoice.html', booking: SITE + 'booking.html' };
+const PAGE: Record<string, string> = { invoice: SITE + 'invoice.html', booking: SITE + 'booking.html', cleaning: SITE + 'cleaning.html' };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
@@ -15,13 +15,13 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 // Removes one person from one portal's list. Never yourself, never the last active admin.
 // Booking: their upcoming bookings are cancelled (history is kept). The login account is deleted only
 // when the person is on neither portal's list any more.
-async function removePerson(db: any, table: 'staff' | 'booking_members', email: string, me: string) {
+async function removePerson(db: any, table: 'staff' | 'booking_members' | 'cl_members', email: string, me: string) {
   if (!email) return json({ error: 'No email given.' }, 400);
   if (email === me) return json({ error: 'You cannot delete yourself.' }, 400);
   const { data: t } = await db.from(table).select('email').eq('email', email).maybeSingle();
   if (!t) return json({ error: 'This person is not on the list.' }, 404);
 
-  const adminCol = table === 'staff' ? { col: 'role', val: 'Administrator', on: 'active', onVal: true } : { col: 'role', val: 'admin', on: 'status', onVal: 'active' };
+  const adminCol = table === 'staff' ? { col: 'role', val: 'Administrator', on: 'active', onVal: true } : { col: 'role', val: 'admin', on: 'status', onVal: 'active' };   // booking_members and cl_members share this shape
   const { data: target } = await db.from(table).select('*').eq('email', email).maybeSingle();
   if (target && target[adminCol.col] === adminCol.val && target[adminCol.on] === adminCol.onVal) {
     const { count } = await db.from(table).select('email', { count: 'exact', head: true }).eq(adminCol.col, adminCol.val).eq(adminCol.on, adminCol.onVal).neq('email', email);
@@ -37,8 +37,9 @@ async function removePerson(db: any, table: 'staff' | 'booking_members', email: 
   if (del.error) return json({ error: 'Could not delete this person.' }, 500);
 
   // delete the login only if no other portal still lists this person
-  const other = table === 'staff' ? 'booking_members' : 'staff';
-  const { data: still } = await db.from(other).select('email').eq('email', email).maybeSingle();
+  const others = ['staff', 'booking_members', 'cl_members'].filter((t) => t !== table);
+  let still = false;
+  for (const t of others) { const { data } = await db.from(t).select('email').eq('email', email).maybeSingle(); if (data) still = true; }
   let accountDeleted = false;
   if (!still) {
     for (let page = 1; page <= 10 && !accountDeleted; page++) {
@@ -72,6 +73,13 @@ Deno.serve(async (req) => {
     const { data: t } = await db.from('staff').select('active').eq('email', email).maybeSingle();
     if (!t) return json({ error: 'Add this person to the staff list first.' }, 400);
     if (!t.active) return json({ error: 'This person is switched off.' }, 400);
+  } else if (app === 'cleaning') {
+    const { data: a } = await db.from('cl_members').select('role,status').eq('email', me).maybeSingle();
+    if (!a || a.role !== 'admin' || a.status !== 'active') return json({ error: 'Only admins can send these links.' }, 403);
+    if (action === 'delete') return await removePerson(db, 'cl_members', email, me);
+    const { data: t } = await db.from('cl_members').select('status').eq('email', email).maybeSingle();
+    if (!t) return json({ error: 'Add this person as a member first.' }, 400);
+    if (t.status !== 'active') return json({ error: 'This member is disabled.' }, 400);
   } else {
     const { data: a } = await db.from('booking_members').select('role,status').eq('email', me).maybeSingle();
     if (!a || a.role !== 'admin' || a.status !== 'active') return json({ error: 'Only admins can send these links.' }, 403);
