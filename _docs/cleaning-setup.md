@@ -29,3 +29,8 @@ The draw happens at 6:00 PM two days before the cleaning day. Each mail is sent 
 
 ## Files
 `cleaning.html`, `js/portal/cleaning.js`, `css/cleaning.css`, `_docs/cleaning-setup.sql`, `supabase/functions/cleaning-mail/index.ts`.
+
+## Cancel or reschedule a cleaning day (admin)
+
+Run `_docs/cleaning-reschedule.sql` once in the Supabase SQL Editor (after `cleaning-setup.sql`).
+Admin Panel > Settings > **Upcoming Cleanings** lists the next cleaning days. Each has **Cancel** (skips that one day, nothing is drawn or emailed, the weekly rhythm continues) and **Reschedule** (moves that one day to a new date; places already drawn move with it). **Put Back** returns a moved day to its usual date. A cancelled day can be restored under Cancelled Days & Holidays. Changing the weekday clears one-off moves. No email is sent when a day is cancelled or moved.
