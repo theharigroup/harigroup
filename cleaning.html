@@ -10,7 +10,7 @@
 <link href="https://cdn-icons-png.flaticon.com/512/9183/9183391.png" rel="icon"/>
 <link href="css/style.css?v=10" rel="stylesheet"/>
 <link href="css/booking.css?v=22" rel="stylesheet"/>
-<link href="css/cleaning.css?v=3" rel="stylesheet"/>
+<link href="css/cleaning.css?v=4" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -167,11 +167,16 @@
 <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="bk-field" style="margin:0;min-width:200px">Cleaning happens every<select id="s-dow"></select></label><button class="bk-btn navy" id="s-save" type="button">Save Day</button></div>
 <div class="bk-hint" id="s-next"></div>
 <div class="bk-hint">The day stays the same every week until you change it here. The system draws the places automatically two days before (6:00 PM), emails the group at 6:00 PM the evening before and at 8:45 AM on the day. The deadline is 12:00 noon.</div></div></div>
+<div class="bk-card"><div class="bk-ph"><h2>Upcoming Cleanings</h2></div><div class="bk-fm"><div class="bk-msg" id="u-msg"></div>
+<div id="ulist"></div>
+<div id="u-mv" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0"><div class="bk-hint" id="u-mvt" style="margin:0 0 8px"></div>
+<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="bk-field" style="margin:0">New date<input type="date" id="u-to"></label><label class="bk-field" style="margin:0;flex:1;min-width:180px">Note (optional)<input type="text" id="u-note" maxlength="80"></label><button class="bk-btn navy" id="u-go" type="button">Move Cleaning</button><button class="bk-btn line" id="u-x" type="button">Close</button></div></div>
+<div class="bk-hint">Cancel skips that one day; cleaning continues on the usual day the week after. Reschedule moves that one day to another date; places already drawn move with it and the week after stays on the usual day. Change the weekday above to move every week from now on. A cancelled day can be restored under Cancelled Days below.</div></div></div>
 <div class="bk-card"><div class="bk-ph"><h2>Group Email</h2></div><div class="bk-fm"><div class="bk-msg" id="g-msg"></div>
 <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="bk-field" style="margin:0;flex:1;min-width:240px">Schedule emails are sent to<input type="email" id="g-email" maxlength="120"></label><button class="bk-btn navy" id="g-save" type="button">Save Email</button></div>
 <div class="bk-hint">The schedule and the morning reminder go to this address (everyone). Overdue reminders go personally to the one person who has not signed off.</div></div></div>
-<div class="bk-card"><div class="bk-ph"><h2>Holidays (no cleaning on these dates)</h2></div><div class="bk-fm"><div class="bk-msg" id="h-msg"></div>
-<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="bk-field" style="margin:0">Date<input type="date" id="h-day"></label><label class="bk-field" style="margin:0;flex:1;min-width:180px">Note (optional)<input type="text" id="h-note" maxlength="80"></label><button class="bk-btn navy" id="h-add" type="button">Add Holiday</button></div>
+<div class="bk-card"><div class="bk-ph"><h2>Cancelled Days &amp; Holidays (no cleaning on these dates)</h2></div><div class="bk-fm"><div class="bk-msg" id="h-msg"></div>
+<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="bk-field" style="margin:0">Date<input type="date" id="h-day"></label><label class="bk-field" style="margin:0;flex:1;min-width:180px">Note (optional)<input type="text" id="h-note" maxlength="80"></label><button class="bk-btn navy" id="h-add" type="button">Add Holiday / Cancel Day</button></div>
 <div id="hlist" style="margin-top:12px"></div></div></div>
 </div>
 </div>
@@ -235,6 +240,6 @@
 <script src="js/navigation.js?v=6"></script>
 <script src="js/hero.js?v=3"></script>
 <script src="js/portal/booking-config.js?v=3"></script>
-<script src="js/portal/cleaning.js?v=2"></script>
+<script src="js/portal/cleaning.js?v=3"></script>
 </body>
 </html>
