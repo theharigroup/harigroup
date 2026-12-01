@@ -27,7 +27,7 @@
 <script src="js/tailwind-config.js"></script>
 <script src="https://unpkg.com/lucide@1.83.0/dist/umd/lucide.min.js" integrity="sha384-+q43d76peVxg8ebEnx/s7wsDPz11/ytrwuJnAfNJMS9asISEDqda+U1CHt9/BpVI" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
-<link href="css/logidft.css?v=28" rel="stylesheet"/>
+<link href="css/logidft.css?v=29" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-navy-900" data-page="logidft">
@@ -102,8 +102,6 @@
 <div class="lt-mobile-note" role="note"><i class="fa-solid fa-display"></i><h2>LogiDFT needs a larger screen</h2><p>Please open this page on a desktop, laptop or tablet to use LogiDFT.</p></div>
 <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 <div class="main lt-shell">
-
-        <div class="lt-drawer-backdrop no-print" data-action="close-drawer"></div>
         <aside class="lt-side no-print" id="ltSide" aria-label="Menu and options">
             <div class="lt-side-head"><span class="lt-menu-h">Menu</span><button type="button" class="lt-toggle" id="sideToggle" data-action="toggle-side" aria-expanded="true" aria-controls="ltSide" aria-label="Hide menu" title="Hide menu ( [ )"><i class="fa-solid fa-angles-left"></i></button></div>
             <nav class="lt-menu" role="tablist" aria-orientation="vertical" aria-label="Views">
@@ -169,7 +167,6 @@
         <div class="lt-content">
         <div id="stickyBar" class="sticky-bar no-print">
             <div class="bar-tools">
-                <button type="button" class="btn icon-btn full-only" data-action="toggle-drawer" aria-label="Show menu" title="Show menu ( [ )"><i class="fa-solid fa-bars"></i></button>
                 <div class="search bar-search hidden" id="barSearch">
 <i class="fa-solid fa-magnifying-glass"></i>
 <input type="search" id="filterInput" placeholder="Filter structures by name…" aria-label="Filter structures by name" autocomplete="off">
@@ -329,7 +326,7 @@
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=4"></script>
 <script src="js/logidft/profile.js?v=7"></script>
-<script src="js/logidft/ui.js?v=17"></script>
+<script src="js/logidft/ui.js?v=18"></script>
 <script src="js/logidft/app.js?v=3"></script>
 <hr style="border: none; border-top: 3px solid; border-image: linear-gradient(90deg, #2563eb, #10b981, #f59e0b, #ef4444, #10b981, #2563eb) 1; width: 100%; margin: 0;"/>
 <footer class="relative overflow-hidden bg-navy-950 text-slate-400 text-xs border-t border-slate-800 py-7 mt-auto">

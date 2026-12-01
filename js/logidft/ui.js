@@ -763,26 +763,19 @@
         doc.body.classList.toggle('lt-full-open', on);
         const shell = $('.lt-shell');
         if (on) {
-            // full screen: the work area fills the screen; the menu becomes a slide-over drawer (button in the top bar)
+            // full screen: the work area fills the screen; the menu stays open, docked at the left (hide it with the menu toggle)
             state.sideWasCollapsed = !!(shell && shell.classList.contains('is-collapsed'));
             if (shell) shell.classList.remove('is-collapsed');
             if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen().catch(() => {});
             showTab(state.settings.tab, true);
             app.scrollTop = 0;
         } else {
-            app.classList.remove('menu-open');
             if (shell && state.sideWasCollapsed) shell.classList.add('is-collapsed');
             if (!fromBrowser && doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
             showTab(state.settings.tab, true);
         }
         state.viewers.forEach(v => { if (v && v.resize) v.resize(); });
         root.dispatchEvent(new Event('resize'));
-    }
-
-    function setDrawer(on) {
-        const app = $('.logidft-app');
-        if (!app) return;
-        app.classList.toggle('menu-open', !!on && state.full);
     }
 
     // ------------------------------------------------------------------ actions
@@ -949,12 +942,10 @@
         },
         'export-csv': () => exportCSV(),
         'save-project': () => saveProject(),
-        'toggle-side': () => { if (state.full) setDrawer(false); else setSide(!$('.lt-shell').classList.contains('is-collapsed')); },
+        'toggle-side': () => setSide(!$('.lt-shell').classList.contains('is-collapsed')),
         'open-project': () => { const i = $('#projectInput'); if (i) i.click(); },
         'clear-all': () => clearAll(),
-        'tab': t => { showTab(t.dataset.value); if (state.full) setDrawer(false); },
-        'toggle-drawer': () => setDrawer(!$('.logidft-app').classList.contains('menu-open')),
-        'close-drawer': () => setDrawer(false),
+        'tab': t => showTab(t.dataset.value),
         'toggle-full': () => setFull(!state.full),
         'parent-remove': (t, key) => {
             const g = stageGraph(currentProfile());
@@ -1335,8 +1326,7 @@
             if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey) return;
             const t = e.target;
             if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-            if (state.full) setDrawer(!$('.logidft-app').classList.contains('menu-open'));
-            else setSide(!$('.lt-shell').classList.contains('is-collapsed'));
+            setSide(!$('.lt-shell').classList.contains('is-collapsed'));
         });
     }
 
