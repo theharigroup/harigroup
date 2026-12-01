@@ -602,3 +602,11 @@ body.lt-full-open .page-view, body.lt-full-open main { transform: none !importan
 .logidft-app.is-full .bar-tools .bar-search { margin-left: 0; }
 .logidft-app.is-full .bar-tools [data-action="toggle-theme"] { margin-left: auto; }
 .logidft-app.is-full .profile-tools { top: 70px; max-height: calc(100vh - 86px); }
+
+/* LogiDFT logo in the full-screen top bar */
+.logidft-app .lt-brand { align-items: center; gap: 10px; margin-right: 14px; padding-right: 16px; border-right: 1px solid #cbd5e1; }
+.logidft-app.is-full .lt-brand { display: inline-flex; }
+.logidft-app .lt-brand-name { font: 800 19px/1 Inter, system-ui, sans-serif; color: #263a67; letter-spacing: -.01em; }
+.logidft-app .lt-brand-name span { color: #d4a40a; }
+.logidft-app[data-theme="dark"] .lt-brand-name { color: #e2e8f0; }
+@media (max-width: 767px) { .logidft-app .lt-brand { display: none !important; } }
