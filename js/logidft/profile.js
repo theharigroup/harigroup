@@ -74,7 +74,7 @@
         const rotate = ncol > 5 || longest > 11;
 
         const slot = Math.max(84, Math.min(140, 900 / ncol));
-        const margin = { top: 44, right: 28, bottom: (rotate ? 28 + Math.min(longest, 28) * 5.6 : 50) + 18, left: 74 };
+        const margin = { top: 52, right: 28, bottom: (rotate ? 28 + Math.min(longest, 28) * 5.6 : 50) + 18, left: 74 };
         const W = Math.round(margin.left + margin.right + slot * ncol);
         const H = 438 + (rotate ? Math.min(longest, 28) * 4 : 0);
         const plotH = H - margin.top - margin.bottom;
@@ -150,6 +150,13 @@
             const unitText = it.value.toFixed(opts.digits);
             g += `<g><title>${esc(it.label)}: ${esc(unitText)} ${esc(opts.unit)}${it.isTS ? ' (transition state)' : ''}</title>`;
             g += `<circle cx="${px(i).toFixed(1)}" cy="${yy.toFixed(1)}" r="${dotR}" fill="${color}" stroke="${pal.bg === 'none' ? '#0f172a' : '#ffffff'}" stroke-width="1.5"/>`;
+            let tagAbove = null;
+            if (it.type) {
+                const aroundT = parentsOf[i].concat(childrenOf[i]).map(j => plotted[j].value);
+                tagAbove = it.isTS || (aroundT.length > 0 && aroundT.every(v => it.value >= v));
+                const ty2 = tagAbove ? yy - (opts.showValues ? 31 : 14) : yy + (opts.showValues ? 38 : 24);
+                g += `<text x="${px(i).toFixed(1)}" y="${ty2.toFixed(1)}" text-anchor="middle" font-size="10.5" font-style="italic" fill="${pal.muted}">${esc(it.type)}</text>`;
+            }
             if (opts.showValues) {
                 const around = parentsOf[i].concat(childrenOf[i]).map(j => plotted[j].value);
                 const above = it.isTS || (around.length > 0 && around.every(v => it.value >= v));
