@@ -235,7 +235,7 @@
                         <aside class="profile-side">
                         <div class="table-wrap"><table class="data" id="profileTable"></table></div>
                         <button type="button" class="btn hidden" id="profileTableReset" data-action="parents-reset"><i class="fa-solid fa-rotate-left"></i> Reset to Sequential</button>
-                        <p class="note note-small">Choose where each stage comes from to draw branched paths; stages with the same number of steps share a column.</p>
+                        <p class="note note-small">Label each stage (starting material, intermediate, transition state, product), or leave it on Auto. Choose where each stage comes from to draw branched paths; stages with the same number of steps share a column.</p>
                     </aside>
                     </div>
                     <aside class="profile-tools no-print" id="profileTools" aria-label="Energy profile tools">
@@ -262,7 +262,7 @@
                         </div>
                         <div class="pt-group" id="profileStyle">
                             <div class="pt-h">Appearance</div>
-                            <div class="pt-checks"><label class="check"><input type="checkbox" id="showRefLine" data-change="ps-ref" checked> Reference Line</label><label class="check"><input type="checkbox" id="showYAxis" data-change="ps-y" checked> Y-axis</label><label class="check"><input type="checkbox" id="showXAxis" data-change="ps-x" checked> X-axis</label></div>
+                            <div class="pt-checks"><label class="check"><input type="checkbox" id="showTypes" data-change="ps-types" checked> Stage Labels</label><label class="check"><input type="checkbox" id="showRefLine" data-change="ps-ref" checked> Reference Line</label><label class="check"><input type="checkbox" id="showYAxis" data-change="ps-y" checked> Y-axis</label><label class="check"><input type="checkbox" id="showXAxis" data-change="ps-x" checked> X-axis</label></div>
                             <label class="field-inline" for="dotSize">Ball Size <input type="range" id="dotSize" min="3" max="14" step="0.5" value="6.5" data-change="ps-size" data-live aria-label="Ball size"><span id="dotSizeVal" class="ps-val">6.5</span></label>
                             <div class="pt-colors"><label class="field-inline" for="minColor">Minima <input type="color" id="minColor" data-change="ps-min" data-live aria-label="Colour of minima"></label><label class="field-inline" for="tsColor">TS <input type="color" id="tsColor" data-change="ps-ts" data-live aria-label="Colour of transition states"></label></div>
                             <button type="button" class="btn btn-sm" data-action="ps-reset"><i class="fa-solid fa-rotate-left"></i> Reset Appearance</button>
@@ -326,8 +326,8 @@
 <script src="js/logidft/species.js?v=3"></script>
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=4"></script>
-<script src="js/logidft/profile.js?v=7"></script>
-<script src="js/logidft/ui.js?v=19"></script>
+<script src="js/logidft/profile.js?v=8"></script>
+<script src="js/logidft/ui.js?v=20"></script>
 <script src="js/logidft/app.js?v=3"></script>
 <hr style="border: none; border-top: 3px solid; border-image: linear-gradient(90deg, #2563eb, #10b981, #f59e0b, #ef4444, #10b981, #2563eb) 1; width: 100%; margin: 0;"/>
 <footer class="relative overflow-hidden bg-navy-950 text-slate-400 text-xs border-t border-slate-800 py-7 mt-auto">
