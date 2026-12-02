@@ -9,7 +9,7 @@
 <meta name="description" content="Internal Hari Group tool (login required).">
 <link href="https://cdn-icons-png.flaticon.com/512/9183/9183391.png" rel="icon"/>
 <link href="css/style.css?v=10" rel="stylesheet"/>
-<link rel="stylesheet" href="css/booking.css?v=21">
+<link rel="stylesheet" href="css/booking.css?v=23">
 <style>body.adm-bg{background:#f1f5f9}</style>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -26,6 +26,7 @@
 <meta name="apple-mobile-web-app-title" content="Invoices">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="pwa/icons/apple-touch-icon.png">
+<script src="js/portal/login-ui.js?v=1"></script>
 <script src="js/portal/idle-logout.js?v=2"></script>
 <script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location; } catch (e) {} }</script>
 </head>
@@ -119,7 +120,8 @@
 <!-- INLINE LOGIN CARD (Displayed when user is LOGGED OUT) -->
 <div id="logged-out-view">
 <div class="bk-login">
-<div class="lh"><h2 id="lo-title">Portal Access Required</h2><p id="lo-sub">Please log in with your lab credentials to access the invoice system</p></div>
+<aside class="lg-brand" aria-hidden="true"><h2>The Ledger</h2><p class="lead">Purchases, invoices and approvals in one place</p><div class="lg-code" data-code="invoice"><div class="bar"><i></i><i></i><i></i><span>ledger.js</span></div><pre></pre></div></aside>
+<div class="lh"><h2 id="lo-title">Welcome back</h2><p id="lo-sub">Sign in with your lab credentials to continue.</p></div>
 <div class="lb">
 <div class="bk-msg" id="msg" role="status" aria-live="polite"></div>
 
@@ -147,6 +149,7 @@
 <button class="bk-btn blue" type="submit" id="newpw-btn">Save New Password</button>
 </form>
 </div>
+<div class="lg-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Access is limited to approved Hari Group members</div>
 </div>
 </div>
 
@@ -657,7 +660,7 @@
                 let confirming = false;          // true while an email link waits for the Continue button
                 let pwPending = false;           // true while the person must still choose a new password
                 const LOGIN_MODES = {
-                    login:  ['Portal Access Required', 'Please log in with your lab credentials to access the invoice system', 'inline-login-form'],
+                    login:  ['Welcome back', 'Sign in with your lab credentials to continue.', 'inline-login-form'],
                     forgot: ['Forgot Password', 'We will email you a link to choose a new password', 'inline-forgot-form'],
                     newpw:  ['Set New Password', 'Choose a new password for your account', 'inline-newpw-form'],
                     confirm: ['Set Your Password', 'Press Continue to choose your password', 'inline-confirm-form']
