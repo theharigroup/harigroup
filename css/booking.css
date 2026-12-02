@@ -263,3 +263,42 @@ table.bk-m th:last-child,table.bk-m td:last-child{width:128px;white-space:nowrap
 .bk-slot.free{background:#f0fdf4;border:1px dashed #86efac}
 .bk-slot.free:hover,.bk-slot.free:focus-visible{color:#15803d;background:#dcfce7;border-color:#4ade80;box-shadow:inset 0 0 0 1px #4ade80}
 }
+
+/* ===== sign-in card v2: brand panel (desktop only) + form ===== */
+.bk-login{max-width:940px;width:calc(100% - 32px);margin:56px auto 96px;display:grid;grid-template-columns:1fr 1.08fr;grid-template-rows:auto 1fr;background:#fff;border:0;border-radius:6px;position:relative;overflow:hidden;box-shadow:0 34px 70px -24px rgba(10,35,66,.5),0 2px 6px rgba(10,35,66,.08)}
+.bk-login::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#facc15,#f59e0b 60%,#facc15);z-index:3}
+.lg-brand{grid-column:1;grid-row:1/4;background:#0a2342;color:#fff;padding:40px 36px;display:flex;flex-direction:column;justify-content:center}
+.lg-brand h2{margin:0;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:#fff}
+.lg-brand .lead{margin:8px 0 26px;font-size:13.5px;line-height:1.6;color:#cbd5e1}
+.lg-code{border:1px solid rgba(255,255,255,.1);border-radius:6px;background:#06152a;box-shadow:0 18px 36px -14px rgba(0,0,0,.6);overflow:hidden}
+.lg-code .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.08)}
+.lg-code .bar i{width:10px;height:10px;border-radius:50%;background:#f87171}.lg-code .bar i:nth-child(2){background:#facc15}.lg-code .bar i:nth-child(3){background:#4ade80}
+.lg-code .bar span{margin-left:8px;font:500 11.5px 'JetBrains Mono',ui-monospace,monospace;color:#94a3b8}
+.lg-code pre{margin:0;padding:16px 18px 20px;height:188px;overflow:hidden;font:500 12.5px/1.75 'JetBrains Mono',ui-monospace,monospace;color:#cbd5e1;white-space:pre}
+.lg-code .k{color:#facc15}.lg-code .s{color:#86efac}.lg-code .c{color:#64748b}.lg-code .f{color:#fda4af}
+.lg-code .cur{display:inline-block;width:7px;height:15px;background:#facc15;vertical-align:-3px;animation:lgblink 1s steps(1) infinite}
+@keyframes lgblink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.lg-code .cur{animation:none}}
+.bk-login .lh{grid-column:2;grid-row:1;background:#fff;color:#0a2342;text-align:left;padding:50px 46px 0;border:0}
+.bk-login .lh h2{font-size:26px;font-weight:800;color:#0a2342;letter-spacing:-.01em}
+.bk-login .lh p{font-size:13px;color:#64748b;margin:8px 0 0}
+.bk-login .lb{grid-column:2;grid-row:2;background:#fff;padding:26px 46px 0}
+.bk-login .lg-sec{grid-column:2;grid-row:3;background:#fff;padding:22px 46px 38px;display:flex;gap:9px;align-items:center;justify-content:center;font-size:11.5px;color:#64748b}
+.bk-login .lg-sec svg{width:14px;height:14px;stroke:#16a34a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bk-login .bk-lf label{font-size:11.5px;font-weight:700;letter-spacing:.06em}
+.bk-login .bk-fi input{height:48px;padding:0 44px;border-radius:3px;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .2s,box-shadow .2s}
+.bk-login .bk-fi input:focus{outline:0;border-color:#eab308;box-shadow:0 0 0 4px rgba(250,204,21,.22)}
+.bk-login .bk-fi svg{left:15px;width:17px;height:17px}
+.bk-login .bk-btn.blue{height:50px;border:0;border-radius:3px;font-size:14px;font-weight:800;letter-spacing:.03em;color:#0a2342;background:linear-gradient(180deg,#fcd535,#eab308);box-shadow:0 10px 22px -8px rgba(234,179,8,.65),inset 0 1px 0 rgba(255,255,255,.45)}
+.bk-login .bk-btn.blue:hover{background:linear-gradient(180deg,#fde047,#eab308)}
+.bk-login .bk-btn.blue svg{width:17px;height:17px;position:static;transform:none;color:inherit}
+.bk-login .bk-links.c button{color:#475569;font-size:13px;font-weight:600;border-bottom:1px solid #cbd5e1;padding:0 0 1px}
+.bk-login .bk-links.c button:hover{color:#0a2342;border-color:#eab308}
+.lg-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:#94a3b8;display:grid;place-items:center;cursor:pointer}
+.lg-eye:hover{color:#0a2342}.lg-eye svg{position:static;transform:none;width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){
+  .bk-login{display:block;max-width:448px;margin:32px auto 70px;border:1px solid #e2e8f0;border-radius:2px}
+  .lg-brand,.lg-sec{display:none!important}
+  .bk-login .lh{padding:24px 20px 0}.bk-login .lh h2{font-size:22px}
+  .bk-login .lb{padding:20px 20px 24px}
+}

@@ -9,7 +9,7 @@
 <meta name="description" content="Internal Hari Group tool (login required).">
 <link href="https://cdn-icons-png.flaticon.com/512/9183/9183391.png" rel="icon"/>
 <link href="css/style.css?v=10" rel="stylesheet"/>
-<link href="css/booking.css?v=22" rel="stylesheet"/>
+<link href="css/booking.css?v=23" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -87,7 +87,8 @@
 
 <!-- SIGNED OUT -->
 <div class="bk-login" id="v-out" hidden>
-<div class="lh"><h2 id="lt">Portal Access Required</h2><p id="ls">Please log in with your lab credentials to access the instrument booking system</p></div>
+<aside class="lg-brand" aria-hidden="true"><h2>Reserve &amp; Run</h2><p class="lead">Book time on the group instruments</p><div class="lg-code" data-code="book"><div class="bar"><i></i><i></i><i></i><span>reserve.js</span></div><pre></pre></div></aside>
+<div class="lh"><h2 id="lt">Welcome back</h2><p id="ls">Sign in with your lab credentials to continue.</p></div>
 <div class="lb">
 <div class="bk-msg" id="msg" role="status" aria-live="polite"></div>
 
@@ -117,6 +118,7 @@
 <button class="bk-btn blue" type="submit" id="n-btn">Save New Password</button>
 </form>
 </div>
+<div class="lg-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Access is limited to approved Hari Group members</div>
 </div>
 
 <!-- SIGNED IN -->
@@ -262,11 +264,12 @@
 </div>
 </div>
 </footer>
+<script src="js/portal/login-ui.js?v=1"></script>
 <script src="js/portal/idle-logout.js?v=2"></script>
 <script src="js/navigation.js?v=6"></script>
 <script src="js/hero.js?v=3"></script>
 <script src="js/portal/booking-config.js?v=3"></script>
-<script src="js/portal/booking.js?v=31"></script>
+<script src="js/portal/booking.js?v=32"></script>
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 var __pwa; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); __pwa = e; var r = document.getElementById('pwa-row'); if (r) r.hidden = false; });
