@@ -519,7 +519,8 @@
         return (graph.parents[key] || []).some(p => p === ancestor || isAncestor(graph, ancestor, p, seen));
     }
 
-    const TYPE_TEXT = { start: 'Starting Material', int: 'Intermediate', ts: 'Transition State', product: 'Product' };
+    const TYPE_TEXT = { start: 'SM', int: 'Int', ts: 'TS', product: 'PDT' };   // short labels drawn on the chart
+    const TYPE_NAME = { start: 'SM (Starting Material)', int: 'Int (Intermediate)', ts: 'TS (Transition State)', product: 'PDT (Product)' };
     /** Label shown for a stage: the chosen one, otherwise automatic (first = starting material, TS, end of a path = product, rest = intermediate). */
     function autoType(graph, st, i) {
         if (st.isTS) return 'ts';
@@ -547,7 +548,7 @@
                 .map(o => `<option value="${esc(o.key)}">${esc(o.label)}</option>`).join('');
             return `<tr data-id="${esc(st.key)}">
                 <td>${esc(st.label)}${st.isTS ? ' <span class="tag tag-ts">TS</span>' : ''}</td>
-                <td><select data-change="stage-type" aria-label="Label of ${esc(st.label)}"><option value="">Auto (${esc(TYPE_TEXT[autoType(graph, st, i)])})</option>${Object.keys(TYPE_TEXT).map(k => `<option value="${k}"${state.types[st.key] === k ? ' selected' : ''}>${TYPE_TEXT[k]}</option>`).join('')}<option value="none"${state.types[st.key] === 'none' ? ' selected' : ''}>No label</option></select></td>
+                <td><select data-change="stage-type" aria-label="Label of ${esc(st.label)}"><option value="">Auto (${esc(TYPE_TEXT[autoType(graph, st, i)])})</option>${Object.keys(TYPE_TEXT).map(k => `<option value="${k}"${state.types[st.key] === k ? ' selected' : ''}>${TYPE_NAME[k]}</option>`).join('')}<option value="none"${state.types[st.key] === 'none' ? ' selected' : ''}>No label</option></select></td>
                 <td><div class="from-cell">${chips}
                     <select data-change="parent-add" aria-label="Add a stage that ${esc(st.label)} comes from"><option value="">+ Add</option>${graph.parents[st.key].length ? '<option value="__start">Start (no parent)</option>' : ''}${options}</select></div></td></tr>`;
         }).join('');
