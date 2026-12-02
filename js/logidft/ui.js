@@ -24,6 +24,7 @@
         gridLines: true,
         lineStyle: 'solid',     // 'solid' | 'dotted' | 'dashed'
         showRefLine: true,
+        showTypes: true,
         showYAxis: true,
         showXAxis: true,
         dotSize: 6.5,
@@ -33,11 +34,12 @@
         tab: 'structures',
         refId: ''                // session only (ids are random per load)
     };
-    const PERSISTED = ['coordFormat', 'energyFormat', 'unit', 'energyType', 'showValues', 'gridLines', 'lineStyle', 'showRefLine', 'showYAxis', 'showXAxis', 'dotSize', 'minColor', 'tsColor', 'theme', 'tab'];
+    const PERSISTED = ['coordFormat', 'energyFormat', 'unit', 'energyType', 'showValues', 'gridLines', 'lineStyle', 'showRefLine', 'showTypes', 'showYAxis', 'showXAxis', 'dotSize', 'minColor', 'tsColor', 'theme', 'tab'];
     const VIEW_DEFAULTS = { style: 'ballstick', labels: 'none', hideH: false, bg: 'white', spin: false, measure: false };
     const MAX_OPEN_VIEWERS = 8; // browsers only allow ~16 WebGL contexts per page
 
     const state = {
+        types: {},            // stage key -> chosen label (start / intermediate / ts / product / none); missing = automatic
         parents: {},          // stage key -> keys of the stages it comes from (override of the sequential default)
         full: false,          // full-screen mode
         logs: [],             // raw parsed log files
@@ -517,12 +519,25 @@
         return (graph.parents[key] || []).some(p => p === ancestor || isAncestor(graph, ancestor, p, seen));
     }
 
+    const TYPE_TEXT = { start: 'Starting Material', int: 'Intermediate', ts: 'Transition State', product: 'Product' };
+    /** Label shown for a stage: the chosen one, otherwise automatic (first = starting material, TS, end of a path = product, rest = intermediate). */
+    function autoType(graph, st, i) {
+        if (st.isTS) return 'ts';
+        if (i === 0 || !graph.parents[st.key].length) return 'start';
+        return graph.plotted.some(o => graph.parents[o.key].includes(st.key)) ? 'int' : 'product';
+    }
+    function stageType(graph, st, i) {
+        const own = state.types[st.key];
+        if (own === 'none') return '';
+        return own && TYPE_TEXT[own] ? own : autoType(graph, st, i);
+    }
+
     function renderProfileTable(profile) {
         const box = $('#profileTable');
         if (!box) return;
         const graph = stageGraph(profile);
         const byKey = new Map(graph.plotted.map(st => [st.key, st]));
-        const head = '<thead><tr><th>Species</th><th>Comes From</th></tr></thead>';
+        const head = '<thead><tr><th>Species</th><th>Label</th><th>Comes From</th></tr></thead>';
         const rows = graph.plotted.map((st, i) => {
             const auto = graph.auto[i];
             const chips = graph.parents[st.key].map(k => `<span class="from-chip${auto ? ' auto' : ''}">${esc(byKey.get(k).label)}${auto ? '' : `<button type="button" data-action="parent-remove" data-parent="${esc(k)}" aria-label="Remove ${esc(byKey.get(k).label)}">&times;</button>`}</span>`).join('')
@@ -532,6 +547,7 @@
                 .map(o => `<option value="${esc(o.key)}">${esc(o.label)}</option>`).join('');
             return `<tr data-id="${esc(st.key)}">
                 <td>${esc(st.label)}${st.isTS ? ' <span class="tag tag-ts">TS</span>' : ''}</td>
+                <td><select data-change="stage-type" aria-label="Label of ${esc(st.label)}"><option value="">Auto (${esc(TYPE_TEXT[autoType(graph, st, i)])})</option>${Object.keys(TYPE_TEXT).map(k => `<option value="${k}"${state.types[st.key] === k ? ' selected' : ''}>${TYPE_TEXT[k]}</option>`).join('')}<option value="none"${state.types[st.key] === 'none' ? ' selected' : ''}>No label</option></select></td>
                 <td><div class="from-cell">${chips}
                     <select data-change="parent-add" aria-label="Add a stage that ${esc(st.label)} comes from"><option value="">+ Add</option>${graph.parents[st.key].length ? '<option value="__start">Start (no parent)</option>' : ''}${options}</select></div></td></tr>`;
         }).join('');
@@ -550,6 +566,7 @@
             label: st.label,
             value: st.status === 'ok' && st.rel !== null ? st.rel * NS.UNITS[unit].factor : null,
             isTS: st.isTS,
+            type: state.settings.showTypes !== false ? (() => { const i = graph.plotted.indexOf(st); return i < 0 ? '' : (TYPE_TEXT[stageType(graph, st, i)] || ''); })() : '',
             parents: graph.parents[st.key]
         }));
         const built = NS.buildProfileSVG(items, {
@@ -577,6 +594,7 @@
     function renderProfileStyle(built) {
         const s = state.settings;
         $('#showRefLine').checked = s.showRefLine !== false;
+        $('#showTypes').checked = s.showTypes !== false;
         $('#showYAxis').checked = s.showYAxis !== false;
         $('#showXAxis').checked = s.showXAxis !== false;
         $('#dotSize').value = s.dotSize;
@@ -955,10 +973,10 @@
             renderProfile();
         },
         'ps-reset': () => {
-            Object.assign(state.settings, { showRefLine: true, showYAxis: true, showXAxis: true, dotSize: 6.5, minColor: '', tsColor: '' });
+            Object.assign(state.settings, { showRefLine: true, showTypes: true, showYAxis: true, showXAxis: true, dotSize: 6.5, minColor: '', tsColor: '' });
             state.edgeStyles = {}; state.edgeSig = ''; renderProfile(); saveSettings();
         },
-        'parents-reset': () => { state.parents = {}; renderProfile(); },
+        'parents-reset': () => { state.parents = {}; state.types = {}; renderProfile(); },
         'expand-all': () => {
             const withAtoms = state.files.filter(f => f.atoms.length);
             withAtoms.slice(0, MAX_OPEN_VIEWERS).forEach(f => openViewer(f.id));
@@ -1079,6 +1097,8 @@
             state.parents[key] = t.value === '__start' ? [] : (g.parents[key] || []).concat([t.value]);
             renderProfile();
         },
+        'stage-type': (t, key) => { if (!key) return; if (t.value) state.types[key] = t.value; else delete state.types[key]; renderProfile(); },
+        'ps-types': t => { state.settings.showTypes = t.checked; renderProfile(); saveSettings(); },
         'ps-ref': t => { state.settings.showRefLine = t.checked; renderProfile(); saveSettings(); },
         'ps-y': t => { state.settings.showYAxis = t.checked; renderProfile(); saveSettings(); },
         'ps-x': t => { state.settings.showXAxis = t.checked; renderProfile(); saveSettings(); },
@@ -1193,7 +1213,7 @@
     // ------------------------------------------------------------------ projects (save / open)
 
     const PROJECT_FORMAT = 1;
-    const PROJECT_SETTINGS = ['coordFormat', 'energyFormat', 'unit', 'energyType', 'showValues', 'gridLines', 'lineStyle', 'showRefLine', 'showYAxis', 'showXAxis', 'dotSize', 'minColor', 'tsColor', 'refId'];
+    const PROJECT_SETTINGS = ['coordFormat', 'energyFormat', 'unit', 'energyType', 'showValues', 'gridLines', 'lineStyle', 'showRefLine', 'showTypes', 'showYAxis', 'showXAxis', 'dotSize', 'minColor', 'tsColor', 'refId'];
 
     function saveProject() {
         if (!state.files.length) { showToast('Load some log files first, then save them as a project.', 'info'); return; }
@@ -1206,6 +1226,7 @@
             logs: state.logs,
             species: state.files.map(f => ({ key: f.key, title: f.title, role: f.role, stageLabel: f.stageLabel, view: f.view })),
             parents: state.parents,
+            types: state.types,
             edgeStyles: state.edgeStyles,
             settings
         };
@@ -1249,7 +1270,7 @@
         if (['HF', 'E_DFT', 'PLAIN'].includes(st.energyFormat)) settings.energyFormat = st.energyFormat;
         if (NS.UNITS[st.unit]) settings.unit = st.unit;
         if (NS.ENERGY_TYPES[st.energyType]) settings.energyType = st.energyType;
-        ['showValues', 'gridLines', 'showRefLine', 'showYAxis', 'showXAxis'].forEach(k => { if (typeof st[k] === 'boolean') settings[k] = st[k]; });
+        ['showValues', 'gridLines', 'showRefLine', 'showTypes', 'showYAxis', 'showXAxis'].forEach(k => { if (typeof st[k] === 'boolean') settings[k] = st[k]; });
         if (['solid', 'dashed', 'dotted'].includes(st.lineStyle)) settings.lineStyle = st.lineStyle;
         if (num(st.dotSize)) settings.dotSize = Math.max(3, Math.min(14, st.dotSize));
         settings.minColor = hex(st.minColor);
@@ -1258,6 +1279,10 @@
         const parents = {};
         if (p.parents && typeof p.parents === 'object') {
             Object.keys(p.parents).forEach(k => { if (Array.isArray(p.parents[k])) parents[k] = p.parents[k].filter(v => typeof v === 'string'); });
+        }
+        const types = {};
+        if (p.types && typeof p.types === 'object') {
+            Object.keys(p.types).forEach(k => { if (['start', 'int', 'ts', 'product', 'none'].includes(p.types[k])) types[k] = p.types[k]; });
         }
         const edgeStyles = {};
         if (p.edgeStyles && typeof p.edgeStyles === 'object') {
@@ -1271,7 +1296,7 @@
                 edgeStyles[k] = o;
             });
         }
-        return { logs, species, settings, parents, edgeStyles };
+        return { logs, species, settings, parents, types, edgeStyles };
     }
 
     async function openProject(file) {
@@ -1290,6 +1315,7 @@
         state.files = proj.species; // carries titles, roles, stage names, view options and the order into rebuildSpecies
         rebuildSpecies();
         state.parents = proj.parents;
+        state.types = proj.types;
         state.edgeStyles = proj.edgeStyles;
         state.edgeSig = '';
         Object.assign(state.settings, proj.settings);
