@@ -72,8 +72,8 @@
     ['v-in', 'v-adm'].forEach(x => { $(x).hidden = true; });
     $('v-out').hidden = false; $('acts').hidden = true;
     ['login', 'forgot', 'newpw', 'confirm'].forEach(m => { $('f-' + m).hidden = m !== mode; });
-    $('lt').textContent = { login: 'Portal Access Required', forgot: 'Forgot Password', newpw: 'Set New Password', confirm: 'Set Your Password' }[mode];
-    $('ls').textContent = { login: 'Please log in with your lab credentials to see the lab cleaning rota', forgot: 'We will email you a link to choose a new password', newpw: 'Choose a new password for your account', confirm: 'Press Continue to choose your password' }[mode];
+    $('lt').textContent = { login: 'Welcome back', forgot: 'Forgot Password', newpw: 'Set New Password', confirm: 'Set Your Password' }[mode];
+    $('ls').textContent = { login: 'Sign in with your lab credentials to continue.', forgot: 'We will email you a link to choose a new password', newpw: 'Choose a new password for your account', confirm: 'Press Continue to choose your password' }[mode];
     say('msg', '');
   }
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => showOut(b.dataset.mode)));
