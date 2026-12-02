@@ -150,19 +150,15 @@
             const unitText = it.value.toFixed(opts.digits);
             g += `<g><title>${esc(it.label)}: ${esc(unitText)} ${esc(opts.unit)}${it.isTS ? ' (transition state)' : ''}</title>`;
             g += `<circle cx="${px(i).toFixed(1)}" cy="${yy.toFixed(1)}" r="${dotR}" fill="${color}" stroke="${pal.bg === 'none' ? '#0f172a' : '#ffffff'}" stroke-width="1.5"/>`;
-            let tagAbove = null;
-            if (it.type) {
-                const aroundT = parentsOf[i].concat(childrenOf[i]).map(j => plotted[j].value);
-                tagAbove = it.isTS || (aroundT.length > 0 && aroundT.every(v => it.value >= v));
-                const ty2 = tagAbove ? yy - (opts.showValues ? 31 : 14) : yy + (opts.showValues ? 38 : 24);
-                g += `<text x="${px(i).toFixed(1)}" y="${ty2.toFixed(1)}" text-anchor="middle" font-size="10.5" font-style="italic" fill="${pal.muted}">${esc(it.type)}</text>`;
-            }
-            if (opts.showValues) {
-                const around = parentsOf[i].concat(childrenOf[i]).map(j => plotted[j].value);
-                const above = it.isTS || (around.length > 0 && around.every(v => it.value >= v));
-                const ty = above ? yy - 14 : yy + 24;
-                g += `<text x="${px(i).toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="600" fill="${color}">${esc(unitText)}</text>`;
-            }
+            // name (bold) with the value in brackets underneath, above or below the ball
+            const around = parentsOf[i].concat(childrenOf[i]).map(j => plotted[j].value);
+            const above = it.isTS || (around.length > 0 && around.every(v => it.value >= v));
+            const X = px(i).toFixed(1);
+            const showName = !!it.name, showVal = !!opts.showValues;
+            const nameY = above ? yy - (showVal ? 29 : 14) : yy + 24;
+            const valY = above ? yy - 14 : yy + (showName ? 39 : 24);
+            if (showName) g += `<text x="${X}" y="${nameY.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="${color}">${esc(it.name)}</text>`;
+            if (showVal) g += `<text x="${X}" y="${valY.toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${color}">${showName ? '(' + esc(unitText) + ')' : esc(unitText)}</text>`;
             g += '</g>';
         });
 
