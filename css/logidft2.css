@@ -11,7 +11,8 @@ button{cursor:pointer;background:none;border:0}
 /* ---- top bar ---- */
 .top{background:var(--bg2);display:flex;align-items:center;border-bottom:1px solid var(--ln);padding:0 8px;gap:2px;position:relative;z-index:30;min-width:0}
 .logo{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--hi);margin-right:8px;padding-right:12px;border-right:1px solid var(--ln);text-decoration:none;height:100%;flex:none}
-.logo b{width:18px;height:18px;background:var(--or);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:block}
+.logo svg{display:block;flex:none}
+.lt-name{font-weight:800;font-size:14px;letter-spacing:-.01em;color:#e2e8f0}.lt-name span{color:#d4a40a}
 .menus{display:flex;flex:none}
 .menu{position:relative}
 .m{padding:5px 9px;border-radius:3px;color:#cfcfcf;display:block}
