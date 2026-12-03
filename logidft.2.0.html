@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogiDFT 2.0 | Hari Group</title>
+<meta name="description" content="LogiDFT 2.0: a full-screen workspace for Gaussian and ORCA logs with a 3D viewport, outliner, properties, energy profile and energy table. Everything stays in your browser.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://harigroup.orgchem.iisc.ac.in/logidft.2.0.html">
+<link rel="icon" href="https://cdn-icons-png.flaticon.com/512/9183/9183391.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="css/logidft2.css?v=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
+</head>
+<body>
+<div class="app" id="app" data-ws="structures">
+
+  <!-- ===== top bar ===== -->
+  <header class="top">
+    <a class="logo" href="logidft.html" title="Open the classic LogiDFT"><b></b>LogiDFT</a>
+    <nav class="menus" id="menus">
+      <div class="menu"><button type="button" class="m" aria-haspopup="true">File</button>
+        <div class="drop" role="menu">
+          <button type="button" data-do="open-logs">Open log files…<kbd>Ctrl+O</kbd></button>
+          <button type="button" data-do="open-project">Open project…</button>
+          <button type="button" data-do="save-project">Save project<kbd>Ctrl+S</kbd></button>
+          <hr>
+          <button type="button" data-do="sample">Load sample data</button>
+          <button type="button" data-do="clear">Close all files</button>
+        </div></div>
+      <div class="menu"><button type="button" class="m" aria-haspopup="true">Edit</button>
+        <div class="drop" role="menu">
+          <button type="button" data-do="role-toggle">Mark active as balancing species</button>
+          <button type="button" data-do="remove-active">Remove active species<kbd>Del</kbd></button>
+          <hr>
+          <button type="button" data-do="copy-si">Copy SI text (active)</button>
+          <button type="button" data-do="copy-si-all">Copy SI text (all)</button>
+        </div></div>
+      <div class="menu"><button type="button" class="m" aria-haspopup="true">View</button>
+        <div class="drop" role="menu">
+          <button type="button" data-do="frame">Frame structure<kbd>Home</kbd></button>
+          <button type="button" data-do="toggle-spin">Toggle auto-spin</button>
+          <button type="button" data-do="toggle-hideh">Toggle hydrogens</button>
+          <hr>
+          <button type="button" data-do="ws-structures">Structures workspace</button>
+          <button type="button" data-do="ws-profile">Energy Profile workspace</button>
+          <button type="button" data-do="fullscreen">Full screen<kbd>F11</kbd></button>
+        </div></div>
+      <div class="menu"><button type="button" class="m" aria-haspopup="true">Export</button>
+        <div class="drop" role="menu">
+          <button type="button" data-do="export-png">Structure image (PNG)</button>
+          <button type="button" data-do="export-xyz">Structure (XYZ)</button>
+          <hr>
+          <button type="button" data-do="export-profile-svg">Energy profile (SVG)</button>
+          <button type="button" data-do="export-profile-png">Energy profile (PNG)</button>
+          <button type="button" data-do="export-csv">Energy table (CSV)</button>
+          <button type="button" data-do="copy-tsv">Copy energy table (Excel)</button>
+        </div></div>
+      <div class="menu"><button type="button" class="m" aria-haspopup="true">Window</button>
+        <div class="drop" role="menu">
+          <button type="button" data-do="ws-files">Files</button>
+          <button type="button" data-do="ws-structures">Structures</button>
+          <button type="button" data-do="ws-table">Energy Table</button>
+          <button type="button" data-do="ws-profile">Energy Profile</button>
+        </div></div>
+      <div class="menu"><button type="button" class="m" aria-haspopup="true">Help</button>
+        <div class="drop" role="menu">
+          <button type="button" data-do="help">Shortcuts &amp; mouse</button>
+          <a href="logidft.html">Classic LogiDFT</a>
+          <a href="index.html">Hari Group website</a>
+        </div></div>
+    </nav>
+    <div class="ws" id="wsTabs" role="tablist" aria-label="Workspaces">
+      <button type="button" role="tab" data-ws="files">Files</button>
+      <button type="button" role="tab" data-ws="structures" class="on">Structures</button>
+      <button type="button" role="tab" data-ws="table">Energy Table</button>
+      <button type="button" role="tab" data-ws="profile">Energy Profile</button>
+    </div>
+    <div class="rt">
+      <span class="pill" id="projPill" title="Loaded files">No project</span>
+      <span class="pill priv" title="Nothing is uploaded; parsing happens in this browser"><i class="led"></i>Local only</span>
+    </div>
+  </header>
+
+  <!-- ===== body ===== -->
+  <main class="main" id="main">
+
+    <!-- left toolbar -->
+    <aside class="tool" id="toolbar" aria-label="Viewport tools">
+      <button type="button" data-tool="select" class="on" title="Orbit / select (Esc)"><svg class="ic" viewBox="0 0 24 24"><path d="m5 3 13 7-6 2-2 6z"/></svg></button>
+      <button type="button" data-tool="spin" title="Auto-spin"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>
+      <button type="button" data-tool="frame" title="Frame structure (Home)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+      <hr>
+      <button type="button" data-tool="measure" title="Measure: 2 atoms = distance, 3 = angle, 4 = dihedral (M)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
+      <button type="button" data-tool="labels" title="Atom labels: none / symbol / number / both (L)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h14"/></svg></button>
+      <button type="button" data-tool="hideh" title="Show / hide hydrogens (H)"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/></svg></button>
+      <button type="button" data-tool="vib" title="Animate the imaginary mode of a transition state (V)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></svg></button>
+      <hr>
+      <button type="button" data-tool="png" title="Save structure image"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
+    </aside>
+
+    <!-- 3D viewport -->
+    <section class="vp area" id="vp" aria-label="3D viewport">
+      <div class="vh">
+        <span class="dd static">&#9654; Viewport</span>
+        <span class="seg" id="styleSeg">
+          <button type="button" data-style="ballstick" class="on">Ball &amp; Stick</button>
+          <button type="button" data-style="stick">Stick</button>
+          <button type="button" data-style="sphere">Spacefill</button>
+          <button type="button" data-style="wire">Wire</button>
+        </span>
+        <label class="dd sel">Labels
+          <select id="labelsSel"><option value="none">Off</option><option value="symbol">Symbol</option><option value="number">Number</option><option value="both">Both</option></select></label>
+        <button type="button" class="dd tgl" id="measureBtn" aria-pressed="false">Measure</button>
+        <button type="button" class="dd tgl" id="hideHBtn" aria-pressed="false">Hide H</button>
+        <button type="button" class="dd tgl" id="vibBtn" aria-pressed="false" hidden>Animate TS mode</button>
+        <button type="button" class="dd tgl right" id="overlayBtn" aria-pressed="true">Overlays</button>
+      </div>
+      <div class="floor" aria-hidden="true"></div>
+      <div class="mol" id="mol"></div>
+      <div class="ov" id="ov" aria-live="polite"></div>
+      <svg class="gz" width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="40" fill="rgba(255,255,255,.04)"/><g stroke-width="2.4"><path d="M43 43 70 52" stroke="#b3433f"/><path d="M43 43 43 14" stroke="#5a9a3c"/><path d="M43 43 26 62" stroke="#3c6fb3"/></g><circle cx="70" cy="52" r="9" fill="#b3433f"/><circle cx="43" cy="14" r="9" fill="#5a9a3c"/><circle cx="26" cy="62" r="9" fill="#3c6fb3"/><g font-size="10" font-weight="700" fill="#111" text-anchor="middle"><text x="70" y="56">X</text><text x="43" y="18">Y</text><text x="26" y="66">Z</text></g></svg>
+      <div class="tag" id="measureTag" hidden></div>
+      <div class="vp-empty" id="vpEmpty">
+        <div class="dz" id="dz">
+          <svg class="ic big" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+          <h2>Drop Gaussian or ORCA logs</h2>
+          <p>Frequency and single-point logs are paired by name (<code>name.log</code> + <code>name_sp.log</code>).</p>
+          <div class="dz-btns"><button type="button" class="btn pri" data-do="open-logs">Open log files…</button><button type="button" class="btn" data-do="sample">Try sample data</button><button type="button" class="btn" data-do="open-project">Open project…</button></div>
+          <small>Parsed in your browser. Nothing is uploaded.</small>
+        </div>
+      </div>
+      <div class="vp-msg" id="vpMsg" hidden></div>
+    </section>
+
+    <!-- right column: outliner + properties -->
+    <aside class="side" id="side">
+      <section class="panel outl">
+        <div class="ph"><span>&#9776; Outliner</span><small id="outCount">0 species</small></div>
+        <div class="out" id="outliner" role="listbox" aria-label="Species"></div>
+      </section>
+      <section class="panel propsp">
+        <div class="ph"><span>&#9881; Properties</span><small id="propFor"></small></div>
+        <div class="props">
+          <div class="tabs" id="propTabs" role="tablist" aria-label="Property tabs">
+            <button type="button" data-ptab="species" title="Species" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v1h2v2h-2v6l2 2H7l2-2V9H7V7h2V6a3 3 0 0 1 3-3z"/></svg></button>
+            <button type="button" data-ptab="output" title="Parsing &amp; output"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></svg></button>
+            <button type="button" data-ptab="display" title="Display"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+            <button type="button" data-ptab="profile" title="Profile appearance"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></button>
+          </div>
+          <div class="pb" id="propBody"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- bottom: energy profile + energy table -->
+    <section class="bottom" id="bottom">
+      <div class="panel prof">
+        <div class="ph"><span>&#9783; Energy Profile</span><small id="profNote"></small>
+          <span class="ph-btns"><button type="button" class="mini" data-do="export-profile-svg" title="Save SVG">SVG</button><button type="button" class="mini" data-do="export-profile-png" title="Save PNG">PNG</button></span></div>
+        <div class="prof-body" id="profBody"></div>
+      </div>
+      <div class="panel tblp">
+        <div class="ph"><span>&#9638; Energy Table</span><small id="tblNote"></small>
+          <span class="ph-btns"><button type="button" class="mini" data-do="copy-tsv" title="Copy for Excel">Copy</button><button type="button" class="mini" data-do="export-csv" title="Save CSV">CSV</button></span></div>
+        <div class="tbl-body" id="tblBody"></div>
+      </div>
+    </section>
+
+    <!-- Files workspace -->
+    <section class="files area" id="filesView" aria-label="Files">
+      <div class="ph"><span>&#128193; Loaded files</span><small id="filesNote"></small>
+        <span class="ph-btns"><button type="button" class="mini" data-do="open-logs">Add files…</button><button type="button" class="mini" data-do="clear">Close all</button></span></div>
+      <div class="files-body" id="filesBody"></div>
+    </section>
+  </main>
+
+  <!-- ===== status bar ===== -->
+  <footer class="bot">
+    <span><b>LogiDFT</b> 2.0</span>
+    <span>Hari Group &middot; IISc</span>
+    <span id="statCount">0 log files &middot; 0 structures</span>
+    <span class="r">Everything stays in your browser &nbsp;&#9679;&nbsp; Ctrl+S Save project &nbsp;&middot;&nbsp; F11 Full screen</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="drag-veil" id="veil" hidden><div>Drop log files or a .logidft project</div></div>
+  <input type="file" id="fileInput" multiple hidden accept=".log,.out,.txt,.logidft">
+  <input type="file" id="projInput" hidden accept=".logidft,application/json">
+
+  <dialog id="helpDlg" class="dlg">
+    <h3>Shortcuts &amp; mouse</h3>
+    <table class="keys">
+      <tr><td>Left-drag</td><td>Rotate the structure</td></tr>
+      <tr><td>Wheel / pinch</td><td>Zoom</td></tr>
+      <tr><td>Right-drag, Ctrl + drag</td><td>Pan</td></tr>
+      <tr><td><kbd>M</kbd></td><td>Measure (click 2, 3 or 4 atoms)</td></tr>
+      <tr><td><kbd>L</kbd> / <kbd>H</kbd> / <kbd>V</kbd></td><td>Labels / hydrogens / imaginary mode</td></tr>
+      <tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Previous / next species</td></tr>
+      <tr><td><kbd>Home</kbd></td><td>Frame structure</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd> / <kbd>S</kbd></td><td>Open logs / save project</td></tr>
+      <tr><td><kbd>Del</kbd></td><td>Remove active species</td></tr>
+    </table>
+    <form method="dialog"><button class="btn pri">Close</button></form>
+  </dialog>
+</div>
+
+<script src="js/logidft/data.js?v=3"></script>
+<script src="js/logidft/parser.js?v=3"></script>
+<script src="js/logidft/format.js?v=3"></script>
+<script src="js/logidft/species.js?v=3"></script>
+<script src="js/logidft/sample.js?v=3"></script>
+<script src="js/logidft/viewer.js?v=5"></script>
+<script src="js/logidft/profile.js?v=10"></script>
+<script src="js/logidft/blender.js?v=1"></script>
+</body>
+</html>
