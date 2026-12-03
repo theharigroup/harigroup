@@ -13,7 +13,8 @@
     const BACKGROUNDS = {
         dark:  { color: '0x020617', fg: '#e2e8f0', labelBg: '#0f172a' },
         light: { color: '0xe2e8f0', fg: '#0f172a', labelBg: '#f8fafc' },
-        white: { color: '0xffffff', fg: '#0f172a', labelBg: '#f1f5f9' }
+        white: { color: '0xffffff', fg: '#0f172a', labelBg: '#f1f5f9' },
+        blender: { color: '0x333333', alpha: 0, fg: '#f2f2f2', labelBg: '#1d1d1d' }
     };
 
     // Publication-style element colours (match the reference ball-and-stick figures).
@@ -73,6 +74,7 @@
 
             this.viewer = root.$3Dmol.createViewer(container, {
                 backgroundColor: BACKGROUNDS[state.bg].color,
+                backgroundAlpha: BACKGROUNDS[state.bg].alpha === undefined ? 1 : BACKGROUNDS[state.bg].alpha,
                 antialias: true
             });
             this.rebuild(true);
@@ -98,7 +100,8 @@
         }
 
         applyBackground() {
-            this.viewer.setBackgroundColor(BACKGROUNDS[this.state.bg].color);
+            const b = BACKGROUNDS[this.state.bg];
+            this.viewer.setBackgroundColor(b.color, b.alpha === undefined ? 1 : b.alpha);
         }
 
         applyStyle() {

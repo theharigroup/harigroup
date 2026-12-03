@@ -74,15 +74,15 @@
         const rotate = ncol > 5 || longest > 11;
 
         const slot = Math.max(84, Math.min(140, 900 / ncol));
-        const margin = { top: 52, right: 28, bottom: (rotate ? 28 + Math.min(longest, 28) * 5.6 : 50) + 18, left: 74 };
+        const margin = { top: opts.height ? 40 : 52, right: 28, bottom: (rotate ? 28 + Math.min(longest, 28) * 5.6 : 50) + 18, left: 74 };
         const W = Math.round(margin.left + margin.right + slot * ncol);
-        const H = 438 + (rotate ? Math.min(longest, 28) * 4 : 0);
+        const H = opts.height ? Math.round(opts.height) : 438 + (rotate ? Math.min(longest, 28) * 4 : 0);
         const plotH = H - margin.top - margin.bottom;
 
         const values = plotted.map(it => it.value);
         let lo = Math.min(...values, 0);
         let hi = Math.max(...values, 0);
-        const pad = Math.max((hi - lo) * 0.12, Math.pow(10, -opts.digits) * 5);
+        const pad = Math.max((hi - lo) * (opts.height ? 0.32 : 0.12), Math.pow(10, -opts.digits) * 5);
         const axis = niceTicks(lo - pad, hi + pad, 6);
         const y = v => margin.top + plotH * (1 - (v - axis.min) / (axis.max - axis.min));
         const decimals = Math.max(0, Math.min(4, -Math.floor(Math.log10(axis.step))));
@@ -148,7 +148,7 @@
             const color = it.isTS ? tsColor : minColor;
             const yy = y(it.value);
             const unitText = it.value.toFixed(opts.digits);
-            g += `<g><title>${esc(it.label)}: ${esc(unitText)} ${esc(opts.unit)}${it.isTS ? ' (transition state)' : ''}</title>`;
+            g += `<g data-key="${esc(it.key !== undefined ? it.key : it.label)}"><title>${esc(it.label)}: ${esc(unitText)} ${esc(opts.unit)}${it.isTS ? ' (transition state)' : ''}</title>`;
             g += `<circle cx="${px(i).toFixed(1)}" cy="${yy.toFixed(1)}" r="${dotR}" fill="${color}" stroke="${pal.bg === 'none' ? '#0f172a' : '#ffffff'}" stroke-width="1.5"/>`;
             // name (bold) with the value in brackets underneath, above or below the ball
             const around = parentsOf[i].concat(childrenOf[i]).map(j => plotted[j].value);
