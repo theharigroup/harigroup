@@ -14,6 +14,7 @@
         dark:  { color: '0x020617', fg: '#e2e8f0', labelBg: '#0f172a' },
         light: { color: '0xe2e8f0', fg: '#0f172a', labelBg: '#f8fafc' },
         white: { color: '0xffffff', fg: '#0f172a', labelBg: '#f1f5f9' },
+        blenderlight: { color: '0xd0d0d0', alpha: 0, fg: '#1a1a1a', labelBg: '#f5f5f5' },
         blender: { color: '0x333333', alpha: 0, fg: '#f2f2f2', labelBg: '#1d1d1d' }
     };
 
