@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="css/logidft2.css?v=1">
+<link rel="stylesheet" href="css/logidft2.css?v=2">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body>
@@ -43,6 +43,13 @@
           <button type="button" data-do="frame">Frame structure<kbd>Home</kbd></button>
           <button type="button" data-do="toggle-spin">Toggle auto-spin</button>
           <button type="button" data-do="toggle-hideh">Toggle hydrogens</button>
+          <hr>
+          <button type="button" data-do="vt-tool">Toggle toolbar<kbd>T</kbd></button>
+          <button type="button" data-do="vt-out">Toggle outliner<kbd>O</kbd></button>
+          <button type="button" data-do="vt-props">Toggle properties<kbd>P</kbd></button>
+          <button type="button" data-do="vt-prof">Toggle energy profile<kbd>G</kbd></button>
+          <button type="button" data-do="vt-table">Toggle energy table<kbd>E</kbd></button>
+          <button type="button" data-do="layout-reset">Reset layout</button>
           <hr>
           <button type="button" data-do="ws-structures">Structures workspace</button>
           <button type="button" data-do="ws-profile">Energy Profile workspace</button>
@@ -79,7 +86,14 @@
       <button type="button" role="tab" data-ws="profile">Energy Profile</button>
     </div>
     <div class="rt">
-      <span class="pill" id="projPill" title="Loaded files">No project</span>
+      <div class="vt" id="vtog" role="group" aria-label="Show or hide regions">
+      <button type="button" data-vt="tool" aria-pressed="true" title="Toolbar (T)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="16" rx="1"/><rect x="12" y="4" width="9" height="16" rx="1" opacity=".4"/></svg></button>
+      <button type="button" data-vt="out" aria-pressed="true" title="Outliner (O)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1" opacity=".4"/><rect x="14" y="4" width="7" height="7" rx="1"/></svg></button>
+      <button type="button" data-vt="props" aria-pressed="true" title="Properties (P)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1" opacity=".4"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg></button>
+      <button type="button" data-vt="prof" aria-pressed="true" title="Energy Profile (G)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l5-7 4 4 5-9 4 6"/></svg></button>
+      <button type="button" data-vt="table" aria-pressed="true" title="Energy Table (E)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></svg></button>
+    </div>
+    <span class="pill" id="projPill" title="Loaded files">No project</span>
       <span class="pill priv" title="Nothing is uploaded; parsing happens in this browser"><i class="led"></i>Local only</span>
     </div>
   </header>
@@ -137,11 +151,13 @@
 
     <!-- right column: outliner + properties -->
     <aside class="side" id="side">
+      <i class="rz rz-w" data-rz="sw" title="Drag to resize (double-click to reset)"></i>
       <section class="panel outl">
         <div class="ph"><span>&#9776; Outliner</span><small id="outCount">0 species</small></div>
         <div class="out" id="outliner" role="listbox" aria-label="Species"></div>
       </section>
       <section class="panel propsp">
+        <i class="rz rz-n" data-rz="oh" title="Drag to resize (double-click to reset)"></i>
         <div class="ph"><span>&#9881; Properties</span><small id="propFor"></small></div>
         <div class="props">
           <div class="tabs" id="propTabs" role="tablist" aria-label="Property tabs">
@@ -157,12 +173,14 @@
 
     <!-- bottom: energy profile + energy table -->
     <section class="bottom" id="bottom">
+      <i class="rz rz-n" data-rz="bh" title="Drag to resize (double-click to reset)"></i>
       <div class="panel prof">
         <div class="ph"><span>&#9783; Energy Profile</span><small id="profNote"></small>
           <span class="ph-btns"><button type="button" class="mini" data-do="export-profile-svg" title="Save SVG">SVG</button><button type="button" class="mini" data-do="export-profile-png" title="Save PNG">PNG</button></span></div>
         <div class="prof-body" id="profBody"></div>
       </div>
       <div class="panel tblp">
+        <i class="rz rz-w" data-rz="tw" title="Drag to resize (double-click to reset)"></i>
         <div class="ph"><span>&#9638; Energy Table</span><small id="tblNote"></small>
           <span class="ph-btns"><button type="button" class="mini" data-do="copy-tsv" title="Copy for Excel">Copy</button><button type="button" class="mini" data-do="export-csv" title="Save CSV">CSV</button></span></div>
         <div class="tbl-body" id="tblBody"></div>
@@ -199,6 +217,8 @@
       <tr><td><kbd>M</kbd></td><td>Measure (click 2, 3 or 4 atoms)</td></tr>
       <tr><td><kbd>L</kbd> / <kbd>H</kbd> / <kbd>V</kbd></td><td>Labels / hydrogens / imaginary mode</td></tr>
       <tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Previous / next species</td></tr>
+      <tr><td>Drag a panel edge</td><td>Resize (double-click edge to reset)</td></tr>
+      <tr><td><kbd>T</kbd> <kbd>O</kbd> <kbd>P</kbd> <kbd>G</kbd> <kbd>E</kbd></td><td>Show / hide toolbar, outliner, properties, profile, table</td></tr>
       <tr><td><kbd>Home</kbd></td><td>Frame structure</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd> / <kbd>S</kbd></td><td>Open logs / save project</td></tr>
       <tr><td><kbd>Del</kbd></td><td>Remove active species</td></tr>
@@ -214,6 +234,6 @@
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=5"></script>
 <script src="js/logidft/profile.js?v=10"></script>
-<script src="js/logidft/blender.js?v=1"></script>
+<script src="js/logidft/blender.js?v=2"></script>
 </body>
 </html>
