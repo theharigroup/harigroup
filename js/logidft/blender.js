@@ -18,7 +18,8 @@
         unit: 'kcal', energyType: 'G', refId: '', decimals: '', energyFormat: 'HF', coordFormat: 'atomic',
         showValues: true, showTypes: true, gridLines: true, showRefLine: true, lineStyle: 'solid',
         dotSize: 6.5, minColor: '', tsColor: '', overlays: true, ptab: 'species', ws: 'structures',
-        style: 'ballstick', labels: 'none', hideH: false
+        style: 'ballstick', labels: 'none', hideH: false,
+        sw: 330, bh: 290, tw: 330, oh: 0, hidden: ''
     };
     const PERSIST = Object.keys(DEFAULTS).filter(k => k !== 'refId');
     const PROJECT_FORMAT = 1;
@@ -642,6 +643,8 @@
         'export-csv': () => { if (!state.files.length) { toast('Nothing to export yet.', 'error'); return; } downloadText(NS.buildCSV(state.files, currentProfile(), state.settings.unit, typeInfo().symbol), `LogiDFT_energies_${stamp()}.csv`, 'text/csv'); },
         'copy-tsv': () => { if (!state.files.length) { toast('Nothing to copy yet.', 'error'); return; } copyText(NS.buildTSV(state.files, currentProfile(), state.settings.unit, typeInfo().symbol), 'Copied the energy table. Paste it into Excel.'); },
         'reset-colors': () => { state.settings.minColor = ''; state.settings.tsColor = ''; save(); renderProps(); renderBottom(); },
+        'vt-tool': () => toggleRegion('tool'), 'vt-out': () => toggleRegion('out'), 'vt-props': () => toggleRegion('props'), 'vt-prof': () => toggleRegion('prof'), 'vt-table': () => toggleRegion('table'),
+        'layout-reset': resetLayout,
         'help': () => { const d = $('#helpDlg'); if (d.showModal) d.showModal(); }
     };
 
@@ -761,6 +764,11 @@
             else if (k === 'l') TOOLS.labels();
             else if (k === 'h') TOOLS.hideh();
             else if (k === 'v') TOOLS.vib();
+            else if (k === 't') toggleRegion('tool');
+            else if (k === 'o') toggleRegion('out');
+            else if (k === 'p') toggleRegion('props');
+            else if (k === 'g') toggleRegion('prof');
+            else if (k === 'e') toggleRegion('table');
             else if (k === 'home') DO.frame();
             else if (k === 'delete') DO['remove-active']();
         });
@@ -771,8 +779,82 @@
         if (root.ResizeObserver) { try { new root.ResizeObserver(() => { if (state.viewer) state.viewer.resize(); }).observe($('#mol')); } catch (e) { /* ignore */ } }
     }
 
+
+    // ------------------------------------------------------------------ layout: splitters + region toggles
+
+    const REGIONS = ['tool', 'out', 'props', 'prof', 'table'];
+    const SIZE_DEF = { sw: 330, bh: 290, tw: 330, oh: 0 };
+    const hiddenSet = () => new Set(String(state.settings.hidden || '').split(',').filter(Boolean));
+
+    function applyLayout() {
+        const s = state.settings, m = $('#main'), hid = hiddenSet();
+        m.style.setProperty('--sw', s.sw + 'px');
+        m.style.setProperty('--bh', s.bh + 'px');
+        m.style.setProperty('--tw', s.tw + 'px');
+        m.style.setProperty('--oh', s.oh > 0 ? s.oh + 'px' : '40%');
+        REGIONS.forEach(r => m.classList.toggle('hide-' + r, hid.has(r)));
+        const sideOff = hid.has('out') && hid.has('props'), botOff = hid.has('prof') && hid.has('table');
+        m.classList.toggle('hide-side', sideOff);
+        m.classList.toggle('hide-bottom', botOff);
+        m.style.setProperty('--tc', hid.has('tool') ? '0px' : '44px');
+        m.style.setProperty('--sc', sideOff ? '0px' : 'var(--sw)');
+        m.style.setProperty('--br', botOff ? '0px' : 'var(--bh)');
+        $$('#vtog [data-vt]').forEach(b => b.setAttribute('aria-pressed', String(!hid.has(b.dataset.vt))));
+    }
+
+    function toggleRegion(r) {
+        const hid = hiddenSet();
+        if (hid.has(r)) hid.delete(r); else hid.add(r);
+        state.settings.hidden = Array.from(hid).join(',');
+        save(); applyLayout();
+        root.requestAnimationFrame(() => { renderBottom(); if (state.viewer) state.viewer.resize(); });
+    }
+
+    function resetLayout() {
+        Object.assign(state.settings, SIZE_DEF, { hidden: '' });
+        save(); applyLayout();
+        root.requestAnimationFrame(() => { renderBottom(); if (state.viewer) state.viewer.resize(); });
+    }
+
+    function initSplitters() {
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(Math.max(lo, hi), v));
+        doc.addEventListener('dblclick', e => {
+            const h = e.target.closest('.rz');
+            if (!h) return;
+            state.settings[h.dataset.rz] = SIZE_DEF[h.dataset.rz];
+            save(); applyLayout(); renderBottom(); if (state.viewer) state.viewer.resize();
+        });
+        doc.addEventListener('pointerdown', e => {
+            const h = e.target.closest('.rz');
+            if (!h || e.button > 0) return;
+            e.preventDefault();
+            const kind = h.dataset.rz, m = $('#main').getBoundingClientRect();
+            h.setPointerCapture(e.pointerId);
+            h.classList.add('drag'); doc.body.classList.add('rzing');
+            let raf = 0;
+            const move = ev => {
+                const s = state.settings;
+                if (kind === 'sw') s.sw = Math.round(clamp(m.right - 3 - ev.clientX, 200, Math.min(720, m.width - 420)));
+                else if (kind === 'bh') s.bh = Math.round(clamp(m.bottom - 3 - ev.clientY, 110, m.height - 220));
+                else if (kind === 'tw') { const b = $('#bottom').getBoundingClientRect(); s.tw = Math.round(clamp(b.right - ev.clientX, 180, b.width - 260)); }
+                else if (kind === 'oh') { const sd = $('#side').getBoundingClientRect(); s.oh = Math.round(clamp(ev.clientY - sd.top, 60, sd.height - 110)); }
+                applyLayout();
+                if (!raf) raf = root.requestAnimationFrame(() => { raf = 0; renderBottom(); if (state.viewer) state.viewer.resize(); });
+            };
+            const up = () => {
+                h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+                h.classList.remove('drag'); doc.body.classList.remove('rzing');
+                save(); renderBottom(); if (state.viewer) state.viewer.resize();
+            };
+            h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+        });
+        $('#vtog').addEventListener('click', e => { const b = e.target.closest('[data-vt]'); if (b) toggleRegion(b.dataset.vt); });
+    }
+
     function init() {
         bind();
+        initSplitters();
+        applyLayout();
         setWs(state.settings.ws);
         renderAll();
     }
