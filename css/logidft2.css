@@ -220,3 +220,85 @@ body.rzing iframe,body.rzing canvas{pointer-events:none}
 .vt button:hover{background:var(--bg5);color:#ddd}
 .vt button[aria-pressed=true]{color:#fff;background:#3d3d3d;box-shadow:inset 0 -2px var(--or)}
 @media (max-width:980px){.rz{display:none}}
+
+/* ---- theme toggle ---- */
+.themebtn{width:28px;height:24px;border-radius:4px;display:grid;place-items:center;color:#cfcfcf;flex:none;margin-left:6px}
+.themebtn:hover{background:var(--bg5)}
+.themebtn svg.ic{width:16px;height:16px}
+.themebtn .sun{display:none}
+:root[data-theme=light] .themebtn .sun{display:block}:root[data-theme=light] .themebtn .moon{display:none}
+@media (max-width:980px){.themebtn{margin-left:auto}}
+
+/* ---- light theme ---- */
+:root[data-theme=light]{--bg0:#a9a9a9;--bg1:#cdcdcd;--bg2:#dcdcdc;--bg3:#ececec;--bg4:#e0e0e0;--bg5:#d2d2d2;--bg6:#f6f6f6;--ln:#9d9d9d;--tx:#2a2a2a;--tx2:#666;--hi:#000;color-scheme:light}
+:root[data-theme=light] .lt-name{color:#263a67}
+:root[data-theme=light] .m{color:#333}
+:root[data-theme=light] .drop{background:#f7f7f7;border-color:#aaa;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+:root[data-theme=light] .drop button,:root[data-theme=light] .drop a{color:#222}
+:root[data-theme=light] .drop hr{border-color:#ddd}
+:root[data-theme=light] .ws button{background:#cfcfcf;color:#444}
+:root[data-theme=light] .ws button:hover{background:#c4c4c4}
+:root[data-theme=light] .ws button.on{background:var(--bg6);color:#000}
+:root[data-theme=light] .pill{background:#f3f3f3;border-color:#bbb;color:#333}
+:root[data-theme=light] .themebtn{color:#444}
+:root[data-theme=light] .tool{background:#d6d6d6}
+:root[data-theme=light] .tool button{color:#444}
+:root[data-theme=light] .tool button:hover{background:#c6c6c6}
+:root[data-theme=light] .tool button.on{color:#fff}
+:root[data-theme=light] .tool hr{border-color:#aaa}
+:root[data-theme=light] .vp{background:linear-gradient(180deg,#e4e4e4 0%,#d4d4d4 55%,#c8c8c8 100%)}
+:root[data-theme=light] .vh{background:rgba(236,236,236,.95);border-bottom-color:#b9b9b9}
+:root[data-theme=light] .dd,:root[data-theme=light] .seg button{background:#dadada;border-color:#b5b5b5;color:#222}
+:root[data-theme=light] .dd.static{background:transparent;border-color:transparent;color:#555}
+:root[data-theme=light] .dd.tgl:hover,:root[data-theme=light] .seg button:hover{background:#cbcbcb}
+:root[data-theme=light] .dd.tgl[aria-pressed=true],:root[data-theme=light] .seg button.on{background:var(--bl);color:#fff}
+:root[data-theme=light] .dd.sel select{color:#222}
+:root[data-theme=light] .dd.sel select option{background:#fff}
+:root[data-theme=light] .floor{background-image:linear-gradient(#9a9a9a 1px,transparent 1px),linear-gradient(90deg,#9a9a9a 1px,transparent 1px);opacity:.6}
+:root[data-theme=light] .ov{text-shadow:none;color:#222}
+:root[data-theme=light] .ov b{color:#000}
+:root[data-theme=light] .ov .mono{color:#222}
+:root[data-theme=light] .ov span{color:#c96a00}
+:root[data-theme=light] .tag{background:rgba(255,255,255,.92);color:#b85f00;border-color:#c96a00}
+:root[data-theme=light] .dz{background:rgba(247,247,247,.88);border-color:#8a8a8a}
+:root[data-theme=light] .dz h2{color:#111}:root[data-theme=light] .dz p{color:#444}:root[data-theme=light] .dz small{color:#666}
+:root[data-theme=light] .dz code{background:#e2e2e2;color:#222}
+:root[data-theme=light] .btn,:root[data-theme=light] .mini{background:#e2e2e2;border-color:#b5b5b5;color:#222}
+:root[data-theme=light] .btn:hover,:root[data-theme=light] .mini:hover{background:#d4d4d4}
+:root[data-theme=light] .btn.pri{background:var(--bl);color:#fff;border-color:#2c4a7c}
+:root[data-theme=light] .vp-msg{background:rgba(240,240,240,.85);color:#a33}
+:root[data-theme=light] .ph{color:#222;border-bottom-color:#bdbdbd}
+:root[data-theme=light] .out .coll{color:#222}
+:root[data-theme=light] .out .row{color:#333}
+:root[data-theme=light] .out .row:hover{background:#ddd}
+:root[data-theme=light] .out .row.sel{color:#fff}
+:root[data-theme=light] .out .row em{color:#777}:root[data-theme=light] .out .row.sel em{color:#e3edff}
+:root[data-theme=light] .out .row .badge{color:#8a5a00;border-color:#d9b84a}
+:root[data-theme=light] .out .row.sel .badge{color:#ffe9a8;border-color:#e0c260}
+:root[data-theme=light] .tabs{background:#d3d3d3}
+:root[data-theme=light] .tabs button{color:#555}:root[data-theme=light] .tabs button:hover{background:#c5c5c5}
+:root[data-theme=light] .tabs button.on{background:var(--bg6);color:#000}
+:root[data-theme=light] .grp{background:#e4e4e4}
+:root[data-theme=light] .grp>h4{background:#d6d6d6;color:#222}
+:root[data-theme=light] .r{color:#444}
+:root[data-theme=light] .fld{background:#fff;border-color:#b8b8b8;color:#222}
+:root[data-theme=light] .fld.ro{color:#444}
+:root[data-theme=light] .chk{color:#333}
+:root[data-theme=light] .chk input{background:#fff;border-color:#999}
+:root[data-theme=light] .warnbox{background:#fff4d6;border-color:#d9b84a;color:#7a5a00}
+:root[data-theme=light] .prof-body{background:#fff}
+:root[data-theme=light] .tbl th{color:#555}
+:root[data-theme=light] .tbl td{border-top-color:#ddd}
+:root[data-theme=light] .tbl tr:hover td{background:#e6e6e6}
+:root[data-theme=light] .tbl tr.s td{color:#fff}
+:root[data-theme=light] .tbl tr.bal td:first-child{color:#777}
+:root[data-theme=light] .toast{background:#fff;border-color:#aaa;color:#222}
+:root[data-theme=light] .drag-veil{background:rgba(240,240,240,.88);color:#111}
+:root[data-theme=light] .dlg{background:#f6f6f6;color:#222;border-color:#bbb}
+:root[data-theme=light] .dlg h3{color:#000}
+:root[data-theme=light] .keys td{border-top-color:#ddd}:root[data-theme=light] .keys td:first-child{color:#222}
+:root[data-theme=light] kbd{background:#eee;border-color:#bbb;color:#222}
+:root[data-theme=light] .vt button{color:#666}:root[data-theme=light] .vt button[aria-pressed=true]{background:#fff;color:#000}
+:root[data-theme=light] ::-webkit-scrollbar-thumb{background:#b0b0b0;background-clip:content-box}
+:root[data-theme=light] .bot b{color:#333}
+:root[data-theme=light] .led{box-shadow:none}

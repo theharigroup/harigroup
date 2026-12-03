@@ -19,7 +19,7 @@
         showValues: true, showTypes: true, gridLines: true, showRefLine: true, lineStyle: 'solid',
         dotSize: 6.5, minColor: '', tsColor: '', overlays: true, ptab: 'species', ws: 'structures',
         style: 'ballstick', labels: 'none', hideH: false,
-        sw: 330, bh: 290, tw: 330, oh: 0, hidden: ''
+        sw: 330, bh: 290, tw: 330, oh: 0, hidden: '', theme: 'dark'
     };
     const PERSIST = Object.keys(DEFAULTS).filter(k => k !== 'refId');
     const PROJECT_FORMAT = 1;
@@ -34,6 +34,7 @@
         if (!NS.UNITS[s.unit]) s.unit = DEFAULTS.unit;
         if (!NS.ENERGY_TYPES[s.energyType]) s.energyType = DEFAULTS.energyType;
         if (!['files', 'structures', 'table', 'profile'].includes(s.ws)) s.ws = 'structures';
+        if (s.theme !== 'light') s.theme = 'dark';
         return s;
     }
 
@@ -52,6 +53,7 @@
             const o = {};
             PERSIST.forEach(k => { o[k] = state.settings[k]; });
             root.localStorage.setItem(KEY, JSON.stringify(o));
+            root.localStorage.setItem('logidft2.theme', state.settings.theme);
         } catch (e) { /* ignore */ }
     }
 
@@ -293,7 +295,7 @@
             $('#profNote').textContent = '';
         } else {
             const h = Math.max(190, body.clientHeight - 8);
-            const built = profileSVG(profile, 'dark', h);
+            const built = profileSVG(profile, state.settings.theme === 'light' ? 'light' : 'dark', h);
             if (!built.svg) body.innerHTML = '<p class="none">No stage has a complete energy yet. Load each frequency log together with its single-point (sp) log.</p>';
             else {
                 body.innerHTML = built.svg;
@@ -348,7 +350,7 @@
     function overlayHTML(sp) {
         if (!sp) return '';
         const E = sp.elecEnergy, G = sp.sumElecThermalG;
-        let h = `<b>Perspective</b><br>(1) Collection | <span>${esc(sp.title)}</span><br><span class="mono" style="color:#e4e4e4">`;
+        let h = `<b>Perspective</b><br>(1) Collection | <span>${esc(sp.title)}</span><br><span class="mono">`;
         h += `E = ${E === null ? 'N/A' : E.toFixed(6) + ' Eh'} &nbsp;·&nbsp; G = ${G === null ? 'N/A' : G.toFixed(6) + ' Eh'}</span>`;
         if (sp.imaginaryFreqs.length) h += `<br>Imaginary frequency: <span>${(-Math.abs(sp.imaginaryFreqs[0])).toFixed(1)} cm⁻¹</span>`;
         return h;
@@ -645,6 +647,7 @@
         'reset-colors': () => { state.settings.minColor = ''; state.settings.tsColor = ''; save(); renderProps(); renderBottom(); },
         'vt-tool': () => toggleRegion('tool'), 'vt-out': () => toggleRegion('out'), 'vt-props': () => toggleRegion('props'), 'vt-prof': () => toggleRegion('prof'), 'vt-table': () => toggleRegion('table'),
         'layout-reset': resetLayout,
+        'theme': toggleTheme,
         'help': () => { const d = $('#helpDlg'); if (d.showModal) d.showModal(); }
     };
 
@@ -851,9 +854,22 @@
         $('#vtog').addEventListener('click', e => { const b = e.target.closest('[data-vt]'); if (b) toggleRegion(b.dataset.vt); });
     }
 
+    function applyTheme() {
+        const light = state.settings.theme === 'light';
+        if (light) doc.documentElement.setAttribute('data-theme', 'light'); else doc.documentElement.removeAttribute('data-theme');
+        state.view.bg = light ? 'blenderlight' : 'blender';
+        if (state.viewer) state.viewer.set('bg', state.view.bg);
+    }
+
+    function toggleTheme() {
+        state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
+        save(); applyTheme(); renderBottom();
+    }
+
     function init() {
         bind();
         initSplitters();
+        applyTheme();
         applyLayout();
         setWs(state.settings.ws);
         renderAll();
