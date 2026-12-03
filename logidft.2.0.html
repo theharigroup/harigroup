@@ -7,6 +7,7 @@
 <meta name="description" content="LogiDFT 2.0: a full-screen workspace for Gaussian and ORCA logs with a 3D viewport, outliner, properties, energy profile and energy table. Everything stays in your browser.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://harigroup.orgchem.iisc.ac.in/logidft.2.0.html">
+<script>try{var t=localStorage.getItem("logidft2.theme");if(t==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/9183/9183391.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,6 +44,8 @@
           <button type="button" data-do="frame">Frame structure<kbd>Home</kbd></button>
           <button type="button" data-do="toggle-spin">Toggle auto-spin</button>
           <button type="button" data-do="toggle-hideh">Toggle hydrogens</button>
+          <hr>
+          <button type="button" data-do="theme">Switch light / dark mode</button>
           <hr>
           <button type="button" data-do="vt-tool">Toggle toolbar<kbd>T</kbd></button>
           <button type="button" data-do="vt-out">Toggle outliner<kbd>O</kbd></button>
@@ -96,6 +99,7 @@
     <span class="pill" id="projPill" title="Loaded files">No project</span>
       <span class="pill priv" title="Nothing is uploaded; parsing happens in this browser"><i class="led"></i>Local only</span>
     </div>
+<button type="button" class="themebtn" id="themeBtn" data-do="theme" title="Switch light / dark mode" aria-label="Switch light or dark mode"><svg class="ic moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ic sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
   </header>
 
   <!-- ===== body ===== -->
@@ -232,8 +236,8 @@
 <script src="js/logidft/format.js?v=3"></script>
 <script src="js/logidft/species.js?v=3"></script>
 <script src="js/logidft/sample.js?v=3"></script>
-<script src="js/logidft/viewer.js?v=5"></script>
+<script src="js/logidft/viewer.js?v=6"></script>
 <script src="js/logidft/profile.js?v=10"></script>
-<script src="js/logidft/blender.js?v=2"></script>
+<script src="js/logidft/blender.js?v=3"></script>
 </body>
 </html>
