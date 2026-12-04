@@ -18,7 +18,7 @@ Same Supabase project and **same single login** as the booking and invoice porta
 | Cleaning day, 8:45 AM | the group address: reminder, same list |
 | After 12:00 noon, not signed off | **only that person**, every evening 6:00 PM and every morning 8:45 AM until they sign off |
 
-The draw happens at 6:00 PM two days before the cleaning day. Each mail is sent once per date (log table `cl_mail_log`).
+The draw happens at 6:00 PM the evening before the cleaning day, just before the group mail. Each mail is sent once per date (log table `cl_mail_log`).
 
 ## One-time set-up
 1. SQL Editor: run `_docs/cleaning-setup.sql` (needs the invoice/booking SQL already run). Enable the `pg_cron` and `pg_net` extensions if the editor asks.
