@@ -32,3 +32,4 @@ button.wk-b{cursor:pointer;width:auto}
 .bk-tbl table.wk td{border-left:0;padding:0;font-size:13px;position:static;height:auto}
 .bk-tbl table.wk td.wk-lab{padding:14px}
 @media (max-width:560px){.bk-tbl table.wk td.wk-lab{padding:10px 14px}}
+.wk-how{padding:12px 18px;border-top:1px solid #e2e8f0;background:#f8fafc;color:#475569;font-size:12px;line-height:1.6}.wk-how b{color:#1e293b}
