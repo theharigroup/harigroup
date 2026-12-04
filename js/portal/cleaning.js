@@ -390,10 +390,10 @@
   let mvFrom = null;
   function renderUpcoming() {
     const up = upcomingDays(6);
-    $('ulist').innerHTML = up.length ? up.map(u => '<div class="cl-hrow"><span><b>' + esc(dmyd(u.d)) + '</b>' + (u.from ? ' · rescheduled from ' + esc(dmy(u.from)) + (u.note ? ' (' + esc(u.note) + ')' : '') : '') + '</span><span style="display:flex;gap:8px;flex-wrap:wrap">' +
+    $('ulist').innerHTML = up.length ? '<div class="cl-tw"><table class="cl-tb"><thead><tr><th>Cleaning Date</th><th>Status</th><th class="r">Actions</th></tr></thead><tbody>' + up.map(u => '<tr><td><b>' + esc(dmyd(u.d)) + '</b></td><td>' + (u.from ? '<span class="bk-pill a">Rescheduled</span> <span class="cl-sub">from ' + esc(dmy(u.from)) + (u.note ? ' (' + esc(u.note) + ')' : '') + '</span>' : '<span class="cl-sub">Usual day</span>') + '</td><td class="r"><span class="cl-acts">' +
       '<button class="bk-btn line sm" type="button" data-ur="' + esc(u.d) + '">Reschedule</button>' +
       (u.from ? '<button class="bk-btn line sm" type="button" data-uu="' + esc(u.d) + '">Put Back</button>' : '') +
-      '<button class="bk-btn line sm" type="button" data-uc="' + esc(u.d) + '">Cancel</button></span></div>').join('') : '<div class="bk-hint">No upcoming cleaning day. Save the cleaning weekday above.</div>';
+      '<button class="bk-btn line sm" type="button" data-uc="' + esc(u.d) + '">Cancel</button></span></td></tr>').join('') + '</tbody></table></div>' : '<div class="bk-hint">No upcoming cleaning day. Save the cleaning weekday above.</div>';
     $('ulist').querySelectorAll('[data-ur]').forEach(b => b.addEventListener('click', () => { mvFrom = b.dataset.ur; $('u-mvt').textContent = 'Move the cleaning of ' + dmyd(mvFrom) + ' to:'; $('u-to').value = ''; $('u-note').value = ''; $('u-mv').hidden = false; say('u-msg', ''); }));
     $('ulist').querySelectorAll('[data-uc]').forEach(b => b.addEventListener('click', async () => {
       const d = b.dataset.uc;
@@ -421,7 +421,7 @@
   });
   function renderHolidays() {
     const t = todayIST(), up = holidays.filter(h => h.day >= t);
-    $('hlist').innerHTML = up.length ? up.map(h => '<div class="cl-hrow"><span><b>' + esc(fmtLong(h.day)) + '</b>' + (h.note ? ' · ' + esc(h.note) : '') + '</span><button class="bk-btn line sm" type="button" data-hd="' + esc(h.day) + '">Restore</button></div>').join('') : '<div class="bk-hint">No cancelled days or holidays ahead.</div>';
+    $('hlist').innerHTML = up.length ? '<div class="cl-tw"><table class="cl-tb"><thead><tr><th>Date</th><th>Note</th><th class="r">Action</th></tr></thead><tbody>' + up.map(h => '<tr><td><b>' + esc(fmtLong(h.day)) + '</b></td><td><span class="cl-sub">' + (h.note ? esc(h.note) : '-') + '</span></td><td class="r"><button class="bk-btn line sm" type="button" data-hd="' + esc(h.day) + '">Restore</button></td></tr>').join('') + '</tbody></table></div>' : '<div class="bk-hint">No cancelled days or holidays ahead.</div>';
     $('hlist').querySelectorAll('[data-hd]').forEach(b => b.addEventListener('click', async () => {
       const r = await client.from('cl_holidays').delete().eq('day', b.dataset.hd);
       if (r.error) return say('h-msg', errText(r.error));
