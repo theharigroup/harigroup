@@ -238,7 +238,6 @@
     const cur = dates.findIndex(x => x >= t);
     $('sc-prev').disabled = !(dIdx > 0); $('sc-next').disabled = !(dIdx >= 0 && dIdx < dates.length - 1);
     $('sc-now').classList.toggle('on', d !== undefined && d === (cur < 0 ? dates[dates.length - 1] : dates[cur]));
-    $('sc-note').innerHTML = noteHtml();
     $('sc-h').textContent = 'Cleaning Schedule \u00b7 Both Labs';
     if (!d) {
       $('sc-sub').textContent = 'No schedule drawn yet';
@@ -246,7 +245,7 @@
       return;
     }
     const mon = addDays(d, -((dowOf(d) + 6) % 7)), sun = addDays(mon, 6);
-    $('sc-sub').textContent = 'Week of ' + dmy(mon) + ' - ' + dmy(sun) + ' \u00b7 cleaning on ' + DAYFULL[dowOf(d)] + ' ' + dmy(d) + ' \u00b7 drawn automatically, deadline 12:00 noon' + (movedFrom(d) ? ' \u00b7 rescheduled from ' + dmy(movedFrom(d)) : '');
+    $('sc-sub').textContent = 'Week of ' + dmy(mon) + ' - ' + dmy(sun);
     const block = a => {
       const st = statusOf(a), mine = a.member_email === me.email;
       const can = mine && !a.done_at && a.clean_date <= t;
@@ -257,16 +256,12 @@
     $('sc').innerHTML = '<thead><tr><th>Lab</th><th>Place \u00b7 Assigned member \u00b7 Status</th></tr></thead><tbody>' + LABS.map(l => {
       const r = asg.filter(a => a.clean_date === d && a.lab === l);
       const np = places.filter(p => p.lab === l && p.active).length;
-      return '<tr><td class="wk-lab"><b>' + l + '</b><small>' + (r.length || np) + ' places' + (l === me.lab ? ' \u00b7 your lab' : '') + '</small></td><td><div class="wk-g">'
+      return '<tr><td class="wk-lab"><b>' + l + '</b><small>' + (r.length || np) + ' places' + (l === me.lab ? ' \u00b7 your lab' : '') + '</small></td><td><div class="wk-g" style="--n:' + (r.length <= 5 ? Math.max(r.length, 1) : Math.ceil(r.length / Math.ceil(r.length / 5))) + '">'
         + (r.length ? r.map(block).join('') : '<div class="wk-none">No places were drawn for this lab on this date.</div>') + '</div></td></tr>';
     }).join('') + '</tbody>';
     $('sc').querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', () => {
       if (confirm('Sign off ' + b.querySelector('.pl').textContent + ' as cleaned?\nYou can undo this for 30 minutes from My Cleanings.')) act('cl_mark_done', b);
     }));
-  }
-  function noteHtml() {
-    const nd = nextCleaning();
-    return '<span>' + (nd ? '<b>Next cleaning:</b> ' + esc(dmyd(nd)) + '. ' : '') + '<b>Emails:</b> to the group at 6:00 PM the evening before and 8:45 AM on the day. <b>Not signed off after 12:00 noon:</b> a personal reminder every 6:00 PM and 8:45 AM until done.</span>';
   }
   $('sc-prev').addEventListener('click', () => { if (dIdx > 0) { dIdx--; renderSchedule(); } });
   $('sc-next').addEventListener('click', () => { if (dIdx < dates.length - 1) { dIdx++; renderSchedule(); } });
