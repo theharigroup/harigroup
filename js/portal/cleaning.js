@@ -253,11 +253,20 @@
       const inner = '<span class="pl">' + esc(a.place_name) + '</span><span class="nm">' + esc(mine ? 'You (' + a.member_name + ')' : a.member_name) + '</span>' + tag(st);
       return can ? '<button type="button" class="' + cls + '" data-done="' + esc(a.id) + '" title="Click after you have cleaned this place">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
     };
-    $('sc').innerHTML = '<thead><tr><th>Lab</th><th>Place \u00b7 Assigned member \u00b7 Status</th></tr></thead><tbody>' + LABS.map(l => {
+    const COLS = 6;
+    $('sc').innerHTML = '<thead><tr><th>Lab</th><th colspan="' + COLS + '">Place \u00b7 Assigned member \u00b7 Status</th></tr></thead><tbody>' + LABS.map(l => {
       const r = asg.filter(a => a.clean_date === d && a.lab === l);
       const np = places.filter(p => p.lab === l && p.active).length;
-      return '<tr><td class="wk-lab"><b>' + l + '</b><small>' + (r.length || np) + ' places' + (l === me.lab ? ' \u00b7 your lab' : '') + '</small></td><td><div class="wk-g" style="--n:' + (r.length <= 5 ? Math.max(r.length, 1) : Math.ceil(r.length / Math.ceil(r.length / 5))) + '">'
-        + (r.length ? r.map(block).join('') : '<div class="wk-none">No places were drawn for this lab on this date.</div>') + '</div></td></tr>';
+      const rows = Math.max(1, Math.ceil(r.length / COLS));
+      let h = '';
+      for (let i = 0; i < rows; i++) {
+        h += '<tr' + (i === 0 ? ' class="wk-first"' : '') + '>';
+        if (i === 0) h += '<td class="wk-lab" rowspan="' + rows + '"><b>' + l + '</b><small>' + (r.length || np) + ' places' + (l === me.lab ? ' \u00b7 your lab' : '') + '</small></td>';
+        if (!r.length) h += '<td colspan="' + COLS + '" class="wk-none">No places were drawn for this lab on this date.</td>';
+        else for (let c = 0; c < COLS; c++) { const a = r[i * COLS + c]; h += a ? '<td class="wk-c">' + block(a) + '</td>' : '<td class="wk-c wk-e"></td>'; }
+        h += '</tr>';
+      }
+      return h;
     }).join('') + '</tbody>';
     $('sc').querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', () => {
       if (confirm('Sign off ' + b.querySelector('.pl').textContent + ' as cleaned?\nYou can undo this for 30 minutes from My Cleanings.')) act('cl_mark_done', b);
