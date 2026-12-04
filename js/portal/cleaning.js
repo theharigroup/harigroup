@@ -203,7 +203,7 @@
     const list = [...due, ...doneToday, ...upcoming];
     if (!list.length) {
       const nd = nextCleaning();
-      $('my').innerHTML = '<div class="bk-empty">You have no cleaning assigned right now.' + (nd ? ' The next cleaning day is ' + esc(dmyd(nd)) + '. Places are drawn automatically on ' + esc(dmyd(addDays(nd, -2))) + ' at 6:00 PM, and everyone is told by email.' : '') + '</div>';
+      $('my').innerHTML = '<div class="bk-empty">You have no cleaning assigned right now.' + (nd ? ' The next cleaning day is ' + esc(dmyd(nd)) + '. Places are drawn automatically on ' + esc(dmyd(addDays(nd, -1))) + ' at 6:00 PM, and everyone is told by email.' : '') + '</div>';
       return;
     }
     $('my').innerHTML = list.map(a => {
@@ -241,7 +241,7 @@
     $('sc-h').textContent = 'Cleaning Schedule \u00b7 Both Labs';
     if (!d) {
       $('sc-sub').textContent = 'No schedule drawn yet';
-      $('sc').innerHTML = '<tbody><tr><td class="bk-empty">No schedule has been drawn yet.' + (nd ? ' The first draw for ' + esc(dmyd(nd)) + ' happens automatically on ' + esc(dmyd(addDays(nd, -2))) + ' at 6:00 PM.' : '') + '</td></tr></tbody>';
+      $('sc').innerHTML = '<tbody><tr><td class="bk-empty">No schedule has been drawn yet.' + (nd ? ' The first draw for ' + esc(dmyd(nd)) + ' happens automatically on ' + esc(dmyd(addDays(nd, -1))) + ' at 6:00 PM.' : '') + '</td></tr></tbody>';
       return;
     }
     const mon = addDays(d, -((dowOf(d) + 6) % 7)), sun = addDays(mon, 6);
@@ -384,7 +384,7 @@
     $('s-dow').innerHTML = DAYFULL.map((d, i) => '<option value="' + i + '"' + (i === settings.clean_dow ? ' selected' : '') + '>' + d + '</option>').join('');
     $('g-email').value = settings.group_email || '';
     const nd = nextCleaning();
-    $('s-next').textContent = nd ? 'Next cleaning: ' + fmtLong(nd) + '. Places are drawn automatically on ' + fmtDay(addDays(nd, -2)) + ' at 6:00 PM.' : '';
+    $('s-next').textContent = nd ? 'Next cleaning: ' + fmtLong(nd) + '. Places are drawn automatically on ' + fmtDay(addDays(nd, -1)) + ' at 6:00 PM.' : '';
     renderUpcoming(); renderHolidays();
   }
   let mvFrom = null;

@@ -121,7 +121,7 @@
 <div class="bk-top"><div><h2 id="sc-h">&nbsp;</h2><div class="sub" id="sc-sub">&nbsp;</div></div>
 <div class="bk-nav"><button class="bk-btn line sm" id="sc-prev" type="button">&lsaquo; Previous</button><button class="bk-btn line sm" id="sc-now" type="button">This Week</button><button class="bk-btn line sm" id="sc-next" type="button">Next &rsaquo;</button></div></div>
 <div class="bk-tbl"><table class="wk" id="sc" aria-label="Weekly cleaning schedule, both labs"></table></div>
-<div class="wk-how"><b>How are places assigned?</b> The system draws places automatically and at random, two days before each cleaning day at 6:00 PM, from the active members of each lab. Everyone does every place in their lab once before anyone repeats it, one person gets only one place where possible, and people with fewer past cleanings are preferred when there are more members than places. Members on leave are skipped and keep their turn. Nobody, including the admin, can choose or change who is assigned. If a member is removed or goes on leave after the draw, the system picks a replacement.</div>
+<div class="wk-how"><b>How are places assigned?</b> The system draws places automatically and at random, at 6:00 PM on the evening before each cleaning day, from the active members of each lab. Everyone does every place in their lab once before anyone repeats it, one person gets only one place where possible, and people with fewer past cleanings are preferred when there are more members than places. Members on leave are skipped and keep their turn. Nobody, including the admin, can choose or change who is assigned. If a member is removed or goes on leave after the draw, the system picks a replacement.</div>
 <div class="bk-legend"><span><i style="background:#dcfce7"></i>Done</span><span><i style="background:#fef3c7"></i>Pending</span><span><i style="background:#fee2e2"></i>Overdue (not signed off after 12:00 noon)</span><span><i style="background:#e2e8f0"></i>Upcoming</span><span><i style="background:#fffbeb;border:1px dashed #facc15"></i>Your place</span></div>
 </div>
 <div><div class="bk-card bk-side"><h3>My Cleaning</h3><div id="my"></div></div>
@@ -167,7 +167,7 @@
 <div class="bk-card"><div class="bk-ph"><h2>Cleaning Day</h2></div><div class="bk-fm"><div class="bk-msg" id="s-msg"></div>
 <div class="cl-frow"><label class="bk-field" style="min-width:200px">Cleaning happens every<select id="s-dow"></select></label><button class="bk-btn navy" id="s-save" type="button">Save Day</button></div>
 <div class="bk-hint" id="s-next"></div>
-<div class="bk-hint">The day stays the same every week until you change it here. The system draws the places automatically two days before (6:00 PM), emails the group at 6:00 PM the evening before and at 8:45 AM on the day. The deadline is 12:00 noon.</div></div></div>
+<div class="bk-hint">The day stays the same every week until you change it here. The system draws the places automatically and emails the group at 6:00 PM on the evening before, then reminds them at 8:45 AM on the day. The deadline is 12:00 noon.</div></div></div>
 <div class="bk-card"><div class="bk-ph"><h2>Upcoming Cleanings</h2></div><div class="bk-fm"><div class="bk-msg" id="u-msg"></div>
 <div id="ulist"></div>
 <div id="u-mv" class="cl-mv" hidden><div class="bk-hint" id="u-mvt" style="margin:0 0 8px"></div>
@@ -242,6 +242,6 @@
 <script src="js/navigation.js?v=6"></script>
 <script src="js/hero.js?v=3"></script>
 <script src="js/portal/booking-config.js?v=3"></script>
-<script src="js/portal/cleaning.js?v=9"></script>
+<script src="js/portal/cleaning.js?v=10"></script>
 </body>
 </html>
