@@ -190,15 +190,10 @@
     acts.innerHTML = (adm ? '<button class="bk-go ghost" id="go-back" type="button">&larr; Back to Cleaning</button>' : (me.role === 'admin' ? '<button class="bk-go" id="go-adm" type="button">Admin Panel</button>' : '')) + chip();
     $('out').addEventListener('click', () => signOut());
     if (adm) { $('go-back').addEventListener('click', async () => { await loadAsg(); setView('in'); }); showPane(pane); }
-    else { if ($('go-adm')) $('go-adm').addEventListener('click', () => setView('adm')); curLab = curLab || me.lab; renderTabs(); renderMine(); renderHist(); renderSchedule(); }
+    else { if ($('go-adm')) $('go-adm').addEventListener('click', () => setView('adm')); curLab = curLab || me.lab; renderMine(); renderHist(); renderSchedule(); }
   }
 
   // ---------- member view ----------
-  function renderTabs() {
-    $('tabs').innerHTML = LABS.map(l =>
-      '<button class="bk-tab' + (l === curLab ? ' on' : '') + '" type="button" data-lab="' + l + '"><div class="ph cl-ph">' + l + '</div><div><h3>Lab ' + l + '</h3><span>' + places.filter(p => p.lab === l && p.active).length + ' places' + (l === me.lab ? ' · your lab' : '') + '</span></div></button>').join('');
-    $('tabs').querySelectorAll('.bk-tab').forEach(b => b.addEventListener('click', () => { curLab = b.dataset.lab; renderTabs(); renderSchedule(); }));
-  }
   function renderMine() {
     const t = todayIST();
     const mine = asg.filter(a => a.member_email === me.email);
@@ -244,17 +239,30 @@
     $('sc-prev').disabled = !(dIdx > 0); $('sc-next').disabled = !(dIdx >= 0 && dIdx < dates.length - 1);
     $('sc-now').classList.toggle('on', d !== undefined && d === (cur < 0 ? dates[dates.length - 1] : dates[cur]));
     $('sc-note').innerHTML = noteHtml();
+    $('sc-h').textContent = 'Cleaning Schedule \u00b7 Both Labs';
     if (!d) {
-      $('sc-h').textContent = 'Lab ' + curLab; $('sc-sub').textContent = 'No schedule drawn yet';
+      $('sc-sub').textContent = 'No schedule drawn yet';
       $('sc').innerHTML = '<tbody><tr><td class="bk-empty">No schedule has been drawn yet.' + (nd ? ' The first draw for ' + esc(dmyd(nd)) + ' happens automatically on ' + esc(dmyd(addDays(nd, -2))) + ' at 6:00 PM.' : '') + '</td></tr></tbody>';
       return;
     }
-    $('sc-h').textContent = 'Lab ' + curLab + ' · ' + DAYFULL[dowOf(d)];
-    $('sc-sub').textContent = dmy(d) + ' · drawn automatically, deadline 12:00 noon' + (movedFrom(d) ? ' · rescheduled from ' + dmy(movedFrom(d)) : '');
-    const r = asg.filter(a => a.clean_date === d && a.lab === curLab);
-    $('sc').innerHTML = '<thead><tr><th>Place</th><th>Person</th><th>Status</th></tr></thead><tbody>' + (r.length
-      ? r.map(a => '<tr' + (a.member_email === me.email ? ' class="me"' : '') + '><td><b>' + esc(a.place_name) + '</b></td><td>' + esc(a.member_name) + '</td><td>' + tag(statusOf(a)) + '</td></tr>').join('')
-      : '<tr><td colspan="3" class="bk-empty">No places were drawn for this lab on this date.</td></tr>') + '</tbody>';
+    const mon = addDays(d, -((dowOf(d) + 6) % 7)), sun = addDays(mon, 6);
+    $('sc-sub').textContent = 'Week of ' + dmy(mon) + ' - ' + dmy(sun) + ' \u00b7 cleaning on ' + DAYFULL[dowOf(d)] + ' ' + dmy(d) + ' \u00b7 drawn automatically, deadline 12:00 noon' + (movedFrom(d) ? ' \u00b7 rescheduled from ' + dmy(movedFrom(d)) : '');
+    const block = a => {
+      const st = statusOf(a), mine = a.member_email === me.email;
+      const can = mine && !a.done_at && a.clean_date <= t;
+      const cls = 'wk-b ' + (mine ? 'mine' : 'oth') + (a.done_at ? ' done' : st.k === 'r' ? ' late' : '') + (can ? ' can' : '');
+      const inner = '<span class="pl">' + esc(a.place_name) + '</span><span class="nm">' + esc(mine ? 'You (' + a.member_name + ')' : a.member_name) + '</span>' + tag(st);
+      return can ? '<button type="button" class="' + cls + '" data-done="' + esc(a.id) + '" title="Click after you have cleaned this place">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
+    };
+    $('sc').innerHTML = '<thead><tr><th>Lab</th><th>Place \u00b7 Assigned member \u00b7 Status</th></tr></thead><tbody>' + LABS.map(l => {
+      const r = asg.filter(a => a.clean_date === d && a.lab === l);
+      const np = places.filter(p => p.lab === l && p.active).length;
+      return '<tr><td class="wk-lab"><b>' + l + '</b><small>' + (r.length || np) + ' places' + (l === me.lab ? ' \u00b7 your lab' : '') + '</small></td><td><div class="wk-g">'
+        + (r.length ? r.map(block).join('') : '<div class="wk-none">No places were drawn for this lab on this date.</div>') + '</div></td></tr>';
+    }).join('') + '</tbody>';
+    $('sc').querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', () => {
+      if (confirm('Sign off ' + b.querySelector('.pl').textContent + ' as cleaned?\nYou can undo this for 30 minutes from My Cleanings.')) act('cl_mark_done', b);
+    }));
   }
   function noteHtml() {
     const nd = nextCleaning();
