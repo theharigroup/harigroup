@@ -265,7 +265,7 @@ create or replace function public.cl_sync() returns void language plpgsql securi
 declare nd date := cl_next_date();
 begin
   if not cl_is_member() then raise exception 'Not allowed.'; end if;
-  if nd is not null and nd - cl_today() <= 2 then perform cl_draw(nd); end if;
+  if nd is not null and nd - cl_today() <= 1 then perform cl_draw(nd); end if;
 end $$;
 
 -- 9) E-mail jobs ---------------------------------------------------------------------------
@@ -281,7 +281,7 @@ end $$;
 create or replace function public.cl_tick(p_slot text) returns void language plpgsql security definer set search_path = public as $$
 declare t date := cl_today(); nd date := cl_next_date(); k text; ids uuid[]; a record; ins int;
 begin
-  if nd is not null and nd - t <= 2 then perform cl_draw(nd); end if;           -- the draw (two days before, or at once if later)
+  if nd is not null and nd - t <= 1 then perform cl_draw(nd); end if;           -- the draw (6:00 PM the evening before, or at once if later)
   -- group mail to harigroup@iisc.ac.in: who cleans what
   if nd is not null and exists (select 1 from cl_assignments where clean_date = nd) then
     if (p_slot = 'evening' and nd = t + 1) or (p_slot = 'morning' and nd = t) then
