@@ -303,3 +303,6 @@ table.bk-m th:last-child,table.bk-m td:last-child{width:128px;white-space:nowrap
   .bk-login .lh{padding:24px 20px 0}.bk-login .lh h2{font-size:22px}
   .bk-login .lb{padding:20px 20px 24px}
 }
+/* sign-in forms: flat, no drop shadows */
+.bk-login,.bk-login .lg-code,.bk-login .bk-fi input,.bk-login .bk-btn.blue,.bk-login .bk-btn.blue:hover{box-shadow:none!important;text-shadow:none}
+.bk-login .bk-fi input:focus{box-shadow:none!important;border-color:#eab308;outline:2px solid rgba(234,179,8,.45);outline-offset:0}
