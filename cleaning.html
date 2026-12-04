@@ -10,7 +10,7 @@
 <link href="https://cdn-icons-png.flaticon.com/512/9183/9183391.png" rel="icon"/>
 <link href="css/style.css?v=10" rel="stylesheet"/>
 <link href="css/booking.css?v=26" rel="stylesheet"/>
-<link href="css/cleaning.css?v=4" rel="stylesheet"/>
+<link href="css/cleaning.css?v=8" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -116,12 +116,11 @@
 
 <!-- SIGNED IN -->
 <div id="v-in" hidden>
-<div class="bk-tabs" id="tabs"></div>
 <div class="bk-main">
 <div class="bk-card">
 <div class="bk-top"><div><h2 id="sc-h">&nbsp;</h2><div class="sub" id="sc-sub">&nbsp;</div></div>
-<div class="bk-nav"><button class="bk-btn line sm" id="sc-prev" type="button">&lsaquo; Previous</button><button class="bk-btn line sm" id="sc-now" type="button">Next Cleaning</button><button class="bk-btn line sm" id="sc-next" type="button">Next &rsaquo;</button></div></div>
-<div class="bk-tbl"><table class="bk-m" id="sc" aria-label="Cleaning schedule"></table></div>
+<div class="bk-nav"><button class="bk-btn line sm" id="sc-prev" type="button">&lsaquo; Previous</button><button class="bk-btn line sm" id="sc-now" type="button">This Week</button><button class="bk-btn line sm" id="sc-next" type="button">Next &rsaquo;</button></div></div>
+<div class="bk-tbl"><table class="wk" id="sc" aria-label="Weekly cleaning schedule, both labs"></table></div>
 <div class="bk-legend"><span><i style="background:#dcfce7"></i>Done</span><span><i style="background:#fef3c7"></i>Pending</span><span><i style="background:#fee2e2"></i>Overdue (not signed off after 12:00 noon)</span><span><i style="background:#e2e8f0"></i>Upcoming</span><span><i style="background:#fffbeb;border:1px dashed #facc15"></i>Your place</span></div>
 <div class="bk-rules" id="sc-note"></div>
 </div>
@@ -243,6 +242,6 @@
 <script src="js/navigation.js?v=6"></script>
 <script src="js/hero.js?v=3"></script>
 <script src="js/portal/booking-config.js?v=3"></script>
-<script src="js/portal/cleaning.js?v=4"></script>
+<script src="js/portal/cleaning.js?v=6"></script>
 </body>
 </html>
