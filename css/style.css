@@ -72,15 +72,8 @@ body {
 .nav-link::after { content:""; position:absolute; left:12px; right:12px; bottom:2px; height:2px; background:#facc15; transform:scaleX(0); transform-origin:left; transition:transform .3s; }
 .nav-link:hover::after, .nav-link.active::after { transform:scaleX(1); }
 .nav-link.active { color:#a16207; }
-.btn-gold,.btn-ink { background:#0b1b33; color:#fff; font-weight:700; border:1px solid #0b1b33; border-radius:0; box-shadow:none; transition:background .2s, color .2s, border-color .2s; }
-.btn-gold:hover,.btn-ink:hover { background:#1c2c4f; border-color:#1c2c4f; color:#fff; }
-.btn-ink-line { background:#fff; color:#0b1b33; font-weight:700; border:1px solid #0b1b33; border-radius:0; box-shadow:none; transition:background .2s; }
-.btn-ink-line:hover { background:#f1f5f9; }
-.btn-ink-inv { background:#fff; color:#0b1b33; font-weight:700; border:1px solid #fff; border-radius:0; box-shadow:none; transition:background .2s; }
-.btn-ink-inv:hover { background:#e2e8f0; border-color:#e2e8f0; }
-.btn-ink-inv-line { background:transparent; color:#fff; font-weight:700; border:1px solid #fff; border-radius:0; box-shadow:none; transition:background .2s; }
-.btn-ink-inv-line:hover { background:rgba(255,255,255,.14); }
-.btn-ink:disabled,.btn-ink[disabled] { background:#a8adb7; border-color:#a8adb7; color:#fff; cursor:not-allowed; }
+.btn-gold { background:linear-gradient(135deg,#facc15,#eab308); color:#0b1b33; font-weight:700; transition:transform .25s, box-shadow .25s; box-shadow:0 10px 30px -10px rgba(250,204,21,.6); }
+.btn-gold:hover { transform:translateY(-2px); box-shadow:0 16px 36px -10px rgba(250,204,21,.8); }
 
 .hero-bg { background:radial-gradient(900px 400px at 85% -20%, rgba(59,130,246,.28), transparent 60%),
            radial-gradient(700px 350px at 0% 120%, rgba(250,204,21,.16), transparent 60%), #060f1f; }
@@ -138,7 +131,7 @@ footer.bg-navy-950::before{content:"";position:absolute;inset:0;pointer-events:n
 .news-title{color:#263A67;font-size:18px;font-weight:700;line-height:1.3;margin:0}
 .news-bar{width:50px;height:3px;background:#facc15;margin:8px 0 10px}
 .news-desc{color:#475569;font-size:13px;line-height:1.55;margin:0 0 14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.news-btn{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:#0b1b33;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:6px 14px;transition:background .2s}
+.news-btn{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:#263a67;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:6px 14px;transition:background .2s}
 .news-btn:hover{background:#1c2c4f;color:#fff}
 
 /* Members dropdown (desktop nav) */
