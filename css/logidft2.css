@@ -721,3 +721,19 @@ svg.ic.big{color:var(--gold)}
 .bal-chip:hover{border-color:var(--gold);color:var(--hi)}
 .bal-chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#14171c;font-weight:600}
 :root[data-theme=light] .bal-chip[aria-pressed=true]{background:#a16207;border-color:#a16207;color:#fff}
+.cf{margin-left:auto;display:flex;align-items:center;gap:6px;min-width:0}
+.cf-l{color:var(--tx2);font-size:12px;white-space:nowrap}
+.cf .pchip{padding:2px 7px;font-size:12px}
+.cf .addwrap{padding:2px 9px;font-size:12px}
+.vh{overflow:visible}
+.pathp{display:none}
+.main[data-ws=profile] .split{grid-template-columns:minmax(0,1fr) 300px}
+.main[data-ws=profile] .pathp{display:flex;flex-direction:column;border-radius:0}
+.main.hide-prof[data-ws=profile] .split{grid-template-columns:minmax(0,1fr)}
+.path-hint{color:var(--tx2);font-size:11.5px;padding:8px 14px 2px;line-height:1.45}
+.path-body{overflow-y:auto;padding:4px 0 12px;min-height:0}
+.prow{padding:8px 14px;border-bottom:1px solid var(--ln)}
+.pn{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--hi);margin-bottom:6px}
+.pc{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.prow .pchip,.prow .addwrap{font-size:12px;padding:2px 7px}
+.pathp .ph .mini{margin-left:auto;text-transform:none;letter-spacing:0}
