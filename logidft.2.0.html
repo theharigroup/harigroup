@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="css/logidft2.css?v=3">
+<link rel="stylesheet" href="css/logidft2.css?v=4">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body>
@@ -102,6 +102,32 @@
 <button type="button" class="themebtn" id="themeBtn" data-do="theme" title="Switch light / dark mode" aria-label="Switch light or dark mode"><svg class="ic moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ic sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
   </header>
 
+  <!-- ===== ribbon ===== -->
+  <div class="ribbon" id="ribbon" data-rt="home">
+    <div class="rtabs" id="ribTabs" role="tablist" aria-label="Ribbon">
+      <button type="button" role="tab" data-rt="home" class="on">Home</button>
+      <button type="button" role="tab" data-rt="analysis">Analysis</button>
+      <button type="button" role="tab" data-rt="view">View</button>
+      <button type="button" role="tab" data-rt="export">Export</button>
+    </div>
+    <div class="rbody">
+<div class="rg" data-t="home"><div class="rg-b"><button type="button" class="rb" data-do="open-project" title="Open a .logidft project"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span>Open</span></button><button type="button" class="rb" data-do="save-project" title="Save project (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5zM8 3v6h8M8 21v-7h8v7"/></svg><span>Save</span></button></div><div class="rg-n">Project</div></div>
+<div class="rg" data-t="home"><div class="rg-b"><button type="button" class="rb" data-do="open-logs" title="Open log files (Ctrl+O)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Add logs</span></button><button type="button" class="rb" data-do="sample" title="Load sample data"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3"/></svg><span>Sample</span></button><button type="button" class="rb" data-do="clear" title="Close all files"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Close all</span></button></div><div class="rg-n">Import</div></div>
+      <div class="rg" data-t="home analysis"><div class="rg-b col">
+        <label class="rsel">Reference<select id="rbRef" data-set="refId"></select></label>
+        <label class="rsel">Unit<select id="rbUnit" data-set="unit"></select></label>
+      </div><div class="rg-n">Analysis</div></div>
+<div class="rg" data-t="analysis"><div class="rg-b"><button type="button" class="rb" data-do="role-toggle" title="Mark active as balancing species"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-2 6a3 3 0 0 0 4 0zM19 7l-2 6a3 3 0 0 0 4 0z"/></svg><span>Balancing</span></button><button type="button" class="rb" data-do="remove-active" title="Remove active species"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Remove</span></button></div><div class="rg-n">Species</div></div>
+<div class="rg" data-t="analysis"><div class="rg-b"><button type="button" class="rb" data-do="copy-si" title="Copy SI text for the active structure"><svg class="ic" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM4 4h12v3M4 4v12h3"/></svg><span>Copy active</span></button><button type="button" class="rb" data-do="copy-si-all" title="Copy SI text for all structures"><svg class="ic" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM4 4h12v3M4 4v12h3M11 13h6M11 16h6"/></svg><span>Copy all</span></button></div><div class="rg-n">SI text</div></div>
+<div class="rg" data-t="home view"><div class="rg-b"><button type="button" class="rb" data-do="frame" title="Frame structure (Home)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg><span>Frame</span></button><button type="button" class="rb" data-do="toggle-spin" title="Toggle auto-spin"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span>Spin</span></button><button type="button" class="rb" data-do="toggle-hideh" title="Toggle hydrogens"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/></svg><span>Hide H</span></button></div><div class="rg-n">Views</div></div>
+<div class="rg" data-t="view"><div class="rg-b"><button type="button" class="rb" data-do="vt-out" title="Toggle explorer (O)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M14 4v16"/></svg><span>Explorer</span></button><button type="button" class="rb" data-do="vt-props" title="Toggle inspector (P)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M14 13h7"/></svg><span>Inspector</span></button><button type="button" class="rb" data-do="vt-prof" title="Toggle energy profile (G)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l5-7 4 4 5-9 4 6"/></svg><span>Profile</span></button><button type="button" class="rb" data-do="vt-table" title="Toggle energy table (E)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></svg><span>Table</span></button><button type="button" class="rb" data-do="layout-reset" title="Reset layout"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6M5 14a8 8 0 0 0 14 3M19 10A8 8 0 0 0 5 7"/></svg><span>Reset</span></button></div><div class="rg-n">Panels</div></div>
+<div class="rg" data-t="view"><div class="rg-b"><button type="button" class="rb" data-do="ws-structures" title="Structures"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg><span>Structures</span></button><button type="button" class="rb" data-do="ws-profile" title="Energy Profile workspace"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Profile</span></button><button type="button" class="rb" data-do="fullscreen" title="Full screen (F11)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button></div><div class="rg-n">Window</div></div>
+<div class="rg" data-t="home export"><div class="rg-b"><button type="button" class="rb" data-do="export-png" title="Structure image (PNG)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg><span>Image</span></button><button type="button" class="rb" data-do="export-profile-svg" title="Energy profile (SVG)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l5-7 4 4 5-9 4 6"/></svg><span>Profile</span></button><button type="button" class="rb" data-do="export-csv" title="Energy table (CSV)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 5v14"/></svg><span>CSV</span></button><button type="button" class="rb" data-do="copy-tsv" title="Copy energy table for Excel"><svg class="ic" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM4 4h12v3M4 4v12h3"/></svg><span>Excel</span></button></div><div class="rg-n">Export</div></div>
+<div class="rg" data-t="export"><div class="rg-b"><button type="button" class="rb" data-do="export-xyz" title="Structure (XYZ)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>XYZ</span></button><button type="button" class="rb" data-do="export-profile-png" title="Energy profile (PNG)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg><span>Profile PNG</span></button></div><div class="rg-n">Structure</div></div>
+<div class="rg" data-t="home"><div class="rg-b"><button type="button" class="rb" data-do="help" title="Shortcuts &amp; mouse"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg><span>Shortcuts</span></button></div><div class="rg-n">Help</div></div>
+    </div>
+  </div>
+
   <!-- ===== body ===== -->
   <main class="main" id="main">
 
@@ -157,12 +183,12 @@
     <aside class="side" id="side">
       <i class="rz rz-w" data-rz="sw" title="Drag to resize (double-click to reset)"></i>
       <section class="panel outl">
-        <div class="ph"><span>&#9776; Outliner</span><small id="outCount">0 species</small></div>
+        <div class="ph"><span>&#9776; Project Explorer</span><small id="outCount">0 species</small></div>
         <div class="out" id="outliner" role="listbox" aria-label="Species"></div>
       </section>
       <section class="panel propsp">
         <i class="rz rz-n" data-rz="oh" title="Drag to resize (double-click to reset)"></i>
-        <div class="ph"><span>&#9881; Properties</span><small id="propFor"></small></div>
+        <div class="ph"><span>&#9881; Inspector</span><small id="propFor"></small></div>
         <div class="props">
           <div class="tabs" id="propTabs" role="tablist" aria-label="Property tabs">
             <button type="button" data-ptab="species" title="Species" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v1h2v2h-2v6l2 2H7l2-2V9H7V7h2V6a3 3 0 0 1 3-3z"/></svg></button>
@@ -238,6 +264,6 @@
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=6"></script>
 <script src="js/logidft/profile.js?v=10"></script>
-<script src="js/logidft/blender.js?v=3"></script>
+<script src="js/logidft/blender.js?v=4"></script>
 </body>
 </html>
