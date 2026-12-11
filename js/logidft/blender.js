@@ -290,6 +290,22 @@
         }).join('');
     }
 
+    function renderEdgeList() {
+        const box = $('#edgeList'); if (!box) return;
+        const edges = state.edges || [];
+        const sig = edges.map(e => e.id).join('|') + '#' + state.settings.lineStyle;
+        if (sig === state.edgeSig && box.innerHTML) return;
+        state.edgeSig = sig;
+        const sty = ['solid', 'dashed', 'dotted'];
+        box.innerHTML = edges.map(e => {
+            const st = state.edgeStyles[e.id] || {};
+            return `<div class="erow" data-edge="${esc(e.id)}"><span class="en">${esc(e.label)}${e.main ? ' <em>(main)</em>' : ''}</span>
+                <input type="color" data-ps-edge="color" value="${hexOk(st.color || e.defColor)}" aria-label="Line colour">
+                <input type="number" data-ps-edge="width" min="0.5" max="8" step="0.5" value="${st.width || 2.2}" aria-label="Line width">
+                <select data-ps-edge="style" aria-label="Line style">${sty.map(v => opt(v, v[0].toUpperCase() + v.slice(1), st.style || state.settings.lineStyle)).join('')}</select></div>`;
+        }).join('') || '<p class="files-empty">No lines yet.</p>';
+    }
+
     function renderProps() {
         syncRibbon();
         renderParents();
@@ -349,12 +365,14 @@
 
         // --- energy profile
         const body = $('#profBody');
+        if (!has) state.edges = [];
         if (!has) {
             body.innerHTML = '<p class="none">Load frequency + single-point logs to see the energy profile.</p>';
             $('#profNote').textContent = '';
         } else {
             const h = Math.max(190, body.clientHeight - 8);
             const built = profileSVG(profile, state.settings.theme === 'light' ? 'light' : 'dark', h);
+            state.edges = built.edges || [];
             if (!built.svg) body.innerHTML = '<p class="none">No stage has a complete energy yet. Load each frequency log together with its single-point (sp) log.</p>';
             else {
                 body.innerHTML = built.svg;
@@ -391,6 +409,7 @@
         $('#tblNote').textContent = has ? `${state.files.length} file${state.files.length === 1 ? '' : 's'}` : '';
         renderDock(profile);
         renderPathPanel(profile);
+        renderEdgeList();
     }
 
     function renderPaths(profile) {
@@ -816,7 +835,7 @@
         'save-project': saveProject,
         'sample': loadSample,
         'new': clearAll,
-        'parents-reset': () => { state.parents = {}; renderProps(); renderBottom(); toast('Pathway reset to sequential order.', 'ok'); },
+        'parents-reset': () => { state.parents = {}; state.edgeStyles = {}; state.edgeSig = ''; renderProps(); renderBottom(); toast('Pathway reset to sequential order.', 'ok'); },
         'download-si': () => { if (!state.files.length) { toast('No files loaded.', 'error'); return; } downloadText(NS.allSIText(state.files, siOpts(), '='), `DFT_Supporting_Information_${stamp()}.txt`, 'text/plain'); },
         'add-folder': () => $('#dirInput').click(),
         'reparse': () => { if (!state.logs.length) { toast('No files loaded yet.', 'error'); return; } rebuildSpecies(); renderAll(); toast(`Re-parsed ${state.logs.length} log file(s) → ${state.files.length} structure(s).`, 'ok'); },
@@ -930,6 +949,16 @@
             if (e.target.closest('#vibBtn')) { toggleVib(); return; }
             if (e.target.closest('#overlayBtn')) { state.settings.overlays = !state.settings.overlays; save(); showActive(); return; }
         });
+        const edgeInput = e => {
+            const t = e.target.closest('[data-ps-edge]'); if (!t) return;
+            const id = t.closest('[data-edge]').dataset.edge;
+            const st = state.edgeStyles[id] = state.edgeStyles[id] || {};
+            const k = t.dataset.psEdge;
+            st[k] = k === 'width' ? Math.max(0.5, Math.min(8, Number(t.value) || 2.2)) : t.value;
+            renderBottom();
+        };
+        $('#edgeList').addEventListener('input', edgeInput);
+        $('#edgeList').addEventListener('change', edgeInput);
         $('#pathList').addEventListener('change', e => {
             const el = e.target;
             if (el.dataset.prAdd !== undefined && el.value) { const k = el.dataset.prAdd, g = stageGraph(currentProfile()); state.parents[k] = (g.parents[k] || []).concat(el.value); renderProps(); renderBottom(); }
