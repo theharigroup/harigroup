@@ -714,3 +714,6 @@ svg.ic.big{color:var(--gold)}
 @media (max-width:1280px){.top .tb span{display:none}.top .lt-ver{display:none}}
 @media (max-width:980px){.top{flex-wrap:wrap;height:auto;padding:4px 8px;row-gap:4px}.top .ws{order:3;width:100%;height:30px}.grow{display:none}.main,.main[data-ws]{display:flex;flex-direction:column}.explorer{max-height:200px}.drop.form{position:fixed;left:8px;right:8px;top:auto}}
 .center{grid-template-rows:minmax(0,1fr)}
+.out .row[draggable=true],.tbl tr[draggable=true]{cursor:grab}
+.drop-before{box-shadow:inset 0 2px 0 var(--gold)}.drop-after{box-shadow:inset 0 -2px 0 var(--gold)}
+.tbl tr.drop-before td{box-shadow:inset 0 2px 0 var(--gold)}.tbl tr.drop-after td{box-shadow:inset 0 -2px 0 var(--gold)}
