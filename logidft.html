@@ -27,7 +27,7 @@
 <script src="js/tailwind-config.js"></script>
 <script src="https://unpkg.com/lucide@1.83.0/dist/umd/lucide.min.js" integrity="sha384-+q43d76peVxg8ebEnx/s7wsDPz11/ytrwuJnAfNJMS9asISEDqda+U1CHt9/BpVI" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
-<link href="css/logidft.css?v=31" rel="stylesheet"/>
+<link href="css/logidft.css?v=32" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-navy-900" data-page="logidft">
@@ -172,14 +172,13 @@
 <i class="fa-solid fa-magnifying-glass"></i>
 <input type="search" id="filterInput" placeholder="Filter structures by name…" aria-label="Filter structures by name" autocomplete="off">
 </div>
-                <a class="btn full-only" href="logidft.2.0.html" title="Open LogiDFT 2.0" style="text-decoration:none;font-weight:700">LogiDFT 2.0 &rarr;</a>
                 <button type="button" class="btn icon-btn full-only" data-action="toggle-theme" aria-label="Toggle light / dark theme" title="Toggle light / dark theme"><i class="theme-icon fa-solid fa-moon"></i></button>
                 <button type="button" class="btn icon-btn full-only" data-action="toggle-full" aria-label="Exit full-screen mode" title="Exit full-screen mode"><i class="fa-solid fa-compress"></i></button>
             </div>
         </div>
-        <div class="no-print" style="margin:10px 0 12px;padding:10px 14px;border:1px solid #d4a40a;border-left-width:4px;border-radius:8px;background:rgba(212,164,10,.12);display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px">
+        <div class="no-print lt-new20" id="new20Banner">
             <span><strong>New: LogiDFT 2.0</strong> &ndash; a faster workspace with drag-to-reorder, balancing species, branched pathways and a built-in guide.</span>
-            <a href="logidft.2.0.html" style="margin-left:auto;background:#d4a40a;color:#111;font-weight:700;padding:6px 14px;border-radius:6px;text-decoration:none;white-space:nowrap">Open LogiDFT 2.0 &rarr;</a>
+            <a href="logidft.2.0.html">Open LogiDFT 2.0 &rarr;</a>
         </div>
         <section class="top-grid no-print" aria-label="Upload files">
             <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose or drop DFT log files">
@@ -332,7 +331,7 @@
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=6"></script>
 <script src="js/logidft/profile.js?v=10"></script>
-<script src="js/logidft/ui.js?v=22"></script>
+<script src="js/logidft/ui.js?v=23"></script>
 <script src="js/logidft/app.js?v=3"></script>
 <hr style="border: none; border-top: 3px solid; border-image: linear-gradient(90deg, #2563eb, #10b981, #f59e0b, #ef4444, #10b981, #2563eb) 1; width: 100%; margin: 0;"/>
 <footer class="relative overflow-hidden bg-navy-950 text-slate-400 text-xs border-t border-slate-800 py-7 mt-auto">
