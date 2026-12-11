@@ -206,23 +206,11 @@
             if (sp.id === state.activeId) cls.push('sel');
             if (sp.warnings.length) cls.push('warn');
             const dot = sp.role === 'balance' ? 'bal' : (!ok ? 'bad' : sp.imaginaryFreqCount > 0 ? 'ts' : '');
-            return `<div class="${cls.join(' ')}" role="treeitem" aria-selected="${sp.id === state.activeId}" data-id="${esc(sp.id)}" title="${esc(sp.fileName)}">
+            return `<div class="${cls.join(' ')}" draggable="true" role="treeitem" aria-selected="${sp.id === state.activeId}" data-id="${esc(sp.id)}" title="${esc(sp.fileName)}">
                 <span class="dot ${dot}"></span><span class="nm">${esc(label)}</span><em>${esc(val)}</em><button type="button" class="x" data-rm="${esc(sp.id)}" aria-label="Remove ${esc(sp.title)}">×</button></div>`;
         };
-        const bal = state.files.filter(sp => sp.role === 'balance');
         const node = (id, ic, label, count, body) => `<div class="tnode${state.tree[id] ? ' closed' : ''}"><div class="coll" data-tg="${id}"><i>▾</i><span class="ti ${ic}"></span><span class="nm">${label}</span><em>${count}</em></div><div class="tkids">${body}</div></div>`;
-        let h = '';
-        if (!state.files.length) h = '<p class="empty-note">No species yet. Drop log files onto the window.</p>';
-        else {
-            const edges = pathEdges(profile);
-            h += `<div class="troot"><i class="tri">▾</i><span class="ti flask"></span>${esc((state.projName || 'Untitled Reaction').replace(/_/g, ' '))}</div>`;
-            h += node('st', 'st', 'Structures', state.files.length, state.files.map(row).join(''));
-            h += node('pa', 'pa', 'Pathways', edges.length, edges.map(e => `<div class="lrow"><span class="ti arrow"></span><span class="nm">${esc(e.from.label)} → ${esc(e.to.label)}</span><em>${signed(e.d * f, d)}</em></div>`).join('') || '<div class="lrow more">none</div>');
-            h += node('bal', 'bal', 'Balancing Species', bal.length, bal.map(row).join('') || '<div class="lrow more">none</div>');
-            const lrow = l => `<div class="lrow" title="${esc(l.fileName)}"><span class="ti file"></span><span class="nm">${esc(l.fileName)}</span><em>${l.jobType === 'freq' ? 'freq' : 'sp'}</em></div>`;
-            const shown = state.logs.slice(0, 4).map(lrow).join('') + (state.logs.length > 4 ? `<div class="lrow more">… ${state.logs.length - 4} more</div>` : '');
-            h += node('log', 'log', 'Log Files', state.logs.length, shown);
-        }
+        const h = state.files.length ? state.files.map(row).join('') : '<p class="empty-note">No structures yet. Drop log files onto the window.</p>';
         box.innerHTML = h;
         $('#outCount').textContent = '';
     }
@@ -237,17 +225,23 @@
     const isDark = () => doc.documentElement.getAttribute('data-theme') !== 'light';
 
     function syncRibbon() {
-        const ru = $('#rbUnit'), rr = $('#rbRef');
-        if (ru) ru.innerHTML = Object.keys(NS.UNITS).map(k => opt(k, NS.UNITS[k].label, state.settings.unit)).join('');
-        if (rr) {
-            const prof = currentProfile(), stages = prof.stages || [], refKey = (prof.ref || {}).key || '';
-            rr.innerHTML = stages.length ? stages.map(st => opt(st.key, st.label, refKey)).join('') : '<option>—</option>';
-            rr.disabled = !stages.length;
-        }
-        const rt = $('#rbType'); if (rt) rt.innerHTML = Object.keys(NS.ENERGY_TYPES).map(k => opt(k, NS.ENERGY_TYPES[k].label, state.settings.energyType)).join('');
-        const rd = $('#rbDec'); if (rd && doc.activeElement !== rd) { rd.value = state.settings.decimals; rd.placeholder = 'auto (' + unitInfo().digits + ')'; }
-        const re = $('#rbSIe'); if (re) re.innerHTML = opt('HF', 'E(HF) = …', state.settings.energyFormat) + opt('E_DFT', 'E(DFT) = …', state.settings.energyFormat) + opt('PLAIN', 'Plain', state.settings.energyFormat);
-        const rc = $('#rbSIc'); if (rc) rc.innerHTML = opt('atomic', 'Atomic number', state.settings.coordFormat) + opt('symbol', 'Element symbol', state.settings.coordFormat);
+        const st = state.settings;
+        const set = (id, html) => { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; return el; };
+        set('#rbUnit', Object.keys(NS.UNITS).map(k => opt(k, NS.UNITS[k].label, st.unit)).join(''));
+        const prof = currentProfile(), stages = prof.stages || [], refKey = (prof.ref || {}).key || '';
+        const rr = set('#rbRef', stages.length ? stages.map(x => opt(x.key, x.label, refKey)).join('') : '<option>—</option>');
+        if (rr) rr.disabled = !stages.length;
+        set('#rbType', Object.keys(NS.ENERGY_TYPES).map(k => opt(k, NS.ENERGY_TYPES[k].label, st.energyType)).join(''));
+        set('#rbSIe', opt('HF', 'E(HF) = …', st.energyFormat) + opt('E_DFT', 'E(DFT) = …', st.energyFormat) + opt('PLAIN', 'Plain', st.energyFormat));
+        set('#rbSIc', opt('atomic', 'Atomic number (6)', st.coordFormat) + opt('symbol', 'Symbol (C)', st.coordFormat));
+        const rd = $('#rbDec'); if (rd && doc.activeElement !== rd) { rd.value = st.decimals; rd.placeholder = 'auto (' + unitInfo().digits + ')'; }
+        const ck = (id, v) => { const el = $(id); if (el) el.checked = !!v; };
+        ck('#rbGrid', st.gridLines); ck('#rbVals', st.showValues); ck('#rbNames', st.showTypes); ck('#rbRefLine', st.showRefLine);
+        const ln = $('#rbLine'); if (ln) ln.value = st.lineStyle;
+        const sz = $('#rbSize'); if (sz && doc.activeElement !== sz) sz.value = st.dotSize;
+        const mc = $('#rbMin'), tc = $('#rbTs');
+        if (mc && doc.activeElement !== mc) mc.value = hexOk(st.minColor || (isDark() ? '#2dd4bf' : '#1d4ed8'));
+        if (tc && doc.activeElement !== tc) tc.value = hexOk(st.tsColor || (isDark() ? '#fb923c' : '#b45309'));
     }
 
     const isec = (title, body) => `<section class="isec"><h4>${title}</h4>${body}</section>`;
@@ -358,7 +352,7 @@
             const kind = sp.role === 'balance' ? 'bal' : sp.imaginaryFreqCount > 0 ? 'TS' : 'min';
             const rel = ok ? signed(st.rel * f, d) : (sp.role === 'balance' ? '—' : 'N/A');
             const bal = sp.role === 'balance' ? 'balancing species' : (st && st.balance && st.balance.length ? esc(NS.balanceText(st.balance)) : '—');
-            return `<tr data-id="${esc(sp.id)}" class="${sp.id === state.activeId ? 's' : ''}${sp.role === 'balance' ? ' bal' : ''}">
+            return `<tr data-id="${esc(sp.id)}" draggable="true" title="Drag to reorder" class="${sp.id === state.activeId ? 's' : ''}${sp.role === 'balance' ? ' bal' : ''}">
                 <td class="n">${i + 1}</td><td class="nm">${esc(st ? st.label : sp.title)}</td><td><span class="tp ${kind}">${kind}</span></td><td class="n">${sp.imaginaryFreqCount || 0}</td>
                 <td class="n">${n6(sp.elecEnergy)}</td><td class="n">${corrKey ? n6(sp[corrKey]) : '—'}</td><td class="n">${n6(sp[type.key])}</td><td class="n bl">${bal}</td><td class="n dg${kind === 'TS' ? ' ts' : ''}">${rel}</td></tr>`;
         }).join('');
@@ -380,6 +374,7 @@
     function renderDock(profile) {
         const sp = active(), f = unitInfo().factor, d = digits();
         // SI text
+        $('#siName').textContent = sp ? sp.title : '';
         $('#siBody').textContent = sp ? NS.singleSIText(sp, siOpts()) : 'Select a structure to see its supporting-information text.';
         // messages
         const msgs = [];
@@ -420,6 +415,39 @@
         $('#filesNote').textContent = `${state.logs.length} log file${state.logs.length === 1 ? '' : 's'}`;
         const rows = state.logs.map(l => `<tr><td>${esc(l.fileName)}</td><td>${esc(l.program)}</td><td>${l.jobType === 'sp' ? 'single point' : 'frequency'}</td><td class="n">${l.atoms.length}</td><td class="n">${l.elecEnergy === null || l.elecEnergy === undefined ? 'N/A' : l.elecEnergy.toFixed(6)}</td><td>${l.terminatedNormally === false ? '⚠ not terminated' : 'ok'}</td><td><button type="button" class="mini" data-rmlog="${esc(l.id)}">Remove</button></td></tr>`).join('');
         box.innerHTML = `<table class="tbl"><thead><tr><th>File</th><th>Program</th><th>Job</th><th class="n">Atoms</th><th class="n">E (Eh)</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function moveSpecies(id, targetId, after) {
+        const arr = state.files, i = arr.findIndex(f => f.id === id);
+        if (i < 0 || id === targetId) return;
+        const m = arr.splice(i, 1)[0];
+        const j = arr.findIndex(f => f.id === targetId);
+        if (j < 0) { arr.splice(i, 0, m); return; }
+        arr.splice(after ? j + 1 : j, 0, m);
+        renderAll();
+    }
+
+    function initDrag() {
+        let dragId = '';
+        const rowOf = e => e.target.closest('#outliner .row[data-id], #tblBody tr[data-id]');
+        const clear = () => $$('.drop-before,.drop-after').forEach(x => x.classList.remove('drop-before', 'drop-after'));
+        doc.addEventListener('dragstart', e => { const r = rowOf(e); if (!r) return; dragId = r.dataset.id; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (x) { /* ignore */ } });
+        doc.addEventListener('dragover', e => {
+            if (!dragId) return;
+            const r = rowOf(e); if (!r) return;
+            e.preventDefault();
+            const b = r.getBoundingClientRect(), after = e.clientY > b.top + b.height / 2;
+            clear(); r.classList.add(after ? 'drop-after' : 'drop-before');
+        });
+        doc.addEventListener('drop', e => {
+            if (!dragId) return;
+            const r = rowOf(e); if (!r) return;
+            e.preventDefault();
+            const b = r.getBoundingClientRect(), after = e.clientY > b.top + b.height / 2;
+            const id = dragId; dragId = ''; clear();
+            moveSpecies(id, r.dataset.id, after);
+        });
+        doc.addEventListener('dragend', () => { dragId = ''; clear(); });
     }
 
     function renderSelection() { // cheap update when only the active species changes
@@ -724,8 +752,7 @@
         state.settings.ws = name; save();
         $('#app').dataset.ws = name;
         $('#main').dataset.ws = name;
-        if (name === 'table' || name === 'si') state.dock = name;
-        setDock(state.dock);
+        setDock(name === 'table' ? 'table' : 'si');
         $$('.rb[data-ws]').forEach(b => b.classList.toggle('on', b.dataset.ws === name));
         $$('#wsTabs [data-ws]').forEach(b => { const on = b.dataset.ws === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
         root.requestAnimationFrame(() => {
@@ -756,6 +783,7 @@
         'save-project': saveProject,
         'sample': loadSample,
         'new': clearAll,
+        'download-si': () => { if (!state.files.length) { toast('No files loaded.', 'error'); return; } downloadText(NS.allSIText(state.files, siOpts(), '='), `DFT_Supporting_Information_${stamp()}.txt`, 'text/plain'); },
         'add-folder': () => $('#dirInput').click(),
         'reparse': () => { if (!state.logs.length) { toast('No files loaded yet.', 'error'); return; } rebuildSpecies(); renderAll(); toast(`Re-parsed ${state.logs.length} log file(s) → ${state.files.length} structure(s).`, 'ok'); },
         'pair-logs': () => { if (!state.logs.length) { toast('No files loaded yet.', 'error'); return; } rebuildSpecies(); renderAll(); const n = state.files.filter(x => x.logIds && x.logIds.length === 2).length; toast(`${n} of ${state.files.length} structures paired (freq + sp).`, n === state.files.length ? 'ok' : 'info'); },
@@ -868,15 +896,10 @@
             if (e.target.closest('#vibBtn')) { toggleVib(); return; }
             if (e.target.closest('#overlayBtn')) { state.settings.overlays = !state.settings.overlays; save(); showActive(); return; }
         });
-        const rib = $('#ribbon');
-        if (rib) {
-            $('#ribTabs').addEventListener('click', e => {
-                const t = e.target.closest('[data-rt]'); if (!t) return;
-                rib.dataset.rt = t.dataset.rt;
-                $$('#ribTabs [data-rt]').forEach(b => b.classList.toggle('on', b === t));
-            });
-            rib.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.set) onSetting(el); });
-        }
+        const tbar = $('#topbar');
+        const onCtl = e => { const el = e.target; if (el.dataset && el.dataset.set) onSetting(el); };
+        tbar.addEventListener('change', onCtl);
+        tbar.addEventListener('input', e => { const t = e.target.type; if (t === 'range' || t === 'color') onCtl(e); });
         $('#styleSel').addEventListener('change', e => setView('style', e.target.value));
         $('#bgSel').addEventListener('change', e => { state.settings.vpBg = e.target.value; save(); applyVpBg(); });
         $('#labelsBtn').addEventListener('click', () => setView('labels', state.view.labels === 'none' ? 'both' : 'none'));
@@ -1026,6 +1049,7 @@
 
     function init() {
         bind();
+        initDrag();
         initSplitters();
         applyTheme();
         applyLayout();
