@@ -19,7 +19,7 @@
         showValues: true, showTypes: true, gridLines: true, showRefLine: true, lineStyle: 'solid',
         dotSize: 6.5, minColor: '', tsColor: '', overlays: true, ptab: 'species', ws: 'structures',
         style: 'ballstick', labels: 'none', hideH: false,
-        sw: 320, bh: 270, tw: 520, ew: 270, oh: 0, hidden: '', theme: 'dark'
+        sw: 320, bh: 270, tw: 440, ew: 270, oh: 0, hidden: '', theme: 'dark'
     };
     const PERSIST = Object.keys(DEFAULTS).filter(k => k !== 'refId');
     const PROJECT_FORMAT = 1;
@@ -371,9 +371,6 @@
         // messages
         const msgs = [];
         state.files.forEach(x => x.warnings.forEach(w => msgs.push({ t: x.title, w })));
-        $('#msgCount').textContent = String(msgs.length);
-        $('#msgCount').classList.toggle('zero', !msgs.length);
-        $('#msgBody').innerHTML = msgs.length ? msgs.map(m => `<div class="mrow"><i class="dot bad"></i><b>${esc(m.t)}</b> ${esc(m.w)}</div>`).join('') : '<p class="files-empty">No messages. All files parsed cleanly.</p>';
         // checks
         const files = state.files, stage = files.filter(x => x.role !== 'balance');
         const paired = files.filter(x => x.logIds && x.logIds.length === 2).length;
@@ -386,7 +383,11 @@
             if (unresolved.length) items.push([false, `${unresolved.length} stage${unresolved.length === 1 ? '' : 's'} without a complete energy: ${unresolved.map(st => st.label).join(', ')}`]);
             (profile.stages || []).filter(st => st.balance && st.balance.length).forEach(st => items.push([true, `${st.label} balanced: ${NS.balanceText(st.balance)}`]));
         }
-        $('#checksBody').innerHTML = items.length ? items.map(i => `<li class="${i[0] ? 'ok' : 'warn'}"><i></i>${esc(i[1])}</li>`).join('') : '<li class="muted">Nothing to check yet.</li>';
+        const warnN = items.filter(i => !i[0]).length;
+        $('#msgCount').textContent = String(msgs.length + warnN);
+        $('#msgCount').classList.toggle('zero', !(msgs.length + warnN));
+        $('#msgBody').innerHTML = (items.length ? '<ul class="chk-list">' + items.map(i => `<li class="${i[0] ? 'ok' : 'warn'}"><i></i>${esc(i[1])}</li>`).join('') + '</ul>' : '')
+            + (msgs.length ? msgs.map(m => `<div class="mrow"><i class="dot bad"></i><b>${esc(m.t)}</b> ${esc(m.w)}</div>`).join('') : (items.length ? '' : '<p class="files-empty">Nothing to check yet.</p>'));
         // status bar + viewport header
         const plotted = (profile.stages || []).filter(st => st.status === 'ok' && st.rel !== null);
         const low = plotted.length ? plotted.reduce((a, b) => (b.rel < a.rel ? b : a)) : null;
@@ -887,7 +888,7 @@
     // ------------------------------------------------------------------ layout: splitters + region toggles
 
     const REGIONS = ['tool', 'out', 'props', 'prof', 'table'];
-    const SIZE_DEF = { sw: 320, bh: 270, tw: 520, ew: 270 };
+    const SIZE_DEF = { sw: 320, bh: 270, tw: 440, ew: 270 };
     const hiddenSet = () => new Set(String(state.settings.hidden || '').split(',').filter(Boolean));
 
     function applyLayout() {
