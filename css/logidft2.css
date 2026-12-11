@@ -717,3 +717,7 @@ svg.ic.big{color:var(--gold)}
 .out .row[draggable=true],.tbl tr[draggable=true]{cursor:grab}
 .drop-before{box-shadow:inset 0 2px 0 var(--gold)}.drop-after{box-shadow:inset 0 -2px 0 var(--gold)}
 .tbl tr.drop-before td{box-shadow:inset 0 2px 0 var(--gold)}.tbl tr.drop-after td{box-shadow:inset 0 -2px 0 var(--gold)}
+.bal-chip{background:transparent;cursor:pointer;color:var(--tx)}
+.bal-chip:hover{border-color:var(--gold);color:var(--hi)}
+.bal-chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#14171c;font-weight:600}
+:root[data-theme=light] .bal-chip[aria-pressed=true]{background:#a16207;border-color:#a16207;color:#fff}
