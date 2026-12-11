@@ -332,9 +332,6 @@
                     const g = Array.from(svg.querySelectorAll('g[data-key]')).find(el => el.getAttribute('data-key') === st.key);
                     const c = g && g.querySelector('circle');
                     if (c) {
-                        const x = c.getAttribute('cx');
-                        const H = svg.viewBox.baseVal.height;
-                        svg.insertAdjacentHTML('afterbegin', `<g pointer-events="none"><line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#f5921e" stroke-width="1.5"/><path d="M${x - 8} 0h16l-8 12z" fill="#f5921e"/></g>`);
                         c.setAttribute('stroke', '#f5921e'); c.setAttribute('stroke-width', '3');
                     }
                 }
