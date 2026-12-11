@@ -17,7 +17,7 @@
     const DEFAULTS = {
         unit: 'kcal', energyType: 'G', refId: '', decimals: '', energyFormat: 'HF', coordFormat: 'atomic',
         showValues: true, showTypes: true, gridLines: true, showRefLine: true, lineStyle: 'solid',
-        dotSize: 6.5, minColor: '', tsColor: '', overlays: true, ptab: 'species', ws: 'structures',
+        dotSize: 6.5, minColor: '', tsColor: '', showYAxis: true, showXAxis: true, overlays: true, ptab: 'species', ws: 'structures',
         style: 'ballstick', labels: 'none', hideH: false,
         sw: 320, bh: 270, tw: 480, ew: 270, oh: 0, hidden: '', theme: 'dark', vpBg: 'dark'
     };
@@ -160,7 +160,7 @@
         return NS.buildProfileSVG(items, {
             palette, unit: unitInfo().label, symbol: typeInfo().symbol, digits: digits(),
             showValues: s.showValues, gridLines: s.gridLines, lineStyle: s.lineStyle, showRefLine: s.showRefLine,
-            showYAxis: true, showXAxis: true, dotSize: Number(s.dotSize) || 6.5, minColor: s.minColor || (palette === 'dark' ? '#2dd4bf' : ''), tsColor: s.tsColor || (palette === 'dark' ? '#fb923c' : ''),
+            showYAxis: s.showYAxis !== false, showXAxis: s.showXAxis !== false, dotSize: Number(s.dotSize) || 6.5, minColor: s.minColor || (palette === 'dark' ? '#2dd4bf' : ''), tsColor: s.tsColor || (palette === 'dark' ? '#fb923c' : ''),
             edgeStyles: state.edgeStyles, height: height
         });
     }
@@ -210,7 +210,9 @@
                 <span class="dot ${dot}"></span><span class="nm">${esc(label)}</span><em>${esc(val)}</em><button type="button" class="x" data-rm="${esc(sp.id)}" aria-label="Remove ${esc(sp.title)}">×</button></div>`;
         };
         const node = (id, ic, label, count, body) => `<div class="tnode${state.tree[id] ? ' closed' : ''}"><div class="coll" data-tg="${id}"><i>▾</i><span class="ti ${ic}"></span><span class="nm">${label}</span><em>${count}</em></div><div class="tkids">${body}</div></div>`;
-        const h = state.files.length ? state.files.map(row).join('') : '<p class="empty-note">No structures yet. Drop log files onto the window.</p>';
+        const q = (state.filter || '').trim().toLowerCase();
+        const shown = q ? state.files.filter(sp => [sp.title, sp.fileName, sp.stageLabel].some(t => String(t || '').toLowerCase().includes(q))) : state.files;
+        const h = state.files.length ? (shown.length ? shown.map(row).join('') : '<p class="empty-note">No structure matches the filter.</p>') : '<p class="empty-note">No structures yet. Drop log files onto the window.</p>';
         box.innerHTML = h;
         $('#outCount').textContent = '';
     }
@@ -236,7 +238,7 @@
         set('#rbSIc', opt('atomic', 'Atomic number (6)', st.coordFormat) + opt('symbol', 'Symbol (C)', st.coordFormat));
         const rd = $('#rbDec'); if (rd && doc.activeElement !== rd) { rd.value = st.decimals; rd.placeholder = 'auto (' + unitInfo().digits + ')'; }
         const ck = (id, v) => { const el = $(id); if (el) el.checked = !!v; };
-        ck('#rbGrid', st.gridLines); ck('#rbVals', st.showValues); ck('#rbNames', st.showTypes); ck('#rbRefLine', st.showRefLine);
+        ck('#rbY', st.showYAxis !== false); ck('#rbX', st.showXAxis !== false); ck('#rbGrid', st.gridLines); ck('#rbVals', st.showValues); ck('#rbNames', st.showTypes); ck('#rbRefLine', st.showRefLine);
         const ln = $('#rbLine'); if (ln) ln.value = st.lineStyle;
         const sz = $('#rbSize'); if (sz && doc.activeElement !== sz) sz.value = st.dotSize;
         const mc = $('#rbMin'), tc = $('#rbTs');
@@ -406,6 +408,13 @@
         $('#tblBody').innerHTML = has
             ? `<table class="tbl"><thead><tr><th class="n">#</th><th>Structure</th><th>Type</th><th class="n">Nimag</th><th class="n">E(sp) (Eh)</th><th class="n">${corrKey ? esc(sym) + ' corr.' : '—'}</th><th class="n">${esc(sym)} (Eh)</th><th class="n">Balancing</th><th class="n">${esc(type.symbol)} (${esc(unitInfo().label)})</th></tr></thead><tbody>${rows}</tbody></table>`
             : '<p class="files-empty">No data yet.</p>';
+        const stat = { 'no-energy': 'missing energy (load the sp and freq logs)', 'unbalanced': 'cannot be balanced with the available balancing species', 'balance-no-energy': 'a balancing species has no energy' };
+        const bsym = type.symbol.replace(/^Δ/, '');
+        const brow = (profile.stages || []).map(st => {
+            const ok = st.status === 'ok', isRef = profile.ref === st;
+            return `<tr><td class="nm">${esc(st.label)}${st.isTS ? ' <span class="tp TS">TS</span>' : ''}${isRef ? ' <span class="tp min">ref</span>' : ''}</td><td>${st.members.map(m => esc(m.title)).join(' + ')}</td><td>${esc(NS.formulaText(st.comp))} · ${st.comp.electrons} e⁻</td><td class="n">${n6(st.raw)}</td><td>${ok ? esc(NS.balanceText(st.balance) || '—') : `<span class="wtx">${esc(stat[st.status] || '')}</span>`}</td><td class="n">${ok ? n6(st.value) : '—'}</td><td class="n dg">${ok ? signed(st.rel * f, d) : '—'}</td></tr>`;
+        }).join('');
+        $('#balBody').innerHTML = has && brow ? `<table class="tbl"><thead><tr><th>Stage</th><th>Species</th><th>Composition</th><th class="n">Σ ${esc(bsym)} species (Eh)</th><th>Balancing added</th><th class="n">Balanced ${esc(bsym)} (Eh)</th><th class="n">${esc(type.symbol)} (${esc(unitInfo().label)})</th></tr></thead><tbody>${brow}</tbody></table>` : '';
         $('#tblNote').textContent = has ? `${state.files.length} file${state.files.length === 1 ? '' : 's'}` : '';
         renderDock(profile);
         renderPathPanel(profile);
@@ -449,7 +458,9 @@
         // status bar + viewport header
         const plotted = (profile.stages || []).filter(st => st.status === 'ok' && st.rel !== null);
         const low = plotted.length ? plotted.reduce((a, b) => (b.rel < a.rel ? b : a)) : null;
-        $('#statLow').textContent = low ? `Lowest: ${low.label} (${signed(low.rel * f, d)})` : '';
+        $('#statLow').textContent = low ? `Lowest ${typeInfo().symbol}: ${low.label} (${signed(low.rel * f, d)} ${unitInfo().label})` : '';
+        const wn = files.filter(x => x.warnings.length).length;
+        const sw = $('#statWarn'); sw.hidden = !wn; sw.textContent = `⚠ ${wn} structure${wn === 1 ? '' : 's'} with warnings`;
         $('#statRef').textContent = profile.ref ? `Reference: ${profile.ref.label}` : '';
         $('#statUnit').textContent = unitInfo().label;
         $('#statCount').textContent = `${state.logs.length} file${state.logs.length === 1 ? '' : 's'} · ${files.length} structure${files.length === 1 ? '' : 's'}${tsN.length ? ' · ' + tsN.length + ' TS' : ''}`;
@@ -568,6 +579,10 @@
         const t = $('#vpChipType'), c = $('#vpChipComp'), l = $('#vpChipLot');
         t.hidden = c.hidden = !sp;
         l.hidden = true;
+        const eb = $('#vpEditBtn'); if (eb) eb.hidden = !sp;
+        const wb = $('#vpWarnBtn'), wv = $('#vpWarn'), wl = sp ? sp.warnings : [];
+        if (wb) { wb.hidden = !wl.length; wb.textContent = `⚠ ${wl.length}`; }
+        if (wv) { wv.hidden = !wl.length; wv.innerHTML = wl.map(w => `<div>⚠ ${esc(w)}</div>`).join(''); }
         const bb = $('#vpBalBtn');
         if (bb) { bb.hidden = !sp; bb.setAttribute('aria-pressed', String(!!sp && sp.role === 'balance')); }
         if (!sp) return;
@@ -585,7 +600,6 @@
         $('#labelsSel').value = v.labels;
         const ss = $('#styleSel'); if (ss) ss.value = v.style;
         const bs = $('#bgSel'); if (bs) bs.value = state.settings.vpBg;
-        const lb = $('#labelsBtn'); if (lb) { lb.setAttribute('aria-pressed', String(v.labels !== 'none')); lb.querySelector('b').textContent = v.labels === 'none' ? 'off' : 'on'; }
         $('#measureBtn').setAttribute('aria-pressed', String(v.measure));
         $('#hideHBtn').setAttribute('aria-pressed', String(v.hideH));
         $('#overlayBtn').setAttribute('aria-pressed', String(state.settings.overlays));
@@ -714,7 +728,7 @@
 
     function saveProject() {
         if (!state.files.length) { toast('Load some log files first.', 'info'); return; }
-        const keys = ['coordFormat', 'energyFormat', 'unit', 'energyType', 'showValues', 'gridLines', 'lineStyle', 'showRefLine', 'showTypes', 'dotSize', 'minColor', 'tsColor', 'refId'];
+        const keys = ['coordFormat', 'energyFormat', 'unit', 'energyType', 'showValues', 'gridLines', 'lineStyle', 'showRefLine', 'showTypes', 'dotSize', 'minColor', 'tsColor', 'showYAxis', 'showXAxis', 'refId'];
         const settings = {};
         keys.forEach(k => { settings[k] = state.settings[k]; });
         const project = {
@@ -752,7 +766,7 @@
         if (['HF', 'E_DFT', 'PLAIN'].includes(st.energyFormat)) settings.energyFormat = st.energyFormat;
         if (NS.UNITS[st.unit]) settings.unit = st.unit;
         if (NS.ENERGY_TYPES[st.energyType]) settings.energyType = st.energyType;
-        ['showValues', 'gridLines', 'showRefLine', 'showTypes'].forEach(k => { if (typeof st[k] === 'boolean') settings[k] = st[k]; });
+        ['showValues', 'gridLines', 'showRefLine', 'showTypes', 'showYAxis', 'showXAxis'].forEach(k => { if (typeof st[k] === 'boolean') settings[k] = st[k]; });
         if (['solid', 'dashed', 'dotted'].includes(st.lineStyle)) settings.lineStyle = st.lineStyle;
         if (num(st.dotSize)) settings.dotSize = Math.max(3, Math.min(14, st.dotSize));
         settings.minColor = hex(st.minColor); settings.tsColor = hex(st.tsColor);
@@ -860,6 +874,13 @@
         'export-profile-svg': () => { const b = profileSVG(currentProfile(), 'light'); if (!b.svg) { toast('Nothing to export yet.', 'error'); return; } downloadText(b.svg, `LogiDFT_profile_${stamp()}.svg`, 'image/svg+xml'); },
         'export-profile-png': async () => { const b = profileSVG(currentProfile(), 'light'); if (!b.svg) { toast('Nothing to export yet.', 'error'); return; } const blob = await NS.svgToPngBlob(b.svg, 2); if (blob) download(blob, `LogiDFT_profile_${stamp()}.png`); else toast('Could not render the PNG.', 'error'); },
         'export-csv': () => { if (!state.files.length) { toast('Nothing to export yet.', 'error'); return; } downloadText(NS.buildCSV(state.files, currentProfile(), state.settings.unit, typeInfo().symbol), `LogiDFT_energies_${stamp()}.csv`, 'text/csv'); },
+        'copy-xyz': () => { const sp = active(); if (!sp) { toast('No structure selected.', 'error'); return; } copyText(NS.toXYZ(sp), `Copied XYZ coordinates of ${sp.title}`); },
+        'edit-struct': () => { const sp = active(); if (!sp) return; $('#eName').value = sp.title; $('#eStage').value = sp.stageLabel || ''; const d = $('#editDlg'); d.returnValue = ''; if (d.showModal) d.showModal(); $('#eName').focus(); },
+        'cancel-edit': () => { const d = $('#editDlg'); if (d.close) d.close('cancel'); },
+        'privacy': () => { const d = $('#privDlg'); if (d.showModal) d.showModal(); },
+        'show-warnings': () => { setWs('structures'); setDock('msg'); },
+        'vp-full': () => { const vp = $('#vp'), on = !vp.classList.contains('full'); vp.classList.toggle('full', on); doc.body.classList.toggle('vp-full', on); $('#vpFullBtn').setAttribute('aria-pressed', String(on)); root.requestAnimationFrame(() => { if (state.viewer) state.viewer.resize(); }); },
+        'reset-appearance': () => { Object.assign(state.settings, { lineStyle: 'solid', gridLines: true, showValues: true, showTypes: true, showRefLine: true, showYAxis: true, showXAxis: true, dotSize: 6.5, minColor: '', tsColor: '' }); state.edgeStyles = {}; state.edgeSig = ''; save(); syncRibbon(); renderBottom(); toast('Profile appearance reset to the defaults.', 'ok'); },
         'copy-tsv': () => { if (!state.files.length) { toast('Nothing to copy yet.', 'error'); return; } copyText(NS.buildTSV(state.files, currentProfile(), state.settings.unit, typeInfo().symbol), 'Copied the energy table. Paste it into Excel.'); },
         'reset-colors': () => { state.settings.minColor = ''; state.settings.tsColor = ''; save(); renderProps(); renderBottom(); },
         'vt-tool': () => toggleRegion('tool'), 'vt-out': () => toggleRegion('out'), 'vt-props': () => toggleRegion('props'), 'vt-prof': () => toggleRegion('prof'), 'vt-table': () => toggleRegion('table'),
@@ -973,8 +994,28 @@
         tbar.addEventListener('input', e => { const t = e.target.type; if (t === 'range' || t === 'color') onCtl(e); });
         $('#styleSel').addEventListener('change', e => setView('style', e.target.value));
         $('#bgSel').addEventListener('change', e => { state.settings.vpBg = e.target.value; save(); applyVpBg(); });
-        $('#labelsBtn').addEventListener('click', () => setView('labels', state.view.labels === 'none' ? 'both' : 'none'));
         $('#labelsSel').addEventListener('change', e => setView('labels', e.target.value));
+        $('#filterIn').addEventListener('input', e => { state.filter = e.target.value; renderOutliner(); });
+        $('#sortSel').addEventListener('change', e => {
+            const mode = e.target.value; e.target.value = '';
+            const num = k => (x, y) => (x[k] == null) - (y[k] == null) || (x[k] - y[k]);
+            if (mode === 'name') state.files.sort((x, y) => x.title.localeCompare(y.title, undefined, { numeric: true }));
+            else if (mode === 'g') state.files.sort(num('sumElecThermalG'));
+            else if (mode === 'e') state.files.sort(num('elecEnergy'));
+            else return;
+            state.files.forEach((f, i) => { f._ord = i; });
+            renderAll();
+            toast('Sorted. The energy profile follows this order (drag rows to fine-tune).', 'ok');
+        });
+        $('#editDlg').addEventListener('close', e => {
+            const d = e.target; if (d.returnValue !== 'ok') return;
+            const sp = active(); if (!sp) return;
+            const v = $('#eName').value.trim(); if (v) sp.title = v;
+            sp.stageLabel = $('#eStage').value.trim();
+            renderAll();
+        });
+        $('#outliner').addEventListener('dblclick', e => { const r = e.target.closest('.row'); if (r) { select(r.dataset.id); DO['edit-struct'](); } });
+        doc.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#vp').classList.contains('full')) DO['vp-full'](); });
 
         const pb = $('#propBody');
         const onPropChange = e => {
