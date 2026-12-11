@@ -275,6 +275,21 @@
             + (others.length ? `<span class="addwrap">+ Add<select class="addsel" data-pr-add="${esc(st.key)}" aria-label="Add a species this one comes from"><option value=""></option>${others.map(q => opt(q.key, q.label, '')).join('')}</select></span>` : '');
     }
 
+    function renderPathPanel(profile) {
+        const box = $('#pathList'); if (!box) return;
+        const g = stageGraph(profile);
+        if (!g.plotted.length) { box.innerHTML = '<p class="files-empty">Load logs to set the pathway.</p>'; return; }
+        const label = k => { const x = g.plotted.find(q => q.key === k); return x ? x.label : k; };
+        box.innerHTML = g.plotted.map(st => {
+            const par = g.parents[st.key] || [];
+            const others = g.plotted.filter(q => q.key !== st.key && !par.includes(q.key));
+            return `<div class="prow"><div class="pn"><i class="dot${st.isTS ? ' ts' : ''}"></i>${esc(st.label)}</div><div class="pc"><span class="cf-l">from</span>`
+                + (par.map(k => `<span class="pchip"><i class="dot"></i>${esc(label(k))}<button type="button" data-pr-rm="${esc(st.key)}|${esc(k)}" aria-label="Remove ${esc(label(k))}">×</button></span>`).join('') || '<span class="muted">start</span>')
+                + (others.length ? `<span class="addwrap">+ Add<select class="addsel" data-pr-add="${esc(st.key)}" aria-label="Add a species ${esc(st.label)} comes from"><option value=""></option>${others.map(q => opt(q.key, q.label, '')).join('')}</select></span>` : '')
+                + '</div></div>';
+        }).join('');
+    }
+
     function renderProps() {
         syncRibbon();
         renderParents();
@@ -375,6 +390,7 @@
             : '<p class="files-empty">No data yet.</p>';
         $('#tblNote').textContent = has ? `${state.files.length} file${state.files.length === 1 ? '' : 's'}` : '';
         renderDock(profile);
+        renderPathPanel(profile);
     }
 
     function renderPaths(profile) {
@@ -800,6 +816,7 @@
         'save-project': saveProject,
         'sample': loadSample,
         'new': clearAll,
+        'parents-reset': () => { state.parents = {}; renderProps(); renderBottom(); toast('Pathway reset to sequential order.', 'ok'); },
         'download-si': () => { if (!state.files.length) { toast('No files loaded.', 'error'); return; } downloadText(NS.allSIText(state.files, siOpts(), '='), `DFT_Supporting_Information_${stamp()}.txt`, 'text/plain'); },
         'add-folder': () => $('#dirInput').click(),
         'reparse': () => { if (!state.logs.length) { toast('No files loaded yet.', 'error'); return; } rebuildSpecies(); renderAll(); toast(`Re-parsed ${state.logs.length} log file(s) → ${state.files.length} structure(s).`, 'ok'); },
@@ -912,6 +929,10 @@
             if (e.target.closest('#hideHBtn')) { setView('hideH', !state.view.hideH); return; }
             if (e.target.closest('#vibBtn')) { toggleVib(); return; }
             if (e.target.closest('#overlayBtn')) { state.settings.overlays = !state.settings.overlays; save(); showActive(); return; }
+        });
+        $('#pathList').addEventListener('change', e => {
+            const el = e.target;
+            if (el.dataset.prAdd !== undefined && el.value) { const k = el.dataset.prAdd, g = stageGraph(currentProfile()); state.parents[k] = (g.parents[k] || []).concat(el.value); renderProps(); renderBottom(); }
         });
         $('#vpParents').addEventListener('change', e => {
             const el = e.target;
