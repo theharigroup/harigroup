@@ -737,3 +737,12 @@ svg.ic.big{color:var(--gold)}
 .pc{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .prow .pchip,.prow .addwrap{font-size:12px;padding:2px 7px}
 .pathp .ph .mini{margin-left:auto;text-transform:none;letter-spacing:0}
+.pathp{overflow:hidden}
+.pathp>.path-body{flex:1 1 55%;overflow-y:auto}
+.pathp>.edge-body{flex:1 1 45%}
+.ph2{border-top:1px solid var(--ln)}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) 28px 46px 74px;gap:6px;align-items:center;padding:6px 14px;border-bottom:1px solid var(--ln);font-size:12px}
+.erow .en{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}
+.erow .en em{color:var(--tx2);font-style:normal}
+.erow input[type=color]{width:28px;height:22px;border:0;padding:0;background:none;cursor:pointer}
+.erow input[type=number],.erow select{background:var(--bg1);border:1px solid var(--ln);border-radius:3px;color:var(--tx);padding:2px 4px;min-width:0;width:100%;outline:0}
