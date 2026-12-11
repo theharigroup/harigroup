@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="css/logidft2.css?v=11">
+<link rel="stylesheet" href="css/logidft2.css?v=12">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body>
@@ -49,9 +49,11 @@
           <label class="dc"><input type="checkbox" id="rbVals" data-set="showValues"> Show values</label>
           <label class="dc"><input type="checkbox" id="rbNames" data-set="showTypes"> Names at points</label>
           <label class="dc"><input type="checkbox" id="rbRefLine" data-set="showRefLine"> Reference line</label>
+          <label class="dc"><input type="checkbox" id="rbY" data-set="showYAxis"> Y-axis</label>
+          <label class="dc"><input type="checkbox" id="rbX" data-set="showXAxis"> X-axis</label>
           <label class="df">Ball size<input id="rbSize" type="range" min="3" max="14" step="0.5" data-set="dotSize"></label>
           <label class="df">Minima / TS<span class="cols"><input id="rbMin" type="color" data-set="minColor" aria-label="Minima colour"><input id="rbTs" type="color" data-set="tsColor" aria-label="Transition state colour"></span></label>
-          <div class="drow"><button type="button" class="mini" data-do="reset-colors">Reset</button><button type="button" class="mini" data-do="export-profile-svg">Save SVG</button><button type="button" class="mini" data-do="export-profile-png">Save PNG</button></div>
+          <div class="drow"><button type="button" class="mini" data-do="reset-appearance" title="Reset colours, sizes, lines and axes to the defaults">Reset all</button><button type="button" class="mini" data-do="export-profile-svg">Save SVG</button><button type="button" class="mini" data-do="export-profile-png">Save PNG</button></div>
         </div></span>
     </span>
     <span class="sep"></span>
@@ -61,6 +63,8 @@
     <button type="button" class="tb" data-do="export-csv" title="Export energy table as CSV" aria-label="Export energy table as CSV"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>CSV</span></button>
     <button type="button" class="tb danger" data-do="clear" title="Clear all" aria-label="Clear all"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
     <span class="grow"></span>
+    <button type="button" class="tb" data-do="vt-out" title="Show / hide the structure list (O)" aria-label="Show or hide the structure list"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/></svg></button>
+    <button type="button" class="tb" data-do="fullscreen" title="Full-screen page (F11)" aria-label="Full-screen page"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button type="button" class="tb" data-do="theme" title="Light / dark theme" aria-label="Light / dark theme"><svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></svg></button>
     <button type="button" class="tb" data-do="help" title="Shortcuts &amp; mouse" aria-label="Shortcuts &amp; mouse"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 1-1 1.700M12 17h.01"/></svg></button>
     <a class="tb" href="logidft.html" title="Open the classic LogiDFT"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14 21 3M15 3h6v6M21 14v7H3V3h7"/></svg></a>
@@ -71,6 +75,7 @@
     <aside class="explorer" id="explorer" aria-label="Structures">
       <section class="panel outl">
         <div class="ph"><span>Structures</span><small id="outCount"></small></div>
+        <div class="out-tools"><input type="search" id="filterIn" placeholder="Filter by name…" aria-label="Filter structures by name" autocomplete="off"><select id="sortSel" aria-label="Sort structures"><option value="">Sort…</option><option value="name">Name A→Z</option><option value="g">Free energy ↑</option><option value="e">Electronic energy ↑</option></select></div>
         <div class="out" id="outliner" role="tree" aria-label="Structures"></div>
       </section>
     </aside>
@@ -85,7 +90,10 @@
               <span class="chip" id="vpChipLot" hidden></span>
               <button type="button" class="chip bal-chip" id="vpBalBtn" data-do="role-toggle" aria-pressed="false" title="Mark this structure as a balancing species (reagent / by-product)" hidden>Balancing species</button>
               <span class="cf" id="vpParents" hidden></span>
+              <button type="button" class="chip warn-chip" id="vpWarnBtn" data-do="show-warnings" title="Show warnings" hidden></button>
+              <button type="button" class="chip edit-chip" id="vpEditBtn" data-do="edit-struct" title="Rename this structure / edit its stage label" hidden>✎ Edit</button>
             </div>
+            <div class="vwarn" id="vpWarn" hidden></div>
             <div class="mol" id="mol"></div>
       <div class="ov" id="ov" aria-live="polite"></div>
       <div class="tag" id="measureTag" hidden></div>
@@ -101,14 +109,16 @@
       <div class="vp-msg" id="vpMsg" hidden></div>
             <div class="vf">
               <select id="styleSel" aria-label="Style" title="Style"><option value="ballstick">Ball &amp; Stick</option><option value="stick">Stick</option><option value="sphere">Spacefill</option><option value="wire">Wire</option></select>
-              <button type="button" class="vf-t" id="labelsBtn" aria-pressed="false" title="Atom labels">Labels <b>off</b></button>
+              <select id="labelsSel" aria-label="Atom labels" title="Atom labels"><option value="none">Labels: off</option><option value="symbol">Labels: symbol</option><option value="number">Labels: number</option><option value="both">Labels: both</option></select>
               <button type="button" class="vf-b" id="measureBtn" aria-pressed="false" title="Measure: click 2 atoms = distance, 3 = angle, 4 = dihedral">Measure</button>
               <button type="button" class="vf-b" id="hideHBtn" aria-pressed="false" title="Show / hide hydrogens">Hide H</button>
               <button type="button" class="vf-b" data-do="toggle-spin" title="Auto-spin">Spin</button>
               <button type="button" class="vf-b" id="vibBtn" aria-pressed="false" title="Animate the imaginary mode" hidden>Animate TS</button>
               <button type="button" class="vf-b" data-do="frame" title="Frame structure">Frame</button>
+              <select id="bgSel" aria-label="Viewer background" title="Viewer background"><option value="dark">Dark bg</option><option value="light">Light bg</option></select>
               <button type="button" class="vf-b" data-do="export-png" title="Save structure image">PNG</button>
-              <span hidden><select id="labelsSel"><option value="none">Off</option><option value="symbol">Symbol</option><option value="number">Number</option><option value="both">Both</option></select><span id="styleSeg"></span><select id="bgSel"><option value="dark">Dark</option><option value="light">Light</option></select><button type="button" id="overlayBtn" aria-pressed="true"></button></span>
+              <button type="button" class="vf-b" id="vpFullBtn" data-do="vp-full" aria-pressed="false" title="Full-screen viewer (Esc to leave)">Full</button>
+              <span hidden><span id="styleSeg"></span><button type="button" id="overlayBtn" aria-pressed="true"></button></span>
             </div>
           </section>
           <div class="panel prof" id="profPanel">
@@ -125,8 +135,8 @@
         </div>
         <section class="dock" id="bottom" data-dock="si">
           <div class="dtabs" id="dockTabs" hidden><button type="button" data-dock="table"></button><button type="button" data-dock="si"></button><button type="button" data-dock="msg"></button><b id="msgCount"></b><small id="tblNote"></small></div>
-          <div class="dpane tblp"><div class="tbl-body" id="tblBody"></div></div>
-          <div class="dpane sip"><div class="si-bar"><b>SI text</b><span id="siName"></span><button type="button" class="mini" data-do="copy-si">Copy</button></div><pre class="si-body" id="siBody"></pre></div>
+          <div class="dpane tblp"><div class="si-bar"><b>Energy table</b><span class="grow"></span><button type="button" class="mini" data-do="copy-tsv" title="Copy the table (paste into Excel)">Copy table</button><button type="button" class="mini" data-do="export-csv">CSV</button></div><div class="tbl-body" id="tblBody"></div><div class="si-bar bal-h"><b>Balanced stages</b><small>same atoms &amp; electrons as the reference</small></div><div class="tbl-body bal-body" id="balBody"></div></div>
+          <div class="dpane sip"><div class="si-bar"><b>SI text</b><span id="siName"></span><button type="button" class="mini" data-do="copy-si">Copy</button><button type="button" class="mini" data-do="copy-xyz" title="Copy the coordinates as XYZ">XYZ copy</button><button type="button" class="mini" data-do="export-xyz" title="Download the coordinates as an .xyz file">XYZ ↓</button></div><pre class="si-body" id="siBody"></pre></div>
           <div class="dpane msgp" hidden><div class="msg-body" id="msgBody"></div></div>
         </section>
         <!-- Files workspace -->
@@ -146,13 +156,15 @@
       <button type="button" data-vt="table" aria-pressed="true" title="Energy Table (E)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></svg></button>
     </div>
     <div id="propBody"></div><span id="propFor"></span><ul id="checksBody"></ul><div id="pathBody"></div><span id="pathNote"></span>
-    <span id="tabStructName"></span><span id="docTitle"></span><span id="statLow"></span><span id="statRef"></span><span id="statUnit"></span>
+    <span id="tabStructName"></span><span id="docTitle"></span><span id="statRef"></span><span id="statUnit"></span>
   </div>
 
   <!-- ===== status bar ===== -->
   <footer class="bot">
     <span id="statCount">0 files &middot; 0 structures</span>
-    <span class="r">Everything stays in your browser</span>
+    <span id="statLow"></span>
+    <button type="button" id="statWarn" data-do="show-warnings" hidden></button>
+    <button type="button" class="r priv" data-do="privacy" title="Your data stays with you">🔒 Everything stays in your browser</button>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -161,6 +173,20 @@
   <input type="file" id="dirInput" multiple webkitdirectory hidden>
   <input type="file" id="projInput" hidden accept=".logidft,application/json">
 
+  <dialog id="editDlg" class="dlg">
+    <form method="dialog" id="editForm">
+      <h3>Edit structure</h3>
+      <label class="df2">Name<input type="text" id="eName" autocomplete="off"></label>
+      <label class="df2">Stage label <small>(shown in the profile and table; leave empty to use the name)</small><input type="text" id="eStage" autocomplete="off"></label>
+      <div class="dlg-btns"><button type="button" class="btn" data-do="copy-xyz">Copy XYZ</button><button type="button" class="btn" data-do="export-xyz">Download XYZ</button><span class="grow"></span><button type="button" class="btn" data-do="cancel-edit">Cancel</button><button value="ok" class="btn pri">Save</button></div>
+    </form>
+  </dialog>
+  <dialog id="privDlg" class="dlg">
+    <h3>🔒 Your data stays with you</h3>
+    <p class="dlg-p"><b>Files are parsed locally in your browser &mdash; nothing is uploaded.</b></p>
+    <p class="dlg-p">Your Gaussian/ORCA log files and all results are processed entirely on your own computer. LogiDFT has no upload, no server-side storage and no login, so your unpublished data never leaves your device. Closing or refreshing the page clears everything; only display preferences (theme, units) are remembered in your browser.</p>
+    <form method="dialog"><button class="btn pri">Got it</button></form>
+  </dialog>
   <dialog id="helpDlg" class="dlg">
     <h3>Shortcuts &amp; mouse</h3>
     <table class="keys">
@@ -187,6 +213,6 @@
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=6"></script>
 <script src="js/logidft/profile.js?v=10"></script>
-<script src="js/logidft/blender.js?v=13"></script>
+<script src="js/logidft/blender.js?v=14"></script>
 </body>
 </html>
