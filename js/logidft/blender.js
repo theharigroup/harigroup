@@ -160,7 +160,7 @@
         return NS.buildProfileSVG(items, {
             palette, unit: unitInfo().label, symbol: typeInfo().symbol, digits: digits(),
             showValues: s.showValues, gridLines: s.gridLines, lineStyle: s.lineStyle, showRefLine: s.showRefLine,
-            showYAxis: true, showXAxis: true, dotSize: Number(s.dotSize) || 6.5, minColor: s.minColor, tsColor: s.tsColor,
+            showYAxis: true, showXAxis: true, dotSize: Number(s.dotSize) || 6.5, minColor: s.minColor || (palette === 'dark' ? '#2dd4bf' : ''), tsColor: s.tsColor || (palette === 'dark' ? '#fb923c' : ''),
             edgeStyles: state.edgeStyles, height: height
         });
     }
@@ -221,7 +221,20 @@
     const opt = (v, label, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(label)}</option>`;
     const chk = (k, label, on) => `<label class="chk"><input type="checkbox" data-set="${k}"${on ? ' checked' : ''}>${label}</label>`;
 
+    const isDark = () => doc.documentElement.getAttribute('data-theme') !== 'light';
+
+    function syncRibbon() {
+        const ru = $('#rbUnit'), rr = $('#rbRef');
+        if (ru) ru.innerHTML = Object.keys(NS.UNITS).map(k => opt(k, NS.UNITS[k].label, state.settings.unit)).join('');
+        if (rr) {
+            const prof = currentProfile(), stages = prof.stages || [], refKey = (prof.ref || {}).key || '';
+            rr.innerHTML = stages.length ? stages.map(st => opt(st.key, st.label, refKey)).join('') : '<option>—</option>';
+            rr.disabled = !stages.length;
+        }
+    }
+
     function renderProps() {
+        syncRibbon();
         const s = state.settings;
         const sp = active();
         $$('#propTabs [data-ptab]').forEach(b => b.classList.toggle('on', b.dataset.ptab === s.ptab));
@@ -275,8 +288,8 @@
                 ${chk('showRefLine', 'Reference line', s.showRefLine)}
                 <div class="r"><span>Lines</span><select class="fld" data-set="lineStyle">${opt('solid', 'Solid', s.lineStyle)}${opt('dashed', 'Dashed', s.lineStyle)}${opt('dotted', 'Dotted', s.lineStyle)}</select></div>
                 <div class="r"><span>Dot size</span><input class="fld" type="range" min="3" max="14" step="0.5" data-set="dotSize" value="${esc(s.dotSize)}"></div>
-                <div class="r"><span>Minima</span><input class="fld" type="color" data-set="minColor" value="${hexOk(s.minColor || '#60a5fa')}"></div>
-                <div class="r"><span>Transition states</span><input class="fld" type="color" data-set="tsColor" value="${hexOk(s.tsColor || '#fbbf24')}"></div>
+                <div class="r"><span>Minima</span><input class="fld" type="color" data-set="minColor" value="${hexOk(s.minColor || (isDark() ? '#2dd4bf' : '#1d4ed8'))}"></div>
+                <div class="r"><span>Transition states</span><input class="fld" type="color" data-set="tsColor" value="${hexOk(s.tsColor || (isDark() ? '#fb923c' : '#b45309'))}"></div>
                 <div class="btnrow"><button type="button" class="btn" data-do="reset-colors">Reset colours</button></div>`, 'prof');
         }
         $('#propBody').innerHTML = h;
@@ -728,6 +741,15 @@
             if (e.target.closest('#vibBtn')) { toggleVib(); return; }
             if (e.target.closest('#overlayBtn')) { state.settings.overlays = !state.settings.overlays; save(); showActive(); return; }
         });
+        const rib = $('#ribbon');
+        if (rib) {
+            $('#ribTabs').addEventListener('click', e => {
+                const t = e.target.closest('[data-rt]'); if (!t) return;
+                rib.dataset.rt = t.dataset.rt;
+                $$('#ribTabs [data-rt]').forEach(b => b.classList.toggle('on', b === t));
+            });
+            rib.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.set) onSetting(el); });
+        }
         $('#labelsSel').addEventListener('change', e => setView('labels', e.target.value));
 
         const pb = $('#propBody');
