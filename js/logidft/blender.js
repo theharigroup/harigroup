@@ -855,7 +855,7 @@
         'reparse': () => { if (!state.logs.length) { toast('No files loaded yet.', 'error'); return; } rebuildSpecies(); renderAll(); toast(`Re-parsed ${state.logs.length} log file(s) → ${state.files.length} structure(s).`, 'ok'); },
         'pair-logs': () => { if (!state.logs.length) { toast('No files loaded yet.', 'error'); return; } rebuildSpecies(); renderAll(); const n = state.files.filter(x => x.logIds && x.logIds.length === 2).length; toast(`${n} of ${state.files.length} structures paired (freq + sp).`, n === state.files.length ? 'ok' : 'info'); },
         'tree-toggle': () => { const open = Object.keys(state.tree).some(k => state.tree[k]); ['st', 'pa', 'bal', 'log'].forEach(k => { state.tree[k] = !open; }); renderOutliner(); },
-        'howto': () => root.open('downloads/LogiDFT_How_to_Use.pdf', '_blank', 'noopener'),
+        'howto': () => root.open('downloads/LogiDFT_2.0_How_to_Use.pdf', '_blank', 'noopener'),
         'close-app': () => { root.location.href = 'logidft.html'; },
         'minimize': () => { $('#ribbon').classList.toggle('collapsed'); root.requestAnimationFrame(() => { renderBottom(); if (state.viewer) state.viewer.resize(); }); },
         'report': printReport,
