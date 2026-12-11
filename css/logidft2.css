@@ -795,3 +795,9 @@ svg.ic.big{color:var(--gold)}
 .floor{display:none!important}
 .dz,:root:not([data-theme=light]) .dz,:root[data-theme=light] .dz{background:var(--vpc)}
 .vp.bglight .dz{background:#f4f6f9}
+
+/* v14: Balancing species chip is clearly filled when selected (also on the light viewer background) */
+.bal-chip[aria-pressed=true],.vp .vh .bal-chip[aria-pressed=true]{background:#f5c518;border-color:#f5c518;color:#1a1d23;font-weight:700}
+.bal-chip[aria-pressed=true]::before{content:"\2713\00a0";font-weight:800}
+:root[data-theme=light] .bal-chip[aria-pressed=true]{background:#f5c518;border-color:#f5c518;color:#1a1d23}
+.vp.bglight .vh .bal-chip[aria-pressed=true]{background:#b45309;border-color:#b45309;color:#fff}
