@@ -254,6 +254,7 @@
     function renderSummary() {
         const files = state.files;
         $('#summaryBanner').classList.toggle('hidden', files.length === 0);
+        const nb = $('#new20Banner'); if (nb) nb.classList.toggle('hidden', files.length > 0);
         $('#structuresToolbar').classList.toggle('hidden', files.length === 0);
         $('#barSearch').classList.toggle('hidden', files.length === 0);
         $('#statFileCount').textContent = files.length;
