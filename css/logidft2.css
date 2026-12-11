@@ -786,3 +786,12 @@ svg.ic.big{color:var(--gold)}
   .top .tb,.top .tsel{height:28px}
   .vf{gap:8px}
 }
+
+/* v13: flat viewport colour, drop box matches it */
+:root{--vpc:#171b22}
+:root[data-theme=light]{--vpc:#e6eaf0}
+.vp,:root:not([data-theme=light]) .vp,:root[data-theme=light] .vp{background:var(--vpc)!important}
+.vp.bglight{--vpc:#f4f6f9;background:#f4f6f9!important}
+.floor{display:none!important}
+.dz,:root:not([data-theme=light]) .dz,:root[data-theme=light] .dz{background:var(--vpc)}
+.vp.bglight .dz{background:#f4f6f9}
