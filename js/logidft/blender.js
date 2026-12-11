@@ -516,9 +516,12 @@
         const t = $('#vpChipType'), c = $('#vpChipComp'), l = $('#vpChipLot');
         t.hidden = c.hidden = !sp;
         l.hidden = true;
+        const bb = $('#vpBalBtn');
+        if (bb) { bb.hidden = !sp; bb.setAttribute('aria-pressed', String(!!sp && sp.role === 'balance')); }
         if (!sp) return;
         t.className = 'chip' + (sp.imaginaryFreqs.length ? ' ts' : '');
-        t.textContent = sp.imaginaryFreqs.length ? `Transition state · ν = −${Math.abs(sp.imaginaryFreqs[0]).toFixed(1)} cm⁻¹` : (sp.role === 'balance' ? 'Balancing species' : 'Minimum');
+        t.textContent = sp.imaginaryFreqs.length ? `Transition state · ν = −${Math.abs(sp.imaginaryFreqs[0]).toFixed(1)} cm⁻¹` : 'Minimum';
+        if (sp.role === 'balance' && !sp.imaginaryFreqs.length) t.hidden = true;
         c.textContent = `${sub(sp.formula || '')} · ${electrons(sp)} e⁻`;
         const lv = levelOf(sp);
         l.textContent = lv; l.hidden = !lv;
