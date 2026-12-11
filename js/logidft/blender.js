@@ -19,7 +19,7 @@
         showValues: true, showTypes: true, gridLines: true, showRefLine: true, lineStyle: 'solid',
         dotSize: 6.5, minColor: '', tsColor: '', overlays: true, ptab: 'species', ws: 'structures',
         style: 'ballstick', labels: 'none', hideH: false,
-        sw: 330, bh: 290, tw: 330, oh: 0, hidden: '', theme: 'dark'
+        sw: 320, bh: 270, tw: 520, ew: 270, oh: 0, hidden: '', theme: 'dark'
     };
     const PERSIST = Object.keys(DEFAULTS).filter(k => k !== 'refId');
     const PROJECT_FORMAT = 1;
@@ -42,7 +42,7 @@
         logs: [], files: [], activeId: '', parents: {}, edgeStyles: {},
         settings: loadSettings(), viewer: null, tool: 'select', toastTimer: null,
         view: { style: 'ballstick', labels: 'none', hideH: false, bg: 'blender', spin: false, measure: false },
-        retry: 0
+        retry: 0, tree: {}, dock: 'table', collapsed: { out: true, si: true, disp: true }
     };
     state.view.style = state.settings.style;
     state.view.labels = state.settings.labels;
@@ -178,7 +178,6 @@
 
     function renderChrome() {
         const n = state.files.length;
-        $('#statCount').textContent = `${state.logs.length} log file${state.logs.length === 1 ? '' : 's'} · ${n} structure${n === 1 ? '' : 's'}`;
         $('#projPill').textContent = n ? `${n} structure${n === 1 ? '' : 's'} loaded` : 'No project';
         $('#vpEmpty').hidden = n > 0;
         const has = n > 0;
@@ -193,22 +192,27 @@
         const row = sp => {
             const st = sp.role === 'balance' ? null : stageOfSp(sp);
             const ok = st && st.status === 'ok' && st.rel !== null;
-            const val = sp.role === 'balance' ? 'bal' : ok ? signed(st.rel * f, d) : 'N/A';
+            const val = sp.role === 'balance' ? 'balancing' : ok ? signed(st.rel * f, d) : 'N/A';
             const label = sp.role === 'balance' ? sp.title : (st ? st.label : sp.title);
             const cls = ['row'];
             if (sp.id === state.activeId) cls.push('sel');
             if (sp.warnings.length) cls.push('warn');
             const dot = sp.role === 'balance' ? 'bal' : (!ok ? 'bad' : sp.imaginaryFreqCount > 0 ? 'ts' : '');
-            return `<div class="${cls.join(' ')}" role="option" aria-selected="${sp.id === state.activeId}" data-id="${esc(sp.id)}" title="${esc(sp.fileName)}">
-                <span class="dot ${dot}"></span><span class="nm">${esc(label)}</span>${sp.id === state.activeId ? '<span class="badge">active</span>' : ''}<em>${esc(val)}</em><button type="button" class="x" data-rm="${esc(sp.id)}" aria-label="Remove ${esc(sp.title)}">×</button></div>`;
+            return `<div class="${cls.join(' ')}" role="treeitem" aria-selected="${sp.id === state.activeId}" data-id="${esc(sp.id)}" title="${esc(sp.fileName)}">
+                <span class="dot ${dot}"></span><span class="nm">${esc(label)}</span><em>${esc(val)}</em><button type="button" class="x" data-rm="${esc(sp.id)}" aria-label="Remove ${esc(sp.title)}">×</button></div>`;
         };
         const stagesSp = state.files.filter(sp => sp.role !== 'balance');
         const bal = state.files.filter(sp => sp.role === 'balance');
+        const node = (id, ic, label, count, body) => `<div class="tnode${state.tree[id] ? ' closed' : ''}"><div class="coll" data-tg="${id}"><i>▾</i><span class="ti ${ic}"></span><span class="nm">${label}</span><em>${count}</em></div><div class="tkids">${body}</div></div>`;
         let h = '';
         if (!state.files.length) h = '<p class="empty-note">No species yet. Drop log files onto the window.</p>';
         else {
-            h += `<div class="coll"><i>▾</i>Scene Collection</div>${stagesSp.map(row).join('')}`;
-            if (bal.length) h += `<div class="coll"><i>▾</i>Balancing species</div>${bal.map(row).join('')}`;
+            h += `<div class="troot"><span class="ti flask"></span>Reaction</div>`;
+            h += node('st', 'st', 'Structures', stagesSp.length, stagesSp.map(row).join(''));
+            if (bal.length) h += node('bal', 'bal', 'Balancing Species', bal.length, bal.map(row).join(''));
+            const lrow = l => `<div class="lrow" title="${esc(l.fileName)}"><span class="ti file"></span><span class="nm">${esc(l.fileName)}</span><em>${l.jobType === 'freq' ? 'freq' : 'sp'}</em></div>`;
+            const shown = state.logs.slice(0, 5).map(lrow).join('') + (state.logs.length > 5 ? `<div class="lrow more">… ${state.logs.length - 5} more</div>` : '');
+            h += node('log', 'log', 'Log Files', state.logs.length, shown);
         }
         box.innerHTML = h;
         $('#outCount').textContent = `${state.files.length} species`;
@@ -233,65 +237,76 @@
         }
     }
 
+    const isec = (title, body) => `<section class="isec"><h4>${title}</h4>${body}</section>`;
+    const irow = (k, v, cls) => `<div class="ir"><span>${k}</span><div class="iv${cls ? ' ' + cls : ''}">${v}</div></div>`;
+    const sw = (k, label, on) => `<label class="ir sw"><span>${label}</span><input type="checkbox" data-set="${k}"${on ? ' checked' : ''}><i></i></label>`;
+    const CORR = { G: 'thermalGibbsCorr', H: 'thermalEnthalpyCorr', E0: 'zpeCorr' };
+
     function renderProps() {
         syncRibbon();
         const s = state.settings;
         const sp = active();
-        $$('#propTabs [data-ptab]').forEach(b => b.classList.toggle('on', b.dataset.ptab === s.ptab));
         $('#propFor').textContent = sp ? sp.title : '';
+        const type = typeInfo(), sym = type.symbol.replace(/^Δ/, '');
+        const profile = currentProfile();
         let h = '';
-        if (s.ptab === 'species') {
-            if (!sp) h = '<p class="empty-note">Select a species in the Outliner.</p>';
-            else {
-                const profile = currentProfile();
-                const st = NS.stageOf(profile, sp);
-                h += group('Species', `
-                    <div class="r"><span>Name</span><input class="fld" id="fStage" value="${esc(sp.stageLabel || '')}" placeholder="${esc(sp.title)}" maxlength="60" aria-label="Stage name"></div>
-                    <div class="r"><span>Formula</span><div class="fld ro">${esc(sp.formula || '')}</div></div>
-                    <div class="r"><span>Charge / mult.</span><div class="fld ro">${sp.charge === null ? '?' : sp.charge} / ${sp.multiplicity === null ? '?' : sp.multiplicity}</div></div>
-                    <div class="r"><span>Atoms</span><div class="fld ro">${sp.atoms.length}</div></div>
-                    <div class="r"><span>Program</span><div class="fld ro">${esc(sp.program)}</div></div>
-                    <div class="r"><span>Imag. freq.</span><div class="fld ro">${sp.imaginaryFreqs.length ? sp.imaginaryFreqs.map(v => (-Math.abs(v)).toFixed(1) + ' cm⁻¹').join(', ') : 'none (minimum)'}</div></div>
-                    <div class="r"><span>Files</span><div class="fld ro">${esc(sp.fileName)}</div></div>
-                    ${chk('role', 'Balancing species (reagent / by-product)', sp.role === 'balance')}
-                    <p class="hint">Balancing species are added or subtracted so every stage has the same atoms and charge as the reference.${st && st.balance && st.balance.length ? ' Balanced here with ' + esc(NS.balanceText(st.balance)) + '.' : ''}</p>`, 'sp');
-                if (sp.warnings.length) h += `<div class="warnbox">${sp.warnings.map(esc).join('<br>')}</div>`;
-                h += `<div class="btnrow"><button type="button" class="btn" data-do="copy-si">Copy SI text</button><button type="button" class="btn" data-do="export-xyz">Save XYZ</button></div>`;
+        if (!sp) h += isec('Structure', '<p class="empty-note">Select a structure in the Project Explorer.</p>');
+        else {
+            const st = sp.role === 'balance' ? null : NS.stageOf(profile, sp);
+            const f = unitInfo().factor, d = digits();
+            const ok = st && st.status === 'ok' && st.rel !== null;
+            h += isec('Structure', `
+                <div class="ir"><span>Name</span><input class="fld" id="fStage" value="${esc(sp.stageLabel || '')}" placeholder="${esc(sp.title)}" maxlength="60" aria-label="Stage name"></div>
+                <div class="ir"><span>Role</span><select class="fld" data-set="role">${opt('stage', 'Profile Stage', sp.role === 'balance' ? 'balance' : 'stage')}${opt('balance', 'Balancing species', sp.role === 'balance' ? 'balance' : 'stage')}</select></div>
+                ${irow('Files', esc(sp.fileName), 'mono sm')}`);
+            const nim = sp.imaginaryFreqs.length;
+            const corrKey = CORR[s.energyType];
+            const corr = corrKey ? sp[corrKey] : null;
+            const num = v => (v === null || v === undefined ? 'N/A' : Number(v).toFixed(6));
+            h += isec('Properties', `
+                ${irow('Type', nim ? `Transition state · ${nim} imag.` : 'Minimum', nim ? 'ts' : '')}
+                ${nim ? irow('Imag. freq.', sp.imaginaryFreqs.map(v => (-Math.abs(v)).toFixed(1) + ' cm⁻¹').join(', '), 'mono') : ''}
+                ${irow('Composition', `${esc(sp.formula || '')} · charge ${sp.charge === null ? '?' : sp.charge}, mult. ${sp.multiplicity === null ? '?' : sp.multiplicity}`)}
+                ${irow('Program', esc(sp.program))}
+                ${irow('E(sp)', num(sp.elecEnergy), 'mono')}
+                ${corrKey ? irow(sym + ' corr.', num(corr), 'mono') : ''}
+                ${irow(sym + ' (Hartree)', num(sp[type.key]), 'mono')}
+                ${sp.role === 'balance' ? irow('Role', 'balancing species') : irow(`${type.symbol} vs ${st && profile.ref ? esc(profile.ref.label) : 'ref'}`, ok ? `${signed(st.rel * f, d)} ${esc(unitInfo().label)}` : 'N/A', 'mono gold')}`);
+            if (sp.warnings.length) h += `<div class="warnbox">${sp.warnings.map(esc).join('<br>')}</div>`;
+            // comes from
+            if (st && ok) {
+                const graph = stageGraph(profile);
+                const par = graph.parents[st.key] || [];
+                const label = k => { const x = graph.plotted.find(q => q.key === k); return x ? x.label : k; };
+                const others = graph.plotted.filter(q => q.key !== st.key && !par.includes(q.key));
+                h += isec('Comes from', `<div class="chips">${par.map(k => `<span class="pchip"><i class="dot"></i>${esc(label(k))}<button type="button" data-pr-rm="${esc(st.key)}|${esc(k)}" aria-label="Remove">×</button></span>`).join('') || '<span class="muted">start of pathway</span>'}
+                    ${others.length ? `<select class="addsel" data-pr-add="${esc(st.key)}"><option value="">+ Add</option>${others.map(q => opt(q.key, q.label, '')).join('')}</select>` : ''}</div>`);
             }
-        } else if (s.ptab === 'output') {
-            const stages = currentProfile().stages;
-            const refKey = (currentProfile().ref || {}).key || '';
-            h += group('Parsing &amp; Output', `
-                <div class="r"><span>Energy</span><select class="fld" data-set="energyType">${Object.keys(NS.ENERGY_TYPES).map(k => opt(k, NS.ENERGY_TYPES[k].label, s.energyType)).join('')}</select></div>
-                <div class="r"><span>Energy unit</span><select class="fld" data-set="unit">${Object.keys(NS.UNITS).map(k => opt(k, NS.UNITS[k].label, s.unit)).join('')}</select></div>
-                <div class="r"><span>Reference</span><select class="fld" data-set="refId">${stages.length ? stages.map(st => opt(st.key, st.label, refKey)).join('') : '<option>—</option>'}</select></div>
-                <div class="r"><span>Decimals</span><input class="fld" type="number" min="0" max="6" step="1" data-set="decimals" value="${esc(s.decimals)}" placeholder="auto (${unitInfo().digits})"></div>`, 'out');
-            h += group('SI text', `
-                <div class="r"><span>Energy lines</span><select class="fld" data-set="energyFormat">${opt('HF', 'E(HF) = …', s.energyFormat)}${opt('E_DFT', 'E(DFT) = …', s.energyFormat)}${opt('PLAIN', 'Plain', s.energyFormat)}</select></div>
-                <div class="r"><span>Coordinates</span><select class="fld" data-set="coordFormat">${opt('atomic', 'Atomic number', s.coordFormat)}${opt('symbol', 'Element symbol', s.coordFormat)}</select></div>
-                <div class="btnrow"><button type="button" class="btn" data-do="copy-si">Copy active</button><button type="button" class="btn" data-do="copy-si-all">Copy all</button></div>`, 'si');
-        } else if (s.ptab === 'display') {
-            const v = state.view;
-            h += group('Display', `
-                <div class="r"><span>Style</span><select class="fld" data-view="style">${opt('ballstick', 'Ball & Stick', v.style)}${opt('stick', 'Stick', v.style)}${opt('sphere', 'Spacefill', v.style)}${opt('wire', 'Wire', v.style)}</select></div>
-                ${chk('v-labels', 'Atom labels', v.labels !== 'none')}
-                ${chk('v-hydrogens', 'Show hydrogens', !v.hideH)}
-                ${chk('v-spin', 'Auto-spin', v.spin)}
-                ${chk('v-measure', 'Measure tool', v.measure)}
-                ${sp && sp.imaginaryModes && sp.imaginaryModes.length ? chk('v-vib', 'Imaginary mode', !!(state.viewer && state.viewer.vibrating)) : ''}
-                ${chk('overlays', 'Viewport overlays', s.overlays)}`, 'disp');
-        } else {
-            h += group('Energy Profile', `
-                ${chk('showTypes', 'Names at points', s.showTypes)}
-                ${chk('showValues', 'Values at points', s.showValues)}
-                ${chk('gridLines', 'Grid lines', s.gridLines)}
-                ${chk('showRefLine', 'Reference line', s.showRefLine)}
-                <div class="r"><span>Lines</span><select class="fld" data-set="lineStyle">${opt('solid', 'Solid', s.lineStyle)}${opt('dashed', 'Dashed', s.lineStyle)}${opt('dotted', 'Dotted', s.lineStyle)}</select></div>
-                <div class="r"><span>Dot size</span><input class="fld" type="range" min="3" max="14" step="0.5" data-set="dotSize" value="${esc(s.dotSize)}"></div>
-                <div class="r"><span>Minima</span><input class="fld" type="color" data-set="minColor" value="${hexOk(s.minColor || (isDark() ? '#2dd4bf' : '#1d4ed8'))}"></div>
-                <div class="r"><span>Transition states</span><input class="fld" type="color" data-set="tsColor" value="${hexOk(s.tsColor || (isDark() ? '#fb923c' : '#b45309'))}"></div>
-                <div class="btnrow"><button type="button" class="btn" data-do="reset-colors">Reset colours</button></div>`, 'prof');
         }
+        h += isec('Appearance · Profile', `
+            ${sw('showTypes', 'Names at points', s.showTypes)}
+            ${sw('showValues', 'Show values', s.showValues)}
+            ${sw('gridLines', 'Grid lines', s.gridLines)}
+            ${sw('showRefLine', 'Reference line', s.showRefLine)}
+            <div class="ir"><span>Ball size</span><input class="fld rng" type="range" min="3" max="14" step="0.5" data-set="dotSize" value="${esc(s.dotSize)}"></div>
+            <div class="ir"><span>Minima / TS colour</span><span class="cols"><input type="color" data-set="minColor" value="${hexOk(s.minColor || (isDark() ? '#2dd4bf' : '#1d4ed8'))}" aria-label="Minima colour"><input type="color" data-set="tsColor" value="${hexOk(s.tsColor || (isDark() ? '#fb923c' : '#b45309'))}" aria-label="Transition state colour"></span></div>
+            <div class="ir"><span>Path line style</span><select class="fld" data-set="lineStyle">${opt('solid', 'Solid', s.lineStyle)}${opt('dashed', 'Dashed', s.lineStyle)}${opt('dotted', 'Dotted', s.lineStyle)}</select></div>
+            <div class="btnrow"><button type="button" class="btn" data-do="reset-colors">Reset colours</button></div>`);
+        const stages = profile.stages;
+        const refKey = (profile.ref || {}).key || '';
+        h += group('Parsing &amp; Output', `
+            <div class="r"><span>Energy</span><select class="fld" data-set="energyType">${Object.keys(NS.ENERGY_TYPES).map(k => opt(k, NS.ENERGY_TYPES[k].label, s.energyType)).join('')}</select></div>
+            <div class="r"><span>Energy unit</span><select class="fld" data-set="unit">${Object.keys(NS.UNITS).map(k => opt(k, NS.UNITS[k].label, s.unit)).join('')}</select></div>
+            <div class="r"><span>Reference</span><select class="fld" data-set="refId">${stages.length ? stages.map(st => opt(st.key, st.label, refKey)).join('') : '<option>—</option>'}</select></div>
+            <div class="r"><span>Decimals</span><input class="fld" type="number" min="0" max="6" step="1" data-set="decimals" value="${esc(s.decimals)}" placeholder="auto (${unitInfo().digits})"></div>`, 'out');
+        h += group('SI text options', `
+            <div class="r"><span>Energy lines</span><select class="fld" data-set="energyFormat">${opt('HF', 'E(HF) = …', s.energyFormat)}${opt('E_DFT', 'E(DFT) = …', s.energyFormat)}${opt('PLAIN', 'Plain', s.energyFormat)}</select></div>
+            <div class="r"><span>Coordinates</span><select class="fld" data-set="coordFormat">${opt('atomic', 'Atomic number', s.coordFormat)}${opt('symbol', 'Element symbol', s.coordFormat)}</select></div>`, 'si');
+        const v = state.view;
+        h += group('Viewport display', `
+            ${chk('v-hydrogens', 'Show hydrogens', !v.hideH)}
+            ${chk('v-spin', 'Auto-spin', v.spin)}
+            ${sp && sp.imaginaryModes && sp.imaginaryModes.length ? chk('v-vib', 'Imaginary mode', !!(state.viewer && state.viewer.vibrating)) : ''}`, 'disp');
         $('#propBody').innerHTML = h;
     }
 
@@ -325,22 +340,61 @@
                     }
                 }
             }
-            $('#profNote').textContent = `Relative ${type.symbol.replace(/^Δ/, '')}, ${unitInfo().label}` + (profile.ref ? ` · ref ${profile.ref.label}` : '');
+            $('#profNote').innerHTML = `<span class="chip">${esc(type.symbol)}, ${esc(unitInfo().label)}</span>` + (profile.ref ? `<span class="chip">Reference: ${esc(profile.ref.label)}</span>` : '');
         }
 
         // --- energy table
         const stageOfSp = sp => NS.stageOf(profile, sp);
-        const rows = state.files.map(sp => {
+        const sym = type.symbol.replace(/^Δ/, ''), corrKey = CORR[state.settings.energyType];
+        const n6 = v => (v === null || v === undefined ? 'N/A' : Number(v).toFixed(6));
+        const rows = state.files.map((sp, i) => {
             const st = sp.role === 'balance' ? null : stageOfSp(sp);
             const ok = st && st.status === 'ok' && st.rel !== null;
-            const e = sp[type.key];
+            const kind = sp.role === 'balance' ? 'bal' : sp.imaginaryFreqCount > 0 ? 'TS' : 'min';
+            const rel = ok ? signed(st.rel * f, d) : (sp.role === 'balance' ? '—' : 'N/A');
+            const bal = sp.role === 'balance' ? 'balancing species' : (st && st.balance && st.balance.length ? esc(NS.balanceText(st.balance)) : '—');
             return `<tr data-id="${esc(sp.id)}" class="${sp.id === state.activeId ? 's' : ''}${sp.role === 'balance' ? ' bal' : ''}">
-                <td>${esc(st ? st.label : sp.title)}</td><td class="n">${e === null || e === undefined ? 'N/A' : e.toFixed(6)}</td><td class="n">${ok ? signed(st.rel * f, d) : (sp.role === 'balance' ? '—' : 'N/A')}</td></tr>`;
+                <td class="n">${i + 1}</td><td class="nm">${esc(st ? st.label : sp.title)}</td><td><span class="tp ${kind}">${kind}</span></td><td class="n">${sp.imaginaryFreqCount || 0}</td>
+                <td class="n">${n6(sp.elecEnergy)}</td><td class="n">${corrKey ? n6(sp[corrKey]) : '—'}</td><td class="n">${n6(sp[type.key])}</td><td class="n bl">${bal}</td><td class="n dg${kind === 'TS' ? ' ts' : ''}">${rel}</td></tr>`;
         }).join('');
         $('#tblBody').innerHTML = has
-            ? `<table class="tbl"><thead><tr><th>Species</th><th class="n">${esc(type.symbol.replace(/^Δ/, ''))} (Eh)</th><th class="n">${esc(type.symbol)} (${esc(unitInfo().label)})</th></tr></thead><tbody>${rows}</tbody></table>`
+            ? `<table class="tbl"><thead><tr><th class="n">#</th><th>Structure</th><th>Type</th><th class="n">Nimag</th><th class="n">E(sp) (Eh)</th><th class="n">${corrKey ? esc(sym) + ' corr.' : '—'}</th><th class="n">${esc(sym)} (Eh)</th><th class="n">Balancing</th><th class="n">${esc(type.symbol)} (${esc(unitInfo().label)})</th></tr></thead><tbody>${rows}</tbody></table>`
             : '<p class="files-empty">No data yet.</p>';
         $('#tblNote').textContent = has ? `${state.files.length} file${state.files.length === 1 ? '' : 's'}` : '';
+        renderDock(profile);
+    }
+
+    function renderDock(profile) {
+        const sp = active(), f = unitInfo().factor, d = digits();
+        // SI text
+        $('#siBody').textContent = sp ? NS.singleSIText(sp, siOpts()) : 'Select a structure to see its supporting-information text.';
+        // messages
+        const msgs = [];
+        state.files.forEach(x => x.warnings.forEach(w => msgs.push({ t: x.title, w })));
+        $('#msgCount').textContent = String(msgs.length);
+        $('#msgCount').classList.toggle('zero', !msgs.length);
+        $('#msgBody').innerHTML = msgs.length ? msgs.map(m => `<div class="mrow"><i class="dot bad"></i><b>${esc(m.t)}</b> ${esc(m.w)}</div>`).join('') : '<p class="files-empty">No messages. All files parsed cleanly.</p>';
+        // checks
+        const files = state.files, stage = files.filter(x => x.role !== 'balance');
+        const paired = files.filter(x => x.logIds && x.logIds.length === 2).length;
+        const tsN = files.filter(x => x.imaginaryFreqCount > 0), badTs = tsN.filter(x => x.imaginaryFreqCount !== 1);
+        const items = [];
+        if (files.length) {
+            items.push([paired === files.length, `${paired} / ${files.length} structures paired (freq + sp)`]);
+            items.push([!badTs.length, tsN.length ? (badTs.length ? `${badTs.map(x => x.title).join(', ')}: not exactly 1 imaginary frequency` : `${tsN.length} transition state${tsN.length === 1 ? '' : 's'}, 1 imaginary freq. each`) : 'No transition states found']);
+            const unresolved = (profile.stages || []).filter(st => st.status !== 'ok');
+            if (unresolved.length) items.push([false, `${unresolved.length} stage${unresolved.length === 1 ? '' : 's'} without a complete energy: ${unresolved.map(st => st.label).join(', ')}`]);
+            (profile.stages || []).filter(st => st.balance && st.balance.length).forEach(st => items.push([true, `${st.label} balanced: ${NS.balanceText(st.balance)}`]));
+        }
+        $('#checksBody').innerHTML = items.length ? items.map(i => `<li class="${i[0] ? 'ok' : 'warn'}"><i></i>${esc(i[1])}</li>`).join('') : '<li class="muted">Nothing to check yet.</li>';
+        // status bar + viewport header
+        const plotted = (profile.stages || []).filter(st => st.status === 'ok' && st.rel !== null);
+        const low = plotted.length ? plotted.reduce((a, b) => (b.rel < a.rel ? b : a)) : null;
+        $('#statLow').textContent = low ? `Lowest: ${low.label} (${signed(low.rel * f, d)})` : '';
+        $('#statRef').textContent = profile.ref ? `Reference: ${profile.ref.label}` : '';
+        $('#statUnit').textContent = unitInfo().label;
+        $('#statCount').textContent = `${state.logs.length} file${state.logs.length === 1 ? '' : 's'} · ${files.length} structure${files.length === 1 ? '' : 's'}${tsN.length ? ' · ' + tsN.length + ' TS' : ''}`;
+        $('#tabStructName').textContent = sp ? `${sp.title} · Structure` : 'Structure';
     }
 
     function renderFiles() {
@@ -389,6 +443,7 @@
         $('#ov').classList.toggle('off', !state.settings.overlays);
         $('#vibBtn').hidden = !(sp && sp.imaginaryModes && sp.imaginaryModes.length);
         syncHeader();
+        vpHeader(sp);
         if (state.viewer && state.viewer.file === sp) return;
         disposeViewer();
         $('#vpMsg').hidden = true;
@@ -412,6 +467,17 @@
             m.textContent = 'Could not start the 3D viewer: ' + err.message;
             m.hidden = false;
         }
+    }
+
+    function vpHeader(sp) {
+        $('#vpTitle').textContent = sp ? sp.title : 'Viewport';
+        const t = $('#vpChipType'), c = $('#vpChipComp'), l = $('#vpChipLot');
+        if (l) l.hidden = true;
+        t.hidden = c.hidden = !sp;
+        if (!sp) return;
+        t.className = 'chip' + (sp.imaginaryFreqs.length ? ' ts' : '');
+        t.textContent = sp.imaginaryFreqs.length ? `Transition state · ν = ${(-Math.abs(sp.imaginaryFreqs[0])).toFixed(1)} cm⁻¹` : (sp.role === 'balance' ? 'Balancing species' : 'Minimum');
+        c.textContent = `${sp.formula || ''} · ${sp.atoms.length} atoms`;
     }
 
     function syncHeader() {
@@ -609,10 +675,18 @@
 
     // ------------------------------------------------------------------ workspaces, menus, actions
 
+    function setDock(k) {
+        state.dock = k;
+        $('#bottom').dataset.dock = k;
+        $$('#dockTabs [data-dock]').forEach(b => b.classList.toggle('on', b.dataset.dock === k));
+    }
+
     function setWs(name) {
         state.settings.ws = name; save();
         $('#app').dataset.ws = name;
         $('#main').dataset.ws = name;
+        if (name === 'table' || name === 'si') state.dock = name;
+        setDock(state.dock);
         $$('#wsTabs [data-ws]').forEach(b => { const on = b.dataset.ws === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
         root.requestAnimationFrame(() => {
             renderBottom();
@@ -649,7 +723,7 @@
         'frame': () => { if (state.viewer) state.viewer.resetView(); },
         'toggle-spin': () => setView('spin', !state.view.spin),
         'toggle-hideh': () => setView('hideH', !state.view.hideH),
-        'ws-files': () => setWs('files'), 'ws-structures': () => setWs('structures'), 'ws-table': () => setWs('table'), 'ws-profile': () => setWs('profile'),
+        'ws-files': () => setWs('files'), 'ws-structures': () => setWs('structures'), 'ws-table': () => setWs('table'), 'ws-si': () => setWs('si'), 'ws-profile': () => setWs('profile'),
         'fullscreen': () => { if (doc.fullscreenElement) doc.exitFullscreen(); else if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen().catch(() => {}); },
         'export-png': exportPNG,
         'export-xyz': () => { const sp = active(); if (sp) downloadText(NS.toXYZ(sp), `${sp.title.replace(/[^\w.-]+/g, '_')}.xyz`, 'chemical/x-xyz'); },
@@ -678,7 +752,7 @@
     function onSetting(el) {
         const k = el.dataset.set;
         const s = state.settings;
-        if (k === 'role') { const sp = active(); if (sp) { sp.role = el.checked ? 'balance' : 'stage'; renderAll(); } return; }
+        if (k === 'role') { const sp = active(); if (sp) { sp.role = (el.type === 'checkbox' ? el.checked : el.value === 'balance') ? 'balance' : 'stage'; renderAll(); } return; }
         if (k === 'overlays') { s.overlays = el.checked; save(); showActive(); return; }
         if (el.type === 'checkbox') s[k] = el.checked;
         else if (k === 'dotSize') s[k] = Number(el.value);
@@ -730,8 +804,12 @@
             if (tool) { const fn = TOOLS[tool.dataset.tool]; if (fn) fn(); return; }
             const ws = e.target.closest('#wsTabs [data-ws]');
             if (ws) { setWs(ws.dataset.ws); return; }
-            const pt2 = e.target.closest('#propTabs [data-ptab]');
-            if (pt2) { state.settings.ptab = pt2.dataset.ptab; save(); renderProps(); return; }
+            const dk = e.target.closest('#dockTabs [data-dock]');
+            if (dk) { setDock(dk.dataset.dock); return; }
+            const tg = e.target.closest('[data-tg]');
+            if (tg) { state.tree[tg.dataset.tg] = !state.tree[tg.dataset.tg]; renderOutliner(); return; }
+            const pr = e.target.closest('[data-pr-rm]');
+            if (pr) { const [k, p] = pr.dataset.prRm.split('|'); const g = stageGraph(currentProfile()); state.parents[k] = (g.parents[k] || []).filter(x => x !== p); renderProps(); renderBottom(); return; }
             const st = e.target.closest('#styleSeg [data-style]');
             if (st) { setView('style', st.dataset.style); return; }
             const gh = e.target.closest('.grp > h4');
@@ -757,6 +835,7 @@
             const el = e.target;
             if (el.id === 'fStage') { const sp = active(); if (sp) { sp.stageLabel = el.value.trim(); renderAll(); } return; }
             if (el.dataset.view || (el.dataset.set && /^v-/.test(el.dataset.set))) { onViewControl(el); return; }
+            if (el.dataset.prAdd !== undefined) { if (el.value) { const k = el.dataset.prAdd, g = stageGraph(currentProfile()); state.parents[k] = (g.parents[k] || []).concat(el.value); renderProps(); renderBottom(); } return; }
             if (el.dataset.set) onSetting(el);
         };
         pb.addEventListener('change', onPropChange);
@@ -808,7 +887,7 @@
     // ------------------------------------------------------------------ layout: splitters + region toggles
 
     const REGIONS = ['tool', 'out', 'props', 'prof', 'table'];
-    const SIZE_DEF = { sw: 330, bh: 290, tw: 330, oh: 0 };
+    const SIZE_DEF = { sw: 320, bh: 270, tw: 520, ew: 270 };
     const hiddenSet = () => new Set(String(state.settings.hidden || '').split(',').filter(Boolean));
 
     function applyLayout() {
@@ -816,14 +895,10 @@
         m.style.setProperty('--sw', s.sw + 'px');
         m.style.setProperty('--bh', s.bh + 'px');
         m.style.setProperty('--tw', s.tw + 'px');
-        m.style.setProperty('--oh', s.oh > 0 ? s.oh + 'px' : '40%');
+        m.style.setProperty('--ew', (s.ew || 270) + 'px');
         REGIONS.forEach(r => m.classList.toggle('hide-' + r, hid.has(r)));
-        const sideOff = hid.has('out') && hid.has('props'), botOff = hid.has('prof') && hid.has('table');
-        m.classList.toggle('hide-side', sideOff);
-        m.classList.toggle('hide-bottom', botOff);
-        m.style.setProperty('--tc', hid.has('tool') ? '0px' : '44px');
-        m.style.setProperty('--sc', sideOff ? '0px' : 'var(--sw)');
-        m.style.setProperty('--br', botOff ? '0px' : 'var(--bh)');
+        m.style.setProperty('--ec', hid.has('out') ? '0px' : 'var(--ew)');
+        m.style.setProperty('--sc', hid.has('props') ? '0px' : 'var(--sw)');
         $$('#vtog [data-vt]').forEach(b => b.setAttribute('aria-pressed', String(!hid.has(b.dataset.vt))));
     }
 
@@ -859,10 +934,10 @@
             let raf = 0;
             const move = ev => {
                 const s = state.settings;
-                if (kind === 'sw') s.sw = Math.round(clamp(m.right - 3 - ev.clientX, 200, Math.min(720, m.width - 420)));
-                else if (kind === 'bh') s.bh = Math.round(clamp(m.bottom - 3 - ev.clientY, 110, m.height - 220));
-                else if (kind === 'tw') { const b = $('#bottom').getBoundingClientRect(); s.tw = Math.round(clamp(b.right - ev.clientX, 180, b.width - 260)); }
-                else if (kind === 'oh') { const sd = $('#side').getBoundingClientRect(); s.oh = Math.round(clamp(ev.clientY - sd.top, 60, sd.height - 110)); }
+                if (kind === 'sw') s.sw = Math.round(clamp(m.right - 3 - ev.clientX, 240, Math.min(620, m.width - 520)));
+                else if (kind === 'bh') s.bh = Math.round(clamp(m.bottom - 3 - ev.clientY, 110, m.height - 260));
+                else if (kind === 'tw') { const b = $('#split').getBoundingClientRect(); s.tw = Math.round(clamp(b.right - ev.clientX, 240, b.width - 300)); }
+                else if (kind === 'ew') s.ew = Math.round(clamp(ev.clientX - m.left - 3, 180, 480));
                 applyLayout();
                 if (!raf) raf = root.requestAnimationFrame(() => { raf = 0; renderBottom(); if (state.viewer) state.viewer.resize(); });
             };
