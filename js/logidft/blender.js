@@ -209,20 +209,8 @@
             return `<div class="${cls.join(' ')}" role="treeitem" aria-selected="${sp.id === state.activeId}" data-id="${esc(sp.id)}" title="${esc(sp.fileName)}">
                 <span class="dot ${dot}"></span><span class="nm">${esc(label)}</span><em>${esc(val)}</em><button type="button" class="x" data-rm="${esc(sp.id)}" aria-label="Remove ${esc(sp.title)}">×</button></div>`;
         };
-        const bal = state.files.filter(sp => sp.role === 'balance');
         const node = (id, ic, label, count, body) => `<div class="tnode${state.tree[id] ? ' closed' : ''}"><div class="coll" data-tg="${id}"><i>▾</i><span class="ti ${ic}"></span><span class="nm">${label}</span><em>${count}</em></div><div class="tkids">${body}</div></div>`;
-        let h = '';
-        if (!state.files.length) h = '<p class="empty-note">No species yet. Drop log files onto the window.</p>';
-        else {
-            const edges = pathEdges(profile);
-            h += `<div class="troot"><i class="tri">▾</i><span class="ti flask"></span>${esc((state.projName || 'Untitled Reaction').replace(/_/g, ' '))}</div>`;
-            h += node('st', 'st', 'Structures', state.files.length, state.files.map(row).join(''));
-            h += node('pa', 'pa', 'Pathways', edges.length, edges.map(e => `<div class="lrow"><span class="ti arrow"></span><span class="nm">${esc(e.from.label)} → ${esc(e.to.label)}</span><em>${signed(e.d * f, d)}</em></div>`).join('') || '<div class="lrow more">none</div>');
-            h += node('bal', 'bal', 'Balancing Species', bal.length, bal.map(row).join('') || '<div class="lrow more">none</div>');
-            const lrow = l => `<div class="lrow" title="${esc(l.fileName)}"><span class="ti file"></span><span class="nm">${esc(l.fileName)}</span><em>${l.jobType === 'freq' ? 'freq' : 'sp'}</em></div>`;
-            const shown = state.logs.slice(0, 4).map(lrow).join('') + (state.logs.length > 4 ? `<div class="lrow more">… ${state.logs.length - 4} more</div>` : '');
-            h += node('log', 'log', 'Log Files', state.logs.length, shown);
-        }
+        const h = state.files.length ? state.files.map(row).join('') : '<p class="empty-note">No structures yet. Drop log files onto the window.</p>';
         box.innerHTML = h;
         $('#outCount').textContent = '';
     }
@@ -237,17 +225,23 @@
     const isDark = () => doc.documentElement.getAttribute('data-theme') !== 'light';
 
     function syncRibbon() {
-        const ru = $('#rbUnit'), rr = $('#rbRef');
-        if (ru) ru.innerHTML = Object.keys(NS.UNITS).map(k => opt(k, NS.UNITS[k].label, state.settings.unit)).join('');
-        if (rr) {
-            const prof = currentProfile(), stages = prof.stages || [], refKey = (prof.ref || {}).key || '';
-            rr.innerHTML = stages.length ? stages.map(st => opt(st.key, st.label, refKey)).join('') : '<option>—</option>';
-            rr.disabled = !stages.length;
-        }
-        const rt = $('#rbType'); if (rt) rt.innerHTML = Object.keys(NS.ENERGY_TYPES).map(k => opt(k, NS.ENERGY_TYPES[k].label, state.settings.energyType)).join('');
-        const rd = $('#rbDec'); if (rd && doc.activeElement !== rd) { rd.value = state.settings.decimals; rd.placeholder = 'auto (' + unitInfo().digits + ')'; }
-        const re = $('#rbSIe'); if (re) re.innerHTML = opt('HF', 'E(HF) = …', state.settings.energyFormat) + opt('E_DFT', 'E(DFT) = …', state.settings.energyFormat) + opt('PLAIN', 'Plain', state.settings.energyFormat);
-        const rc = $('#rbSIc'); if (rc) rc.innerHTML = opt('atomic', 'Atomic number', state.settings.coordFormat) + opt('symbol', 'Element symbol', state.settings.coordFormat);
+        const st = state.settings;
+        const set = (id, html) => { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; return el; };
+        set('#rbUnit', Object.keys(NS.UNITS).map(k => opt(k, NS.UNITS[k].label, st.unit)).join(''));
+        const prof = currentProfile(), stages = prof.stages || [], refKey = (prof.ref || {}).key || '';
+        const rr = set('#rbRef', stages.length ? stages.map(x => opt(x.key, x.label, refKey)).join('') : '<option>—</option>');
+        if (rr) rr.disabled = !stages.length;
+        set('#rbType', Object.keys(NS.ENERGY_TYPES).map(k => opt(k, NS.ENERGY_TYPES[k].label, st.energyType)).join(''));
+        set('#rbSIe', opt('HF', 'E(HF) = …', st.energyFormat) + opt('E_DFT', 'E(DFT) = …', st.energyFormat) + opt('PLAIN', 'Plain', st.energyFormat));
+        set('#rbSIc', opt('atomic', 'Atomic number (6)', st.coordFormat) + opt('symbol', 'Symbol (C)', st.coordFormat));
+        const rd = $('#rbDec'); if (rd && doc.activeElement !== rd) { rd.value = st.decimals; rd.placeholder = 'auto (' + unitInfo().digits + ')'; }
+        const ck = (id, v) => { const el = $(id); if (el) el.checked = !!v; };
+        ck('#rbGrid', st.gridLines); ck('#rbVals', st.showValues); ck('#rbNames', st.showTypes); ck('#rbRefLine', st.showRefLine);
+        const ln = $('#rbLine'); if (ln) ln.value = st.lineStyle;
+        const sz = $('#rbSize'); if (sz && doc.activeElement !== sz) sz.value = st.dotSize;
+        const mc = $('#rbMin'), tc = $('#rbTs');
+        if (mc && doc.activeElement !== mc) mc.value = hexOk(st.minColor || (isDark() ? '#2dd4bf' : '#1d4ed8'));
+        if (tc && doc.activeElement !== tc) tc.value = hexOk(st.tsColor || (isDark() ? '#fb923c' : '#b45309'));
     }
 
     const isec = (title, body) => `<section class="isec"><h4>${title}</h4>${body}</section>`;
@@ -380,6 +374,7 @@
     function renderDock(profile) {
         const sp = active(), f = unitInfo().factor, d = digits();
         // SI text
+        $('#siName').textContent = sp ? sp.title : '';
         $('#siBody').textContent = sp ? NS.singleSIText(sp, siOpts()) : 'Select a structure to see its supporting-information text.';
         // messages
         const msgs = [];
@@ -724,8 +719,7 @@
         state.settings.ws = name; save();
         $('#app').dataset.ws = name;
         $('#main').dataset.ws = name;
-        if (name === 'table' || name === 'si') state.dock = name;
-        setDock(state.dock);
+        setDock(name === 'table' ? 'table' : 'si');
         $$('.rb[data-ws]').forEach(b => b.classList.toggle('on', b.dataset.ws === name));
         $$('#wsTabs [data-ws]').forEach(b => { const on = b.dataset.ws === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
         root.requestAnimationFrame(() => {
@@ -756,6 +750,7 @@
         'save-project': saveProject,
         'sample': loadSample,
         'new': clearAll,
+        'download-si': () => { if (!state.files.length) { toast('No files loaded.', 'error'); return; } downloadText(NS.allSIText(state.files, siOpts(), '='), `DFT_Supporting_Information_${stamp()}.txt`, 'text/plain'); },
         'add-folder': () => $('#dirInput').click(),
         'reparse': () => { if (!state.logs.length) { toast('No files loaded yet.', 'error'); return; } rebuildSpecies(); renderAll(); toast(`Re-parsed ${state.logs.length} log file(s) → ${state.files.length} structure(s).`, 'ok'); },
         'pair-logs': () => { if (!state.logs.length) { toast('No files loaded yet.', 'error'); return; } rebuildSpecies(); renderAll(); const n = state.files.filter(x => x.logIds && x.logIds.length === 2).length; toast(`${n} of ${state.files.length} structures paired (freq + sp).`, n === state.files.length ? 'ok' : 'info'); },
@@ -868,15 +863,10 @@
             if (e.target.closest('#vibBtn')) { toggleVib(); return; }
             if (e.target.closest('#overlayBtn')) { state.settings.overlays = !state.settings.overlays; save(); showActive(); return; }
         });
-        const rib = $('#ribbon');
-        if (rib) {
-            $('#ribTabs').addEventListener('click', e => {
-                const t = e.target.closest('[data-rt]'); if (!t) return;
-                rib.dataset.rt = t.dataset.rt;
-                $$('#ribTabs [data-rt]').forEach(b => b.classList.toggle('on', b === t));
-            });
-            rib.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.set) onSetting(el); });
-        }
+        const tbar = $('#topbar');
+        const onCtl = e => { const el = e.target; if (el.dataset && el.dataset.set) onSetting(el); };
+        tbar.addEventListener('change', onCtl);
+        tbar.addEventListener('input', e => { const t = e.target.type; if (t === 'range' || t === 'color') onCtl(e); });
         $('#styleSel').addEventListener('change', e => setView('style', e.target.value));
         $('#bgSel').addEventListener('change', e => { state.settings.vpBg = e.target.value; save(); applyVpBg(); });
         $('#labelsBtn').addEventListener('click', () => setView('labels', state.view.labels === 'none' ? 'both' : 'none'));
