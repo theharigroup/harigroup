@@ -25,7 +25,6 @@
       <div class="doc-title" id="docTitle">LogiDFT</div>
       <div class="rt">
       <div class="vt" id="vtog" role="group" aria-label="Show or hide regions">
-      <button type="button" data-vt="tool" aria-pressed="true" title="Toolbar (T)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="16" rx="1"/><rect x="12" y="4" width="9" height="16" rx="1" opacity=".4"/></svg></button>
       <button type="button" data-vt="out" aria-pressed="true" title="Outliner (O)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1" opacity=".4"/><rect x="14" y="4" width="7" height="7" rx="1"/></svg></button>
       <button type="button" data-vt="props" aria-pressed="true" title="Properties (P)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1" opacity=".4"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg></button>
       <button type="button" data-vt="prof" aria-pressed="true" title="Energy Profile (G)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l5-7 4 4 5-9 4 6"/></svg></button>
@@ -151,18 +150,12 @@
         <div class="ph"><span>&#9776; PROJECT EXPLORER</span><small id="outCount">0 species</small></div>
         <div class="out" id="outliner" role="tree" aria-label="Project"></div>
       </section>
-      <section class="panel checks">
-        <div class="ph"><span><i class="warn-ic">&#9888;</i> CHECKS</span></div>
-        <ul class="chk-list" id="checksBody"></ul>
-      </section>
     </aside>
 
     <!-- centre: document tabs, viewport | profile, dock -->
     <section class="center" id="center">
       <div class="doctabs" id="wsTabs" role="tablist" aria-label="Documents">
         <button type="button" role="tab" data-ws="structures" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.500v-9z"/><path d="M4 7.500 12 12l8-4.500M12 12v9"/></svg><span id="tabStructName">Structure</span></button>
-        <button type="button" role="tab" data-ws="profile"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l5-7 4 4 5-9 4 6"/></svg>Energy Profile</button>
-        <button type="button" role="tab" data-ws="table"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 5v14"/></svg>Energy Table</button>
         <button type="button" role="tab" data-ws="si"><svg class="ic" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM4 4h12v3M4 4v12h3"/></svg>SI Text</button>
         <button type="button" role="tab" data-ws="files"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>Log Files</button>
       </div>
@@ -175,24 +168,10 @@
               <b class="vt-name" id="vpTitle">Viewport</b>
               <span class="chip ts" id="vpChipType" hidden></span>
               <span class="chip" id="vpChipComp" hidden></span>
-                            <span class="vh-r"><button type="button" class="ico" data-do="export-png" title="Save structure image"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button><button type="button" class="ico" data-do="frame" title="Frame structure (Home)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></span>
+                            <span class="vh-r"><button type="button" class="ico" data-do="export-png" title="Save structure image"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button><button type="button" class="ico" data-do="toggle-spin" title="Auto-spin"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button><button type="button" class="ico" data-do="frame" title="Frame structure (Home)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></span>
             </div>
-            <aside class="tool" id="toolbar" aria-label="Viewport tools">
-      <button type="button" data-tool="select" class="on" title="Orbit / select (Esc)"><svg class="ic" viewBox="0 0 24 24"><path d="m5 3 13 7-6 2-2 6z"/></svg></button>
-      <button type="button" data-tool="spin" title="Auto-spin"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>
-      <button type="button" data-tool="frame" title="Frame structure (Home)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg></button>
-      <hr>
-      <button type="button" data-tool="measure" title="Measure: 2 atoms = distance, 3 = angle, 4 = dihedral (M)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
-      <button type="button" data-tool="labels" title="Atom labels: none / symbol / number / both (L)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h14"/></svg></button>
-      <button type="button" data-tool="hideh" title="Show / hide hydrogens (H)"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/></svg></button>
-      <button type="button" data-tool="vib" title="Animate the imaginary mode of a transition state (V)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></svg></button>
-      <hr>
-      <button type="button" data-tool="png" title="Save structure image"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
-    </aside>
-            <div class="floor" aria-hidden="true"></div>
       <div class="mol" id="mol"></div>
       <div class="ov" id="ov" aria-live="polite"></div>
-      <svg class="gz" width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="40" fill="rgba(255,255,255,.04)"/><g stroke-width="2.4"><path d="M43 43 70 52" stroke="#b3433f"/><path d="M43 43 43 14" stroke="#5a9a3c"/><path d="M43 43 26 62" stroke="#3c6fb3"/></g><circle cx="70" cy="52" r="9" fill="#b3433f"/><circle cx="43" cy="14" r="9" fill="#5a9a3c"/><circle cx="26" cy="62" r="9" fill="#3c6fb3"/><g font-size="10" font-weight="700" fill="#111" text-anchor="middle"><text x="70" y="56">X</text><text x="43" y="18">Y</text><text x="26" y="66">Z</text></g></svg>
       <div class="tag" id="measureTag" hidden></div>
       <div class="vp-empty" id="vpEmpty">
         <div class="dz" id="dz">
@@ -214,7 +193,7 @@
               <button type="button" class="vf-b" id="measureBtn" aria-pressed="false">Measure</button>
               <button type="button" class="vf-b" id="hideHBtn" aria-pressed="false">Hide H</button>
               <button type="button" class="vf-b" id="vibBtn" aria-pressed="false" hidden>Animate TS mode</button>
-              <button type="button" class="vf-b" id="overlayBtn" aria-pressed="true">Overlays</button>
+              <button type="button" class="vf-b" id="overlayBtn" aria-pressed="true" hidden>Overlays</button>
               <span class="vf-hint">Drag rotate &middot; Scroll zoom &middot; Right-drag pan</span>
             </div>
           </section>
@@ -233,7 +212,6 @@
           <i class="rz rz-n" data-rz="bh" title="Drag to resize (double-click to reset)"></i>
           <div class="dtabs" id="dockTabs" role="tablist">
             <button type="button" role="tab" data-dock="table" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 5v14"/></svg>Energy Table</button>
-            <button type="button" role="tab" data-dock="si"><svg class="ic" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM4 4h12v3M4 4v12h3"/></svg>SI Text</button>
             <button type="button" role="tab" data-dock="msg"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 18h8"/></svg>Messages <b class="cnt" id="msgCount">0</b></button>
             <span class="dt-r"><small id="tblNote"></small>
               <button type="button" class="mini" data-do="copy-tsv" title="Copy for Excel">Copy Table</button>

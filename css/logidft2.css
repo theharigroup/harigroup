@@ -559,3 +559,12 @@ svg.ic.big{color:var(--gold)}
 :root[data-theme=light] .tbl tr.s .tp,:root[data-theme=light] .tbl tr.s td.nm,:root[data-theme=light] .tbl tr.s td.dg{color:#fff}
 :root[data-theme=light] .out .row.sel .dot{box-shadow:0 0 0 1px #fff}
 @media (max-width:980px){.explorer{max-height:none}.explorer .outl{max-height:260px}.checks{max-height:none}}
+
+/* v6: plain viewport, fewer tools and panels */
+.floor,.gz,.ov{display:none!important}
+:root:not([data-theme=light]) .vp{background:#161a21}
+:root[data-theme=light] .vp{background:#f4f6f9}
+.explorer{grid-template-rows:minmax(0,1fr)}
+.mol{top:38px}
+.ph{height:32px;min-height:32px}
+.vf{gap:9px;font-size:11.5px}.vf .seg button{padding:2px 7px}.vf-b{padding:3px 8px}
