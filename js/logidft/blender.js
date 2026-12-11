@@ -259,8 +259,25 @@
         return t.length >= 2 ? t[0] + '/' + t[1] : (t[0] || '');
     }
 
+    function renderParents() {
+        const box = $('#vpParents'); if (!box) return;
+        const sp = active();
+        const profile = currentProfile();
+        const st = sp && sp.role !== 'balance' ? NS.stageOf(profile, sp) : null;
+        if (!st || st.status !== 'ok' || st.rel === null) { box.hidden = true; box.innerHTML = ''; return; }
+        const graph = stageGraph(profile);
+        const par = graph.parents[st.key] || [];
+        const label = k => { const x = graph.plotted.find(q => q.key === k); return x ? x.label : k; };
+        const others = graph.plotted.filter(q => q.key !== st.key && !par.includes(q.key));
+        box.hidden = false;
+        box.innerHTML = `<span class="cf-l">Comes from</span>`
+            + (par.map(k => `<span class="pchip"><i class="dot"></i>${esc(label(k))}<button type="button" data-pr-rm="${esc(st.key)}|${esc(k)}" aria-label="Remove ${esc(label(k))}">×</button></span>`).join('') || '<span class="muted">start</span>')
+            + (others.length ? `<span class="addwrap">+ Add<select class="addsel" data-pr-add="${esc(st.key)}" aria-label="Add a species this one comes from"><option value=""></option>${others.map(q => opt(q.key, q.label, '')).join('')}</select></span>` : '');
+    }
+
     function renderProps() {
         syncRibbon();
+        renderParents();
         const s = state.settings;
         const sp = active();
         $('#propFor').textContent = '';
@@ -895,6 +912,10 @@
             if (e.target.closest('#hideHBtn')) { setView('hideH', !state.view.hideH); return; }
             if (e.target.closest('#vibBtn')) { toggleVib(); return; }
             if (e.target.closest('#overlayBtn')) { state.settings.overlays = !state.settings.overlays; save(); showActive(); return; }
+        });
+        $('#vpParents').addEventListener('change', e => {
+            const el = e.target;
+            if (el.dataset.prAdd !== undefined && el.value) { const k = el.dataset.prAdd, g = stageGraph(currentProfile()); state.parents[k] = (g.parents[k] || []).concat(el.value); renderProps(); renderBottom(); }
         });
         const tbar = $('#topbar');
         const onCtl = e => { const el = e.target; if (el.dataset && el.dataset.set) onSetting(el); };

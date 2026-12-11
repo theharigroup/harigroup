@@ -721,3 +721,8 @@ svg.ic.big{color:var(--gold)}
 .bal-chip:hover{border-color:var(--gold);color:var(--hi)}
 .bal-chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#14171c;font-weight:600}
 :root[data-theme=light] .bal-chip[aria-pressed=true]{background:#a16207;border-color:#a16207;color:#fff}
+.cf{margin-left:auto;display:flex;align-items:center;gap:6px;min-width:0}
+.cf-l{color:var(--tx2);font-size:12px;white-space:nowrap}
+.cf .pchip{padding:2px 7px;font-size:12px}
+.cf .addwrap{padding:2px 9px;font-size:12px}
+.vh{overflow:visible}
