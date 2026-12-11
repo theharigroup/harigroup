@@ -561,10 +561,101 @@ svg.ic.big{color:var(--gold)}
 @media (max-width:980px){.explorer{max-height:none}.explorer .outl{max-height:260px}.checks{max-height:none}}
 
 /* v6: plain viewport, fewer tools and panels */
-.floor,.gz,.ov{display:none!important}
-:root:not([data-theme=light]) .vp{background:#161a21}
+.floor,.ov{display:none!important}
+:root:not([data-theme=light]) .vp{background:radial-gradient(ellipse at 50% 42%,#222934 0%,#171b22 70%)}
 :root[data-theme=light] .vp{background:#f4f6f9}
 .explorer{grid-template-rows:minmax(0,1fr)}
 .mol{top:38px}
 .ph{height:32px;min-height:32px}
 .vf{gap:9px;font-size:11.5px}.vf .seg button{padding:2px 7px}.vf-b{padding:3px 8px}
+
+/* ================= v7: exact mock-up details ================= */
+.winctl{display:flex;align-self:stretch;margin-right:-12px}
+.winctl button{width:46px;display:grid;place-items:center;color:var(--tx)}
+.winctl button:hover{background:var(--bg5)}
+.winctl button:last-child:hover{background:#c42b1c;color:#fff}
+.winctl svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.2}
+.tbar{height:36px}
+.lt-ver{font-size:14px;color:var(--tx2);margin-left:8px}
+.lt-name{font-size:16px}
+.doc-title{position:absolute;left:50%;transform:translateX(-50%);flex:none;pointer-events:none}
+.tbar{position:relative}
+.menus .m{font-size:13.5px;padding:7px 15px}
+.menus{height:34px}
+
+.rtabs button{padding:6px 20px;font-size:13px}
+.rbody{min-height:96px;padding:8px 10px 6px;align-items:stretch}
+.ribbon.collapsed .rbody{display:none}
+.rg{padding:0 12px}
+.rg-b{gap:4px;align-items:flex-start}
+.rg-n{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;margin-top:5px}
+.rb{min-width:62px;padding:6px 8px 4px;gap:6px;line-height:1.15;text-align:center}
+.rb svg.ic{width:30px;height:30px;stroke-width:1.5}
+.rb span{font-size:12px;white-space:normal}
+.rb[data-c=gold] svg.ic{color:var(--gold)}
+.rb[data-c=teal] svg.ic{color:var(--teal)}
+.rb.on{background:var(--bg5);border-color:var(--ln);box-shadow:inset 0 0 0 1px rgba(250,204,21,.25)}
+.rcol{display:flex;flex-direction:column;gap:6px;justify-content:center;min-width:220px;margin-left:8px}
+.rl{color:var(--tx2);font-size:12px}
+.rpair{display:grid;grid-template-columns:1.2fr 1fr;gap:6px}
+.rpair select{background:var(--bg1);border:1px solid var(--ln);border-radius:3px;padding:5px 8px;color:var(--tx);min-width:0;outline:0;cursor:pointer}
+.rpair select:focus{border-color:var(--gold)}
+.rg-b.col .rsel input{background:var(--bg1);border:1px solid var(--ln);border-radius:3px;padding:3px 6px;color:var(--tx);min-width:0;outline:0}
+
+.ph .ic{width:15px;height:15px;margin-right:2px}.ph>span{display:flex;align-items:center;gap:8px}
+.dots{margin-left:auto;color:var(--tx2);font-size:16px;width:26px;height:22px;border-radius:3px;display:grid;place-items:center;letter-spacing:0}
+.dots:hover{background:var(--bg5);color:var(--hi)}
+.ph small:empty{display:none}.ph small+.dots{margin-left:0}
+.ph small{margin-left:auto}
+.troot{display:flex;gap:9px;align-items:center;padding:10px 14px 6px;font-weight:700;font-size:14px;color:var(--hi)}
+.tri{font-style:normal;color:var(--tx2);font-size:10px}
+.ti.pa::before{content:"\2442";color:var(--teal)}
+.ti.arrow::before{content:"\2192";color:var(--teal)}
+.out .coll{padding-left:30px}
+.out .row{padding-left:56px}.lrow{padding-left:56px}
+.out .row.sel{background:#2a2f26;box-shadow:inset 3px 0 var(--gold);color:#fff}
+.out .row.sel .nm{font-weight:700}
+.out .row.sel em{color:var(--gold)}
+
+/* viewport */
+.vp .tool{left:14px;top:50px;padding:4px;gap:2px;background:rgba(28,33,41,.96);border:1px solid #2a3340}
+.vp .tool button{width:32px;height:32px;border-radius:3px}
+.vp .tool button.on{background:#2c323c;color:var(--gold)}
+:root[data-theme=light] .vp .tool button.on{background:#e8e0c4;color:#a16207}
+.gz{display:block;position:absolute;bottom:48px;right:22px;z-index:5;pointer-events:none;color:var(--tx)}
+.vh .chip{font-size:12px}
+.vf{gap:22px;font-size:12.5px}
+.vf-i{font-weight:700;color:var(--hi);gap:6px}
+.vf-i select{background:transparent;border:0;color:var(--tx);font-weight:500;padding:0;cursor:pointer;outline:0}
+.vf-t{color:var(--hi);font-weight:700}.vf-t b{font-weight:500;color:var(--tx);margin-left:4px}
+.vf-hint{margin-left:auto;display:inline}
+.vp.bglight{background:radial-gradient(ellipse at 50% 42%,#ffffff 0%,#e3e8ef 80%)!important}
+.vp.bglight .vh,.vp.bglight .vf{background:rgba(240,243,247,.96);color:#222}
+.vp.bglight .vt-name{color:#000}.vp.bglight .gz{color:#222}
+.vp.bglight .vf-i,.vp.bglight .vf-t{color:#111}
+.vp.bglight .vf-i select,.vp.bglight .vf-t b,.vp.bglight .vf-hint{color:#444}
+.vp.bglight .vf-i select option{background:#fff;color:#111}
+
+/* inspector add */
+.addwrap{position:relative;display:inline-flex;align-items:center;border:1px solid var(--gold);color:var(--gold);border-radius:3px;padding:3px 10px;cursor:pointer}
+.addwrap .addsel{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;border:0}
+.pchip{background:transparent}
+
+/* workspaces */
+.main[data-ws=pathways] .split,.main[data-ws=pathways] .dock,.main[data-ws=pathways] .files:not(#pathView){display:none}
+.main[data-ws=pathways] #pathView{display:flex}
+.main[data-ws=pathways] .docbody{grid-template-rows:minmax(0,1fr)}
+.main[data-ws=files] #pathView{display:none}
+.dtabs svg.ic{width:16px;height:16px}
+.dtabs>button{padding:0 18px;font-size:13.5px}
+.dt-r .mini{display:flex;align-items:center;gap:6px;font-size:12.5px;background:transparent;border:0;color:var(--tx2)}
+.dt-r .mini:hover{color:var(--hi);background:var(--bg5)}
+.dt-r .mini svg.ic{width:14px;height:14px}
+.ph-btns .mini{display:flex;align-items:center;gap:5px;background:transparent;border:0;color:var(--tx2);font-size:12.5px}
+.ph-btns .mini:hover{color:var(--hi)}.ph-btns .mini svg.ic{width:14px;height:14px;margin:0}
+.cnt{background:var(--gold)}
+.ph{font-size:12px}
+.prof .ph{text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;gap:12px}
+.prof .ph .chip{font-weight:400;font-size:11.5px}
+.vf-hint{min-width:0;overflow:hidden;text-overflow:ellipsis}
+:root[data-theme=light] .rb[data-c=gold] svg.ic{color:#a16207}:root[data-theme=light] .rb[data-c=teal] svg.ic{color:#0f766e}
