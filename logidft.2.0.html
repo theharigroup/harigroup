@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="css/logidft2.css?v=14">
+<link rel="stylesheet" href="css/logidft2.css?v=15">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body>
@@ -68,7 +68,7 @@
     <button type="button" class="tb" data-do="theme" title="Light / dark theme" aria-label="Light / dark theme"><svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></svg></button>
     <button type="button" class="tb" data-do="help" title="Shortcuts &amp; mouse" aria-label="Shortcuts &amp; mouse"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 1-1 1.700M12 17h.01"/></svg></button>
     <button type="button" class="tb" data-do="howto" title="How to use (PDF guide)" aria-label="How to use (PDF guide)"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span>How to use</span></button>
-    <a class="tb" href="logidft.html" title="Open the classic LogiDFT"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14 21 3M15 3h6v6M21 14v7H3V3h7"/></svg></a>
+    <button type="button" class="tb" data-do="about" title="About LogiDFT" aria-label="About LogiDFT"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
     <span id="projPill" hidden></span>
   </header>
 
@@ -182,6 +182,14 @@
       <div class="dlg-btns"><button type="button" class="btn" data-do="copy-xyz">Copy XYZ</button><button type="button" class="btn" data-do="export-xyz">Download XYZ</button><span class="grow"></span><button type="button" class="btn" data-do="cancel-edit">Cancel</button><button value="ok" class="btn pri">Save</button></div>
     </form>
   </dialog>
+  <dialog id="aboutDlg" class="dlg">
+    <h3>About LogiDFT 2.0</h3>
+    <p class="dlg-p">LogiDFT turns Gaussian and ORCA log files into Supporting-Information text, 3D structures, an energy table and a balanced, branched reaction energy profile &mdash; all in your browser, with nothing uploaded.</p>
+    <p class="dlg-p">Developed by <b>Tushar Singha</b>, Department of Organic Chemistry, Indian Institute of Science, Bangalore, with the Hari Group.</p>
+    <p class="dlg-p"><b>Suggestions, bug reports or ideas?</b> I would love to hear them.</p>
+    <p class="dlg-p about-links"><a href="mailto:tushraas@iisc.ac.in">tushraas@iisc.ac.in</a><br><a href="https://www.linkedin.com/in/tushraa" target="_blank" rel="noopener">linkedin.com/in/tushraa</a></p>
+    <form method="dialog"><button class="btn pri">Close</button></form>
+  </dialog>
   <dialog id="privDlg" class="dlg">
     <h3>🔒 Your data stays with you</h3>
     <p class="dlg-p"><b>Files are parsed locally in your browser &mdash; nothing is uploaded.</b></p>
@@ -214,6 +222,6 @@
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=6"></script>
 <script src="js/logidft/profile.js?v=10"></script>
-<script src="js/logidft/blender.js?v=15"></script>
+<script src="js/logidft/blender.js?v=16"></script>
 </body>
 </html>

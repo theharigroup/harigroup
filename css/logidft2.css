@@ -801,3 +801,6 @@ svg.ic.big{color:var(--gold)}
 .bal-chip[aria-pressed=true]::before{content:"\2713\00a0";font-weight:800}
 :root[data-theme=light] .bal-chip[aria-pressed=true]{background:#f5c518;border-color:#f5c518;color:#1a1d23}
 .vp.bglight .vh .bal-chip[aria-pressed=true]{background:#b45309;border-color:#b45309;color:#fff}
+
+.about-links a{color:#7ea6e8;text-decoration:none}.about-links a:hover{text-decoration:underline}
+:root[data-theme=light] .about-links a{color:var(--bl2)}
