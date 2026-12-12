@@ -878,6 +878,7 @@
         'edit-struct': () => { const sp = active(); if (!sp) return; $('#eName').value = sp.title; $('#eStage').value = sp.stageLabel || ''; const d = $('#editDlg'); d.returnValue = ''; if (d.showModal) d.showModal(); $('#eName').focus(); },
         'cancel-edit': () => { const d = $('#editDlg'); if (d.close) d.close('cancel'); },
         'privacy': () => { const d = $('#privDlg'); if (d.showModal) d.showModal(); },
+        'about': () => { const d = $('#aboutDlg'); if (d.showModal) d.showModal(); },
         'show-warnings': () => { setWs('structures'); setDock('msg'); },
         'vp-full': () => { const vp = $('#vp'), on = !vp.classList.contains('full'); vp.classList.toggle('full', on); doc.body.classList.toggle('vp-full', on); $('#vpFullBtn').setAttribute('aria-pressed', String(on)); root.requestAnimationFrame(() => { if (state.viewer) state.viewer.resize(); }); },
         'reset-appearance': () => { Object.assign(state.settings, { lineStyle: 'solid', gridLines: true, showValues: true, showTypes: true, showRefLine: true, showYAxis: true, showXAxis: true, dotSize: 6.5, minColor: '', tsColor: '' }); state.edgeStyles = {}; state.edgeSig = ''; save(); syncRibbon(); renderBottom(); toast('Profile appearance reset to the defaults.', 'ok'); },
