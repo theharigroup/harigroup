@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="css/logidft2.css?v=16">
-<link rel="stylesheet" href="css/logidft-builder.css?v=2">
+<link rel="stylesheet" href="css/logidft-builder.css?v=3">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body>
@@ -27,9 +27,9 @@
       <button type="button" class="ms" role="tab" aria-selected="false" data-mode="builder" title="Builder: draw a molecule, view it in 3D, edit geometry and write Gaussian / ORCA inputs" aria-label="Builder workspace"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 4.500v9L12 20l-8-4.500v-9zM12 11l8-4.500M12 11v9M12 11L4 6.500"/></svg></button>
     </div>
     <div class="bhdr keep" id="bHdr" role="toolbar" aria-label="Builder actions">
-      <button type="button" class="tb blue bk" data-b="smiles" title="Import a structure from a SMILES string"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2 8 3-12 2 8h5"/></svg><span>SMILES…</span></button>
-      <button type="button" class="tb blue bk" data-b="open" title="Open a structure file: .xyz .mol .sdf .mol2 .pdb .gjf .com .inp .log .out .smi (or drop it on the window)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><span>Open…</span></button>
-      <button type="button" class="tb gold bk" data-b="save" title="Save the structure or input file; you choose the format (.gjf .com .inp .xyz .mol .sdf .pdb .mol2 .smi or any extension)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>Save as…</span></button>
+      <button type="button" class="tb bk" data-b="smiles" title="Import a structure from a SMILES string"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2 8 3-12 2 8h5"/></svg><span>SMILES…</span></button>
+      <button type="button" class="tb bk" data-b="open" title="Open a structure file: .xyz .mol .sdf .mol2 .pdb .gjf .com .inp .log .out .smi (or drop it on the window)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><span>Open…</span></button>
+      <button type="button" class="tb bk" data-b="save" title="Save the structure or input file; you choose the format (.gjf .com .inp .xyz .mol .sdf .pdb .mol2 .smi or any extension)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>Save as…</span></button>
       <span class="bform" id="bFormula" title="Formula and molar mass"></span>
     </div>
     <div class="ws" id="wsTabs" role="tablist" aria-label="Views">
