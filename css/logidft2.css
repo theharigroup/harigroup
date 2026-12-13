@@ -681,7 +681,7 @@ svg.ic.big{color:var(--gold)}
 .tbmenus{display:flex;gap:2px;flex:none}
 .tbmenus .menu{position:relative}
 .m.tb{padding:0 8px;border-radius:4px}
-.drop.form{min-width:250px;padding:10px 12px;left:0;top:calc(100% + 6px)}
+.drop.form{min-width:290px;padding:10px 12px;left:0;top:calc(100% + 6px)}
 .drop.form .df{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;padding:4px 0;color:var(--tx2);font-size:12px}
 .drop.form select,.drop.form input[type=number]{background:var(--bg1);border:1px solid var(--ln);border-radius:3px;padding:3px 6px;color:var(--tx);min-width:0;outline:0;width:100%}
 .drop.form .dc{display:flex;align-items:center;gap:8px;padding:4px 0;color:var(--tx);cursor:pointer;font-size:12px}

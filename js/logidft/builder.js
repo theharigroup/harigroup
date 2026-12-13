@@ -116,16 +116,20 @@
       <div class="bstale" id="bStale" hidden><span>The sketch changed after you edited the 3D geometry.</span><button type="button" class="bt2 wide blue" data-b="regen">Rebuild 3D from sketch</button></div>
       <div class="bmsg" id="b3dMsg" hidden></div></div>
     <div class="b3bar">
+      <span class="b3g">
       <select id="bStyle" title="Style" aria-label="Style"><option value="ballstick">Ball &amp; Stick</option><option value="stick">Stick</option><option value="sphere">Spacefill</option><option value="wire">Wireframe</option></select>
       <select id="bLabels" title="Atom labels" aria-label="Atom labels"><option value="none">Labels: off</option><option value="symbol">Labels: symbol</option><option value="number">Labels: number</option><option value="both">Labels: both</option></select>
       <button type="button" class="vf-b" id="bHideH" aria-pressed="false" title="Show / hide hydrogens">Hide H</button>
+      <select id="bBg" title="Viewer background" aria-label="Viewer background"><option value="dark">Dark bg</option><option value="light">Light bg</option></select>
+      </span>
+      <span class="b3g">
       <button type="button" class="vf-b blue" data-b="clean3d" title="Relax the geometry with the built-in force field (keeps stereochemistry)">Clean up</button>
       <button type="button" class="vf-b" data-b="reset3d" title="Back to the geometry that was generated from the sketch">Reset</button>
       <select id="bConfN" title="Generate conformers" aria-label="Number of conformers"><option value="1">Conformers: 1</option><option value="5">Generate 5</option><option value="10">Generate 10</option><option value="20">Generate 20</option></select>
       <select id="bConfSel" title="Browse conformers" aria-label="Conformer" hidden></select>
       <button type="button" class="vf-b" data-b="frame" title="Frame structure">Frame</button>
       <button type="button" class="vf-b" data-b="png" title="Save image (PNG)">PNG</button>
-      <select id="bBg" title="Viewer background" aria-label="Viewer background"><option value="dark">Dark bg</option><option value="light">Light bg</option></select>
+      </span>
     </div>
   </section>
   <aside class="bp bside" aria-label="Edit geometry and export">
