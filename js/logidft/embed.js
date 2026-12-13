@@ -673,18 +673,27 @@
 
     function isBonded(g, a, b) { return g.adj[a].includes(b); }
 
-    /** Which atoms would move for an edit; {atoms:Set, ring:boolean, ok:boolean, reason}. */
+    /**
+     * Which atoms would move for an edit; {atoms:Set, ring:boolean, ok:boolean, inter:boolean}.
+     * The selected atoms need not be bonded: when the pivot atoms belong to different species (or the pivot pair is
+     * not a bond) the whole species on the chosen side moves rigidly.  `ring` is true when the moving side contains
+     * a selected atom that has to stay put (ring, or two atoms of one molecule that are not bonded): those edits
+     * need the relaxing mode.
+     */
     function editPlan(g, type, at, side) {
         const useEnd = side !== 'start';
-        const chain = at;
-        for (let i = 0; i + 1 < chain.length; i++) if (!isBonded(g, chain[i], chain[i + 1])) return { ok: false, reason: 'The selected atoms are not a bonded chain.' };
-        let start, cutU, cutV, fixed;
-        if (type === 'bond') { start = useEnd ? at[1] : at[0]; cutU = at[0]; cutV = at[1]; fixed = useEnd ? at[0] : at[1]; }
-        else if (type === 'angle') { start = useEnd ? at[2] : at[0]; cutU = useEnd ? at[1] : at[1]; cutV = useEnd ? at[2] : at[0]; fixed = at[1]; }
-        else { start = useEnd ? at[2] : at[1]; cutU = at[1]; cutV = at[2]; fixed = useEnd ? at[1] : at[2]; }
-        const atoms = sideOf(g, start, cutU, cutV);
-        const ring = atoms.has(fixed) || (type === 'dihedral' && (atoms.has(useEnd ? at[0] : at[3])));
-        return { ok: true, atoms, ring: atoms.has(fixed) || ring, start };
+        let moving, cutU, cutV;
+        if (type === 'bond') { moving = useEnd ? [1] : [0]; cutU = at[0]; cutV = at[1]; }
+        else if (type === 'angle') { moving = useEnd ? [2] : [0]; cutU = at[1]; cutV = useEnd ? at[2] : at[0]; }
+        else { moving = useEnd ? [2, 3] : [1, 0]; cutU = at[1]; cutV = at[2]; }
+        const atoms = new Set();
+        moving.forEach(m => sideOf(g, at[m], cutU, cutV).forEach(v => atoms.add(v)));
+        const fixedIdx = at.map((_, i) => i).filter(i => !moving.includes(i));
+        const ring = fixedIdx.some(i => atoms.has(at[i]));
+        let chainBonded = true;
+        for (let i = 0; i + 1 < at.length; i++) if (!isBonded(g, at[i], at[i + 1])) chainBonded = false;
+        const inter = !chainBonded && !ring;
+        return { ok: true, atoms, ring, inter, chainBonded };
     }
 
     /**
@@ -697,7 +706,7 @@
         const plan = editPlan(g, type, at, edit.side);
         if (!plan.ok) return { ok: false, message: plan.reason };
         if (plan.ring) {
-            if (!edit.relax) return { ok: false, ring: true, message: 'This coordinate is part of a ring, so the two sides cannot be moved independently. Tick "Relax ring" to adjust it and relax the rest.' };
+            if (!edit.relax) return { ok: false, ring: true, message: 'These atoms cannot be moved independently (ring, or atoms of one molecule that are not bonded). Tick "Relax" to adjust the value and relax the rest.' };
             return relaxEdit(g, x0, edit);
         }
         const mover = Array.from(plan.atoms);

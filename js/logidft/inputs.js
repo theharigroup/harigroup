@@ -53,6 +53,15 @@
         dmf:   ['DMF', 'n,n-dimethylformamide', 'DMF', 'n,n-dimethylformamide']
     };
 
+    const REFERENCES = { auto: 'Auto (program default)', r: 'Restricted (RKS / RHF)', u: 'Unrestricted (UKS / UHF)', ro: 'Restricted open-shell (ROKS / ROHF)' };
+    const DISPERSIONS = { none: 'None', d3: 'D3 (zero damping) - GD3 / D3ZERO', d3bj: 'D3BJ (Becke-Johnson) - GD3BJ / D3BJ' };
+    // output formats: [label, extension, program or null for structure files]
+    const INPUT_FORMATS = {
+        gjf: ['Gaussian input (.gjf)', 'gjf', 'gaussian'],
+        com: ['Gaussian input (.com)', 'com', 'gaussian'],
+        inp: ['ORCA input (.inp)', 'inp', 'orca']
+    };
+
     const f = (v) => v.toFixed(6).padStart(12);
     const coordLines = atoms => atoms.map(a => `${a.el.padEnd(2)} ${f(a.x)} ${f(a.y)} ${f(a.z)}`);
 
@@ -78,6 +87,14 @@
         const charge = Math.round(opts.charge || 0);
         const mult = Math.max(1, Math.round(opts.mult || 1));
         const job = opts.job || 'opt';
+        const ref = REFERENCES[opts.reference] ? opts.reference : 'auto';
+        let disp = opts.dispersion === true ? 'd3bj' : (DISPERSIONS[opts.dispersion] ? opts.dispersion : 'none');
+        let dispUsed = disp;
+        if (disp !== 'none') {
+            if (fn.disp === 'builtin') { dispUsed = 'none'; warnings.push(`${fn.label} already contains its own dispersion correction; no D3 keyword was added.`); }
+            else if (fn.g === 'mp2') { dispUsed = 'none'; warnings.push('Empirical dispersion is not applicable to MP2; no D3 keyword was added.'); }
+            else if (fn.g === 'm062x' && disp === 'd3bj') warnings.push('M06-2X is normally used with D3 (zero damping); check that D3BJ parameters exist for your program version.');
+        }
         const needsCoord = job === 'scan' || job === 'freeze';
         const co = opts.coord;
         if (needsCoord && !(co && co.atoms && co.atoms.length)) warnings.push('Select a bond, angle or dihedral in the 3D view first.');
@@ -86,19 +103,25 @@
         const heavyZ = Math.max(...atoms.map(a => C.Z(a.el)));
         if (bs.pople && heavyZ > 36) warnings.push(`${bs.label} is not defined for elements beyond Kr; choose a def2 basis set.`);
         if (opts.program === 'gaussian' && fn.orcaOnly) warnings.push(`${fn.label} exists only in ORCA.`);
+        if (ref === 'r' && mult > 1) warnings.push(`A restricted reference needs a closed shell (multiplicity 1); with multiplicity ${mult} choose Unrestricted or Restricted open-shell.`);
+        if (ref === 'ro' && mult === 1) warnings.push('Restricted open-shell is meant for open-shell systems; multiplicity 1 is a closed shell.');
+        if (ref === 'u' && mult === 1 && !opts.brokenSym) warnings.push('Unrestricted with a singlet usually collapses to the restricted solution; tick the broken-symmetry guess (Gaussian) if you want a diradical-type solution.');
+        if (opts.brokenSym && opts.program === 'orca') warnings.push('Broken-symmetry starting guesses are not written for ORCA; add %scf FlipSpin / BrokenSym by hand.');
         if (job === 'tsopt') warnings.push('A TS search needs a starting geometry close to the saddle point; scan the reaction coordinate first.');
         if (job === 'scan' && co && (co.step === 0 || !co.n)) warnings.push('Give a non-zero step and number of steps for the scan.');
 
         let text;
         if (opts.program === 'orca') text = orcaText();
         else text = gaussianText();
-        return { text, filename: name + (opts.program === 'orca' ? '.inp' : '.gjf'), warnings };
+        const ext = String(opts.ext || (opts.program === 'orca' ? 'inp' : 'gjf')).replace(/^\./, '').replace(/[^A-Za-z0-9]/g, '') || 'txt';
+        return { text, filename: name + '.' + ext, warnings };
 
         function gaussianText() {
             const lines = [];
             lines.push(`%nprocshared=${nproc}`, `%mem=${mem}GB`, `%chk=${name}.chk`);
             const route = ['#p'];
-            route.push(`${fn.g || 'b3lyp'}/${bs.g}`);
+            const pre = { auto: '', r: 'r', u: 'u', ro: 'ro' }[ref];
+            route.push(`${pre}${fn.g || 'b3lyp'}/${bs.g}`);
             const kw = [];
             if (job === 'opt') kw.push('opt');
             else if (job === 'optfreq') kw.push('opt', 'freq');
@@ -106,8 +129,9 @@
             else if (job === 'tsopt') kw.push('opt=(ts,calcfc,noeigentest)', 'freq');
             else if (job === 'freeze' || job === 'scan') kw.push('opt=modredundant');
             if (/freq|opt/.test(job) || job === 'freeze' || job === 'scan') { if (fn.ultrafine) kw.push('integral=ultrafine'); }
-            if (opts.dispersion && fn.disp === 'bj') kw.push('empiricaldispersion=gd3bj');
-            else if (opts.dispersion && fn.disp === 'none' && fn.g === 'm062x') kw.push('empiricaldispersion=gd3');
+            if (dispUsed === 'd3bj') kw.push('empiricaldispersion=gd3bj');
+            else if (dispUsed === 'd3') kw.push('empiricaldispersion=gd3');
+            if (opts.brokenSym && ref === 'u' && mult === 1) kw.push('guess=mix');
             if (solv[1]) kw.push(`scrf=(${opts.solvModel === 'cpcm' ? 'cpcm' : 'smd'},solvent=${solv[1]})`);
             if (!kw.length) kw.push('');
             route.push(kw.filter(Boolean).join(' '));
@@ -129,7 +153,11 @@
             const bang = ['!'];
             bang.push(fn.o);
             if (!fn.composite) bang.push(bs.o);
-            if (opts.dispersion && fn.disp === 'bj' && !fn.composite) bang.push('D3BJ');
+            if (ref !== 'auto') {
+                const hfLike = /^(HF|MP2)$/.test(fn.o);
+                bang.push({ r: hfLike ? 'RHF' : 'RKS', u: hfLike ? 'UHF' : 'UKS', ro: hfLike ? 'ROHF' : 'ROKS' }[ref]);
+            }
+            if (!fn.composite) { if (dispUsed === 'd3bj') bang.push('D3BJ'); else if (dispUsed === 'd3') bang.push('D3ZERO'); }
             if (job === 'opt' || job === 'freeze' || job === 'scan') bang.push('Opt');
             else if (job === 'optfreq') bang.push('Opt', 'Freq');
             else if (job === 'freq') bang.push('Freq');
@@ -157,6 +185,6 @@
         function fmtVal(c) { return c.type === 'bond' ? c.value.toFixed(4) : c.value.toFixed(2); }
     }
 
-    NS.inputs = { FUNCTIONALS, BASES, JOBS, SOLVENTS, buildInput };
+    NS.inputs = { FUNCTIONALS, BASES, JOBS, SOLVENTS, REFERENCES, DISPERSIONS, INPUT_FORMATS, buildInput };
     if (typeof module !== 'undefined' && module.exports) module.exports = NS.inputs;
 })(typeof window !== 'undefined' ? window : globalThis);
