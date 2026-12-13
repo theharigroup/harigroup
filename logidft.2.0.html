@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="css/logidft2.css?v=17">
-<link rel="stylesheet" href="css/logidft-builder.css?v=6">
+<link rel="stylesheet" href="css/logidft-builder.css?v=7">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body>
@@ -193,9 +193,17 @@
   <dialog id="aboutDlg" class="dlg">
     <h3>About LogiDFT 2.0</h3>
     <p class="dlg-p">LogiDFT turns Gaussian and ORCA log files into Supporting-Information text, 3D structures, an energy table and a balanced, branched reaction energy profile &mdash; all in your browser, with nothing uploaded.</p>
-    <p class="dlg-p">Developed by <b>Tushar Singha</b>, Department of Organic Chemistry, Indian Institute of Science, Bangalore, with the Hari Group.</p>
-    <p class="dlg-p"><b>Suggestions, bug reports or ideas?</b> I would love to hear them.</p>
-    <p class="dlg-p about-links"><a href="mailto:tushraas@iisc.ac.in">tushraas@iisc.ac.in</a><br><a href="https://www.linkedin.com/in/tushraa" target="_blank" rel="noopener">linkedin.com/in/tushraa</a></p>
+    <div class="about-me">
+      <img class="about-photo" src="members/tusharsingha.jpeg" alt="Tushar Singha" width="84" height="84" loading="lazy" decoding="async">
+      <div class="about-who"><b>Tushar Singha</b><span>PhD scholar, Department of Organic Chemistry<br>Indian Institute of Science, Bangalore &middot; Hari Group</span></div>
+    </div>
+    <div class="about-ids" aria-label="Profiles and contact">
+      <a href="https://scholar.google.com/citations?user=_lpZUwwAAAAJ&amp;hl=en" target="_blank" rel="noopener" title="Google Scholar profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 9l10 6 8-4.800V17h2V9z"/><path d="M6 12.500V17c0 1.700 2.700 3 6 3s6-1.300 6-3v-4.500"/></svg>Google Scholar</a>
+      <a href="https://orcid.org/0000-0002-9424-6460" target="_blank" rel="noopener" title="ORCID 0000-0002-9424-6460"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 8v8M12 8h1.500a3.500 3.500 0 0 1 0 8H12z"/></svg>ORCID</a>
+      <a href="https://www.linkedin.com/in/tushraa" target="_blank" rel="noopener" title="LinkedIn profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 11v5M8 8v.01M12 16v-5M12 13a2.500 2.500 0 0 1 5 0v3"/></svg>LinkedIn</a>
+      <a href="mailto:tushraas@iisc.ac.in" title="Email"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>tushraas@iisc.ac.in</a>
+    </div>
+    <p class="dlg-p about-ask"><b>Suggestions, bug reports or ideas?</b> I would love to hear them.</p>
     <form method="dialog"><button class="btn pri">Close</button></form>
   </dialog>
   <dialog id="privDlg" class="dlg">
