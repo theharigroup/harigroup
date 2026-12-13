@@ -53,8 +53,8 @@
         dmf:   ['DMF', 'n,n-dimethylformamide', 'DMF', 'n,n-dimethylformamide']
     };
 
-    const REFERENCES = { auto: 'Auto (program default)', r: 'Restricted (RKS / RHF)', u: 'Unrestricted (UKS / UHF)', ro: 'Restricted open-shell (ROKS / ROHF)' };
-    const DISPERSIONS = { none: 'None', d3: 'D3 (zero damping) - GD3 / D3ZERO', d3bj: 'D3BJ (Becke-Johnson) - GD3BJ / D3BJ' };
+    const REFERENCES = { auto: 'Auto', r: 'Restricted (RKS / RHF)', u: 'Unrestricted (UKS / UHF)', ro: 'Restricted open-shell (RO)' };
+    const DISPERSIONS = { none: 'None', d3: 'D3 (zero damping)', d3bj: 'D3BJ' };
     // output formats: [label, extension, program or null for structure files]
     const INPUT_FORMATS = {
         gjf: ['Gaussian input (.gjf)', 'gjf', 'gaussian'],

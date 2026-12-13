@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="css/logidft2.css?v=16">
-<link rel="stylesheet" href="css/logidft-builder.css?v=3">
+<link rel="stylesheet" href="css/logidft2.css?v=17">
+<link rel="stylesheet" href="css/logidft-builder.css?v=6">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body>
@@ -38,10 +38,6 @@
       <button type="button" role="tab" data-ws="table">Energy Table</button>
       <button type="button" role="tab" data-ws="profile">Energy Profile</button>
     </div>
-    <span class="sep"></span>
-    <button type="button" class="tb" data-do="open-logs" title="Add log files (Ctrl+O)" aria-label="Add log files (Ctrl+O)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Add</span></button>
-    <button type="button" class="tb" data-do="open-project" title="Open a .logidft project" aria-label="Open a .logidft project"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span>Open</span></button>
-    <button type="button" class="tb" data-do="save-project" title="Save project (Ctrl+S)" aria-label="Save project (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5zM8 3v6h8M8 21v-7h8v7"/></svg><span>Save</span></button>
     <span class="sep"></span>
     <select class="tsel" id="rbRef" data-set="refId" title="Reference structure for ΔG" aria-label="Reference structure"></select>
     <select class="tsel" id="rbUnit" data-set="unit" title="Energy unit" aria-label="Energy unit"></select>
@@ -154,7 +150,7 @@
         <!-- Files workspace -->
     <section class="files area" id="filesView" aria-label="Files">
       <div class="ph"><span>&#128193; Loaded files</span><small id="filesNote"></small>
-        <span class="ph-btns"><button type="button" class="mini" data-do="open-logs">Add files…</button><button type="button" class="mini" data-do="clear">Close all</button></span></div>
+        <span class="ph-btns"><button type="button" class="mini blue" data-do="open-logs" title="Add Gaussian / ORCA log files (Ctrl+O)">Add log files…</button><button type="button" class="mini" data-do="open-project" title="Open a saved .logidft project">Open project…</button><button type="button" class="mini" data-do="save-project" title="Save the project as a .logidft file (Ctrl+S)">Save project</button><button type="button" class="mini" data-do="clear">Close all</button></span></div>
       <div class="files-body" id="filesBody"></div>
     </section>
       </div>
@@ -237,10 +233,10 @@
 <script src="js/logidft/chem.js?v=2"></script>
 <script src="js/logidft/embed.js?v=2"></script>
 <script src="js/logidft/layout2d.js?v=1"></script>
-<script src="js/logidft/inputs.js?v=2"></script>
+<script src="js/logidft/inputs.js?v=3"></script>
 <script src="js/logidft/formats.js?v=1"></script>
 <script src="js/logidft/builder-sketch.js?v=2"></script>
 <script src="js/logidft/blender.js?v=17"></script>
-<script src="js/logidft/builder.js?v=2"></script>
+<script src="js/logidft/builder.js?v=3"></script>
 </body>
 </html>
