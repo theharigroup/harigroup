@@ -70,8 +70,9 @@
         ];
         const toolBtn = t => `<button type="button" class="bt2" data-tool="${t[0]}" title="${t[1]}" aria-label="${t[1]}"><svg class="ic" viewBox="0 0 24 24">${t[2]}</svg></button>`;
         const els = ['C', 'N', 'O', 'F', 'S', 'Cl', 'Br', 'I', 'P', 'B'].map(e => `<button type="button" class="bt2 el" data-tool="atom" data-el="${e}" title="Atom ${e}">${e}</button>`).join('');
-        const fnOpts = Object.keys(I.FUNCTIONALS).map(k => `<option value="${k}">${esc(I.FUNCTIONALS[k].label)}</option>`).join('');
-        const baOpts = Object.keys(I.BASES).map(k => `<option value="${k}">${esc(I.BASES[k].label)}</option>`).join('');
+        const grouped = (D) => { const g = {}; Object.keys(D).forEach(k => (g[D[k].group] = g[D[k].group] || []).push(k)); return Object.keys(g).map(n => `<optgroup label="${esc(n)}">${g[n].map(k => `<option value="${k}">${esc(D[k].label)}</option>`).join('')}</optgroup>`).join(''); };
+        const fnOpts = grouped(I.FUNCTIONALS);
+        const baOpts = grouped(I.BASES);
         const jobOpts = Object.keys(I.JOBS).map(k => `<option value="${k}">${esc(I.JOBS[k])}</option>`).join('');
         const refOpts = Object.keys(I.REFERENCES).map(k => `<option value="${k}">${esc(I.REFERENCES[k])}</option>`).join('');
         const dispOpts = Object.keys(I.DISPERSIONS).map(k => `<option value="${k}">${esc(I.DISPERSIONS[k])}</option>`).join('');
@@ -93,7 +94,7 @@
         <button type="button" class="bt2" data-tool="charge-" title="Add negative charge (Shift: positive)">&minus;</button>
         <button type="button" class="bt2" data-tool="radical" title="Radical: click an atom to add an unpaired electron (once = one dot, twice = two dots, three times = none). Shortcut: . while hovering"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200" fill="currentColor" stroke="none"/><path d="M5 12H3M21 12h-2" /></svg></button></div>
       <div class="brow">${els}
-<button type="button" class="bt2 el wide-el" id="bPtBtn" data-b="ptable" title="Periodic table: pick any element"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v16M13 4v16M18 4v16"/></svg><span id="bPtLbl">Periodic table</span></button></div>
+<button type="button" class="bt2" id="bPtBtn" data-b="ptable" title="Periodic table: pick any element" aria-label="Periodic table"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v16M13 4v16M18 4v16"/></svg></button></div>
       <div class="brow"><button type="button" class="bt2 wide" data-tool="ring" id="bRingBtn" title="Place a ring (click empty space, an atom or a bond)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 4.600v9.200L12 21l-8-4.200V7.600z"/></svg>Ring</button>
         <select id="bRing" class="bsel" aria-label="Ring type">${RINGS.map((r, i) => `<option value="${i}"${i === 5 ? ' selected' : ''}>${r[1]}</option>`).join('')}</select>
         <span class="bsep"></span>
@@ -150,7 +151,6 @@
       <div class="bwarn" id="bxWarn" hidden></div>
       <pre class="bout" id="bxOut" tabindex="0" aria-label="Input file preview"></pre>
       <div class="brow"><button type="button" class="bt2 wide blue" data-b="copy-input">${ic('copy')}Copy</button><button type="button" class="bt2 wide gold" data-b="save">${ic('down')}Save as…</button></div>
-      <p class="bhint">Syntax follows the Gaussian 16 and ORCA manuals but has not been run through either program from here. Read the route / keyword lines once before submitting.</p>
     </div>
   </aside>
 </div>
@@ -445,8 +445,11 @@ ${plan && plan.ring ? '<div class="bhint">The rest of the molecule is relaxed au
         $('#bxCharge').value = e.charge; $('#bxMult').value = e.mult; $('#bxCores').value = e.nproc; $('#bxMem').value = e.memGB; $('#bxDisp').value = e.dispersion; $('#bxRef').value = e.reference; $('#bxBS').checked = e.brokenSym;
         $('#bxBSrow').hidden = !(e.reference === 'u' && e.mult === 1 && e.program === 'gaussian');
         $('#bxName').value = e.name;
-        Array.from($('#bxFn').options).forEach(o => { o.disabled = I.FUNCTIONALS[o.value].orcaOnly && e.program === 'gaussian'; });
-        if (I.FUNCTIONALS[e.functional].orcaOnly && e.program === 'gaussian') { e.functional = 'b3lyp'; $('#bxFn').value = 'b3lyp'; }
+        const bad = (d, k) => e.program === 'gaussian' ? !d[k].g : !d[k].o;
+        Array.from($('#bxFn').options).forEach(o => { o.disabled = bad(I.FUNCTIONALS, o.value); });
+        Array.from($('#bxBasis').options).forEach(o => { o.disabled = bad(I.BASES, o.value); });
+        if (bad(I.FUNCTIONALS, e.functional)) { e.functional = 'b3lyp'; $('#bxFn').value = 'b3lyp'; }
+        if (bad(I.BASES, e.basis)) { e.basis = 'def2svp'; $('#bxBasis').value = 'def2svp'; }
     }
 
     // ------------------------------------------------------------------ overall refresh
@@ -608,7 +611,7 @@ ${plan && plan.ring ? '<div class="bhint">The rest of the molecule is relaxed au
                 const b = ev.target.closest('[data-pt]'); if (!b) return;
                 const el = b.dataset.pt;
                 $$('#builderMain .bpal .bt2').forEach(x => x.classList.remove('on'));
-                const btn = $('#bPtBtn'); btn.classList.add('on'); $('#bPtLbl').textContent = 'Element: ' + el;
+                const btn = $('#bPtBtn'); btn.classList.add('on'); btn.title = 'Periodic table (current element: ' + el + ')';
                 B.sk.setTool('atom', { element: el });
                 $('#bPtDlg').close();
             });
@@ -763,7 +766,7 @@ ${plan && plan.ring ? '<div class="bhint">The rest of the molecule is relaxed au
 
     function selectTool(btn) {
         $$('#builderMain .bpal .bt2').forEach(b => b.classList.remove('on'));
-        if (btn.id !== 'bPtBtn') { const l = $('#bPtLbl'); if (l) l.textContent = 'Periodic table'; }
+        if (btn.id !== 'bPtBtn') { const l = $('#bPtBtn'); if (l) l.title = 'Periodic table: pick any element'; }
         btn.classList.add('on');
         const tool = btn.dataset.tool;
         if (tool === 'atom') B.sk.setTool('atom', { element: btn.dataset.el });
