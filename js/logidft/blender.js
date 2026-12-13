@@ -58,6 +58,9 @@
     }
 
     const active = () => state.files.find(f => f.id === state.activeId) || null;
+    // used by the Builder workspace ("From Analyse")
+    NS.activeStructure = () => { const f = active(); return f ? { title: f.title || f.fileName || 'structure', atoms: f.atoms } : null; };
+    const inBuilder = () => $('#app').dataset.mode === 'builder';
     const typeInfo = () => NS.ENERGY_TYPES[state.settings.energyType];
     const unitInfo = () => NS.UNITS[state.settings.unit];
     const digits = () => (state.settings.decimals === '' ? unitInfo().digits : Math.max(0, Math.min(6, Number(state.settings.decimals))));
@@ -1038,13 +1041,14 @@
         // drag & drop anywhere
         let depth = 0;
         const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
-        doc.addEventListener('dragenter', e => { if (hasFiles(e)) { depth++; $('#veil').hidden = false; e.preventDefault(); } });
+        doc.addEventListener('dragenter', e => { if (!inBuilder() && hasFiles(e)) { depth++; $('#veil').hidden = false; e.preventDefault(); } });
         doc.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
         doc.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) $('#veil').hidden = true; });
-        doc.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; $('#veil').hidden = true; handleFiles(e.dataTransfer.files); });
+        doc.addEventListener('drop', e => { if (inBuilder() || !hasFiles(e)) return; e.preventDefault(); depth = 0; $('#veil').hidden = true; handleFiles(e.dataTransfer.files); });
 
         // keyboard
         doc.addEventListener('keydown', e => {
+            if (inBuilder()) return;
             if (e.key === 'Escape') { closeMenus(); if (state.view.measure) setView('measure', false); return; }
             const mod = e.ctrlKey || e.metaKey;
             if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); return; }
