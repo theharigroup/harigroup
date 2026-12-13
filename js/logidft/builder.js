@@ -7,8 +7,8 @@
     'use strict';
     const NS = (root.LogiDFT = root.LogiDFT || {});
     const doc = root.document;
-    if (!doc || !NS.chem || !NS.embed || !NS.inputs || !NS.Sketcher) return;
-    const C = NS.chem, E = NS.embed, I = NS.inputs;
+    if (!doc || !NS.chem || !NS.embed || !NS.inputs || !NS.Sketcher || !NS.formats) return;
+    const C = NS.chem, E = NS.embed, I = NS.inputs, F = NS.formats;
     const $ = (s, c) => (c || doc).querySelector(s);
     const $$ = (s, c) => Array.from((c || doc).querySelectorAll(s));
     const esc = NS.escapeHtml || (t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])));
@@ -25,7 +25,7 @@
         g: null, x: null, x0: null, confs: [], confIdx: 0, hist: [], editBase: null,
         source: 'sketch', dirty3d: false, sel: [], side: 'end', relax: false,
         view: { style: 'ballstick', labels: 'none', hideH: false, bg: 'dark', spin: false },
-        exp: { program: 'gaussian', job: 'optfreq', functional: 'b3lyp', basis: 'def2svp', dispersion: true, solvent: 'none', solvModel: 'smd', charge: 0, mult: 1, nproc: 8, memGB: 16, name: 'molecule', step: 10, n: 36, multTouched: false, chargeTouched: false },
+        exp: { program: 'gaussian', job: 'optfreq', functional: 'b3lyp', basis: 'def2svp', reference: 'auto', dispersion: 'd3bj', dispTouched: false, brokenSym: false, solvent: 'none', solvModel: 'smd', charge: 0, mult: 1, nproc: 8, memGB: 16, name: 'molecule', step: 10, n: 36, multTouched: false, chargeTouched: false },
         stale: false, importCharge: 0, regenTimer: 0, seed: 1
     };
 
@@ -35,7 +35,7 @@
         open: '<path d="M3 7h6l2 2h10v10H3z"/>', down: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>', copy: '<path d="M8 8h12v12H8zM4 4h12v3M4 4v12h3"/>',
         clean: '<path d="M4 20l8-8M13 5l6 6-5 5-6-6zM15 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>', smiles: '<path d="M4 8h4l2 8 3-12 2 8h5"/>',
         analyse: '<path d="M3 17l5-7 4 4 5-9 4 6"/>', builder: '<path d="M12 2l8 4.500v9L12 20l-8-4.500v-9zM12 11l8-4.500M12 11v9M12 11L4 6.500"/>',
-        import: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'
+        import: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', lasso: '<path d="M5 11c0-4 3-7 7-7s8 2 8 5-3 6-8 6c-1 0-2 0-3-.4L7 20l.6-4.200C6 15 5 13 5 11z" stroke-dasharray="3 2.200"/>', save: '<path d="M5 3h12l3 3v15H5zM8 3v6h8M8 21v-7h8v7"/>'
     };
     const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
@@ -74,29 +74,22 @@
         const fnOpts = Object.keys(I.FUNCTIONALS).map(k => `<option value="${k}">${esc(I.FUNCTIONALS[k].label)}</option>`).join('');
         const baOpts = Object.keys(I.BASES).map(k => `<option value="${k}">${esc(I.BASES[k].label)}</option>`).join('');
         const jobOpts = Object.keys(I.JOBS).map(k => `<option value="${k}">${esc(I.JOBS[k])}</option>`).join('');
+        const refOpts = Object.keys(I.REFERENCES).map(k => `<option value="${k}">${esc(I.REFERENCES[k])}</option>`).join('');
+        const dispOpts = Object.keys(I.DISPERSIONS).map(k => `<option value="${k}">${esc(I.DISPERSIONS[k])}</option>`).join('');
         const solOpts = Object.keys(I.SOLVENTS).map(k => `<option value="${k}">${esc(I.SOLVENTS[k][0])}</option>`).join('');
         return `
-<div class="btb" role="toolbar" aria-label="Builder actions">
-  <button type="button" class="tb" data-b="undo" title="Undo (Ctrl+Z)">${ic('undo')}<span>Undo</span></button>
-  <button type="button" class="tb" data-b="redo" title="Redo (Ctrl+Y)">${ic('redo')}<span>Redo</span></button>
-  <button type="button" class="tb danger" data-b="clear" title="Clear the sketch">${ic('trash')}<span>Clear</span></button>
-  <span class="sep"></span>
-  <button type="button" class="tb blue" data-b="smiles" title="Import a structure from SMILES">${ic('smiles')}<span>SMILES…</span></button>
-  <button type="button" class="tb blue" data-b="open" title="Open a .mol / .sdf / .xyz file (or drop it here)">${ic('open')}<span>Open .mol / .xyz</span></button>
-  <button type="button" class="tb blue" data-b="from-analyse" title="Take the structure that is selected in the Analyse workspace">${ic('import')}<span>From Analyse</span></button>
-  <span class="grow"></span>
-  <span class="bform" id="bFormula" title="Formula and molar mass"></span>
-  <button type="button" class="tb" data-b="dl-xyz" title="Download the 3D structure as .xyz">${ic('down')}<span>.xyz</span></button>
-  <button type="button" class="tb" data-b="dl-mol" title="Download the 3D structure as .mol">${ic('down')}<span>.mol</span></button>
-  <button type="button" class="tb gold" data-b="dl-input" title="Download the Gaussian / ORCA input file">${ic('down')}<span>Input file</span></button>
-</div>
 <div class="bpanes">
   <section class="bp" aria-label="Draw">
-    <div class="bph"><span class="bn">1</span><b>Draw (2D)</b><small id="b2dInfo"></small></div>
+    <div class="bph"><b>Draw (2D)</b>
+      <button type="button" class="bi" data-b="undo" title="Undo (Ctrl+Z)">${ic('undo')}Undo</button>
+      <button type="button" class="bi" data-b="redo" title="Redo (Ctrl+Y)">${ic('redo')}Redo</button>
+      <button type="button" class="bi danger" data-b="clear" title="Clear the sketch">${ic('trash')}Clear</button>
+      <small id="b2dInfo"></small></div>
     <div class="bpal">
       <div class="brow">${tools.map(toolBtn).join('')}<span class="bsep"></span>
         <button type="button" class="bt2" data-tool="move" title="Move atoms (drag). Right-drag or Alt-drag pans, wheel zooms" aria-label="Move atoms"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>
         <button type="button" class="bt2" data-tool="erase" title="Erase atom or bond" aria-label="Erase"><svg class="ic" viewBox="0 0 24 24"><path d="M5 15l8-9 6 6-6 7H8zM9 10l6 6"/></svg></button>
+        <button type="button" class="bt2" data-tool="lasso" title="Lasso: drag a loop around part of the drawing to select it (Shift adds, double-click selects a whole molecule). Then move it by dragging, or copy, flip, rotate or delete it" aria-label="Lasso select"><svg class="ic" viewBox="0 0 24 24">${ICON.lasso}</svg></button>
         <button type="button" class="bt2" data-tool="charge+" title="Add positive charge (Shift: negative)">+</button>
         <button type="button" class="bt2" data-tool="charge-" title="Add negative charge (Shift: positive)">&minus;</button></div>
       <div class="brow">${els}
@@ -107,10 +100,18 @@
         <button type="button" class="bt2 wide" data-b="cleanup2d" title="Tidy the 2D drawing">${ic('clean')}Clean-up</button>
         <button type="button" class="bt2 wide" data-b="fit2d" title="Fit the drawing to the window (double-click empty space)">${ic('fit')}Fit</button></div>
     </div>
-    <div class="bcv"><canvas id="bCanvas" aria-label="2D structure editor"></canvas><div class="bnote2d" id="bNote2d" hidden></div></div>
+    <div class="bcv"><canvas id="bCanvas" aria-label="2D structure editor"></canvas><div class="bnote2d" id="bNote2d" hidden></div>
+      <div class="bselbar" id="bSelBar" hidden role="toolbar" aria-label="Selection"><b id="bSelN"></b>
+        <button type="button" class="bi" data-b="sel-dup" title="Duplicate the selection (Ctrl+C then Ctrl+V)">${ic('copy')}Copy</button>
+        <button type="button" class="bi" data-b="sel-fliph" title="Mirror left-right">Flip ↔</button>
+        <button type="button" class="bi" data-b="sel-flipv" title="Mirror top-bottom">Flip ↕</button>
+        <button type="button" class="bi" data-b="sel-rotl" title="Rotate 15° anticlockwise">Rotate −15°</button>
+        <button type="button" class="bi" data-b="sel-rotr" title="Rotate 15° clockwise">Rotate +15°</button>
+        <button type="button" class="bi danger" data-b="sel-del" title="Delete the selection (Del)">${ic('trash')}Delete</button>
+        <button type="button" class="bi" data-b="sel-none" title="Deselect (Esc)">✕</button></div></div>
   </section>
   <section class="bp" aria-label="3D structure">
-    <div class="bph"><span class="bn">2</span><b>3D structure</b><span class="bmock" id="bTag">force-field start geometry</span><small id="b3dInfo"></small></div>
+    <div class="bph"><b>3D structure</b><span class="bmock" id="bTag">force-field start geometry</span><small id="b3dInfo"></small></div>
     <div class="b3wrap"><div id="b3d" class="b3d"></div>
       <div class="bstale" id="bStale" hidden><span>The sketch changed after you edited the 3D geometry.</span><button type="button" class="bt2 wide blue" data-b="regen">Rebuild 3D from sketch</button></div>
       <div class="bmsg" id="b3dMsg" hidden></div></div>
@@ -128,22 +129,23 @@
     </div>
   </section>
   <aside class="bp bside" aria-label="Edit geometry and export">
-    <div class="bph"><span class="bn">3</span><b>Edit geometry</b><small>moves the highlighted side</small></div>
+    <div class="bph"><b>Edit geometry</b><small>moves the highlighted side</small></div>
     <div class="bsec" id="bEdit"></div>
-    <div class="bph"><span class="bn">4</span><b>Input file</b><small id="bxFile"></small></div>
+    <div class="bph"><b>Input file</b><small id="bxFile"></small></div>
     <div class="bsec bexp">
       <div class="seg2" role="group" aria-label="Program"><button type="button" data-prog="gaussian" class="on">Gaussian</button><button type="button" data-prog="orca">ORCA</button></div>
       <label class="bf">Job<select id="bxJob">${jobOpts}</select></label>
       <div class="bf2"><label class="bf">Method<select id="bxFn">${fnOpts}</select></label><label class="bf">Basis<select id="bxBasis">${baOpts}</select></label></div>
+      <div class="bf2"><label class="bf">Restricted / unrestricted<select id="bxRef">${refOpts}</select></label><label class="bf">Dispersion<select id="bxDisp">${dispOpts}</select></label></div>
+      <label class="bf bfc" id="bxBSrow" hidden><input type="checkbox" id="bxBS"> Broken-symmetry guess for an unrestricted singlet (guess=mix)</label>
       <div class="bf2"><label class="bf">Solvent<select id="bxSolv">${solOpts}</select></label><label class="bf">Model<select id="bxModel"><option value="smd">SMD</option><option value="cpcm">CPCM</option></select></label></div>
       <div class="bf2"><label class="bf">Charge<input type="number" id="bxCharge" step="1" value="0"></label><label class="bf">Multiplicity<input type="number" id="bxMult" step="1" min="1" value="1"></label></div>
       <div class="bf2"><label class="bf">Cores<input type="number" id="bxCores" min="1" step="1" value="8"></label><label class="bf">Memory (GB)<input type="number" id="bxMem" min="1" step="1" value="16"></label></div>
-      <label class="bf bfc"><input type="checkbox" id="bxDisp" checked> Add D3(BJ) dispersion where the method needs it</label>
       <div class="bscan" id="bxScan" hidden></div>
       <label class="bf">Job name<input type="text" id="bxName" value="molecule" autocomplete="off" spellcheck="false"></label>
       <div class="bwarn" id="bxWarn" hidden></div>
       <pre class="bout" id="bxOut" tabindex="0" aria-label="Input file preview"></pre>
-      <div class="brow"><button type="button" class="bt2 wide blue" data-b="copy-input">${ic('copy')}Copy</button><button type="button" class="bt2 wide gold" data-b="dl-input">${ic('down')}Download</button></div>
+      <div class="brow"><button type="button" class="bt2 wide blue" data-b="copy-input">${ic('copy')}Copy</button><button type="button" class="bt2 wide gold" data-b="save">${ic('down')}Save as…</button></div>
       <p class="bhint">Syntax follows the Gaussian 16 and ORCA manuals but has not been run through either program from here. Read the route / keyword lines once before submitting.</p>
     </div>
   </aside>
@@ -157,7 +159,22 @@
     <div class="dlg-btns"><span class="grow"></span><button type="button" class="btn" data-b="smiles-cancel">Cancel</button><button type="submit" class="btn pri" id="bSmilesGo">Import</button></div>
   </form>
 </dialog>
-<input type="file" id="bFile" hidden accept=".mol,.sdf,.xyz,.txt">`;
+<dialog id="bSaveDlg" class="dlg bsave">
+  <form method="dialog" id="bSaveForm">
+    <h3>Save as</h3>
+    <label class="df2">File format<select id="bSaveFmt" aria-label="File format"></select></label>
+    <div class="bf2" id="bSaveCustom" hidden>
+      <label class="df2">Extension<input type="text" id="bSaveExt" value="txt" maxlength="12" autocomplete="off" spellcheck="false"></label>
+      <label class="df2">Content<select id="bSaveKind"><option value="gaussian">Gaussian input</option><option value="orca">ORCA input</option><option value="xyz">XYZ coordinates</option><option value="mol">MOL file</option><option value="smi">SMILES</option></select></label>
+    </div>
+    <label class="df2">File name<span class="bnamerow"><input type="text" id="bSaveName" autocomplete="off" spellcheck="false"><span id="bSaveSuffix" class="bsuf"></span></span></label>
+    <div class="bwarn" id="bSaveWarn" hidden></div>
+    <pre class="bout bsavep" id="bSavePrev" tabindex="0" aria-label="File preview"></pre>
+    <p class="dlg-p" id="bSaveErr" hidden></p>
+    <div class="dlg-btns"><span class="grow"></span><button type="button" class="btn" data-b="save-cancel">Cancel</button><button type="button" class="btn" data-b="save-copy">Copy</button><button type="submit" class="btn blue" id="bSaveGo">Save</button></div>
+  </form>
+</dialog>
+<input type="file" id="bFile" hidden>`;
     }
 
     // ------------------------------------------------------------------ 3D model
@@ -301,10 +318,9 @@
     }
 
     function selType() { return { 2: 'bond', 3: 'angle', 4: 'dihedral' }[B.sel.length] || null; }
-    function chainBonded() { for (let i = 0; i + 1 < B.sel.length; i++) if (!B.g.adj[B.sel[i]].includes(B.sel[i + 1])) return false; return true; }
     function currentPlan() {
         const t = selType();
-        if (!t || !B.g || !chainBonded()) return null;
+        if (!t || !B.g) return null;
         return E.editPlan(B.g, t, B.sel, B.side);
     }
     function selValue() {
@@ -325,27 +341,26 @@
         const val = selValue();
         let body = '';
         if (!B.sel.length) body = '<p class="bhint">Click 2, 3 or 4 atoms in the 3D view to select a <b>bond</b>, <b>angle</b> or <b>dihedral</b>. The side you move is highlighted in blue.</p>';
-        else if (B.sel.length === 1) body = '<p class="bhint">Pick more atoms: 2 = bond, 3 = angle, 4 = dihedral.</p>';
+        else if (B.sel.length === 1) body = '<p class="bhint">Pick more atoms: 2 = distance / bond, 3 = angle, 4 = dihedral. The atoms may belong to different molecules.</p>';
         else {
-            const bonded = chainBonded();
             const plan = currentPlan();
-            if (!bonded) body = `<div class="bval"><span class="bl">${esc(val.label)}</span><b>${esc(val.text)}</b></div><p class="bhint">These atoms are not a bonded chain, so the value can only be measured. For a bond, angle or dihedral pick atoms that are bonded one after another.</p>`;
-            else {
-                const type = selType();
-                const step = type === 'bond' ? 0.01 : 1, big = type === 'bond' ? 0.05 : 5;
-                const min = type === 'bond' ? 0.7 : type === 'angle' ? 20 : -180, max = type === 'bond' ? 3.2 : type === 'angle' ? 180 : 180;
-                const cur = val.value;
-                const nMove = plan && plan.atoms ? plan.atoms.size : 0;
-                body = `<div class="bval"><span class="bl">${esc(val.label)}</span><b id="bCur">${esc(val.text)}</b></div>
+            const type = selType();
+            const step = type === 'bond' ? 0.01 : 1, big = type === 'bond' ? 0.05 : 5;
+            const min = type === 'bond' ? 0.7 : type === 'angle' ? 20 : -180, max = type === 'bond' ? (plan && plan.inter ? 12 : 3.2) : 180;
+            const cur = val.value;
+            const nMove = plan && plan.atoms ? plan.atoms.size : 0;
+            const sideName = B.side === 'end' ? atomName(B.sel[B.sel.length - 1]) : atomName(B.sel[0]);
+            const kind = plan && plan.inter ? (type === 'bond' ? 'Distance between molecules' : type === 'angle' ? 'Angle across molecules' : 'Dihedral across molecules') : '';
+            body = `${kind ? `<div class="bhint btag">${kind}: the whole molecule on the moving side is shifted or rotated rigidly.</div>` : ''}<div class="bval"><span class="bl">${esc(val.label)}</span><b id="bCur">${esc(val.text)}</b></div>
 <div class="bedit"><button type="button" class="bt2" data-b="step" data-d="${-big}" title="−${big}">«</button><button type="button" class="bt2" data-b="step" data-d="${-step}" title="−${step}">‹</button>
 <input type="number" id="bVal" step="${step}" value="${cur.toFixed(type === 'bond' ? 3 : 1)}" aria-label="New value"><span class="bu">${val.unit}</span>
 <button type="button" class="bt2" data-b="step" data-d="${step}" title="+${step}">›</button><button type="button" class="bt2" data-b="step" data-d="${big}" title="+${big}">»</button></div>
 <input type="range" id="bRange" min="${min}" max="${max}" step="${type === 'bond' ? 0.005 : 0.5}" value="${Math.max(min, Math.min(max, cur))}" aria-label="Adjust value">
-<div class="brow"><button type="button" class="bt2 wide" data-b="swap" title="Move the other half of the molecule instead">⇄ Move ${B.side === 'end' ? atomName(B.sel[B.sel.length - 1]) + ' side' : atomName(B.sel[0]) + ' side'} (${plan && plan.ring ? 'ring' : nMove + ' atoms'})</button></div>
-${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"${B.relax ? ' checked' : ''}> Ring: relax the ring while holding this value</label>` : ''}
-<div class="bhint" id="bEditMsg">${plan && plan.ring && !B.relax ? 'This coordinate is part of a ring. Tick “Relax ring” to adjust it.' : (plan && plan.ring ? 'Release the slider or press Enter to apply.' : '')}</div>`;
-            }
+<div class="brow"><button type="button" class="bt2 wide" data-b="swap" title="Move the other side instead">⇄ Move the ${esc(sideName)} side (${plan && plan.ring ? 'relaxed' : nMove + ' atoms'})</button></div>
+${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"${B.relax ? ' checked' : ''}> Relax the structure while holding this value (ring, or atoms of one molecule that are not bonded)</label>` : ''}
+<div class="bhint" id="bEditMsg">${plan && plan.ring && !B.relax ? 'These atoms cannot be moved independently. Tick “Relax” to adjust the value.' : (plan && plan.ring ? 'Release the slider or press Enter to apply.' : '')}</div>`;
         }
+        if (false) { /* keeps the structure of the old bonded-only branch out of the way */ }
         const undo = B.hist.length ? `<button type="button" class="mini" data-b="undo3d">Undo edit</button>` : '';
         box.innerHTML = `<div class="bchips">${chips}${undo}</div>${body}`;
         updateScanSection();
@@ -353,9 +368,9 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
 
     function applyValue(val, commit) {
         const type = selType();
-        if (!type || !B.g || !chainBonded() || !Number.isFinite(val)) return;
+        if (!type || !B.g || !Number.isFinite(val)) return;
         const plan = currentPlan();
-        if (plan && plan.ring && !B.relax) { const m = $('#bEditMsg'); if (m) m.textContent = 'This coordinate is part of a ring. Tick “Relax ring” to adjust it.'; return; }
+        if (plan && plan.ring && !B.relax) { const m = $('#bEditMsg'); if (m) m.textContent = 'These atoms cannot be moved independently. Tick “Relax” to adjust the value.'; return; }
         if (plan && plan.ring && !commit) { const c = $('#bCur'); if (c) c.textContent = `target ${val.toFixed(type === 'bond' ? 3 : 1)}`; return; }
         if (!B.editBase) B.editBase = Float64Array.from(B.x);
         const res = E.editCoordinate(B.g, B.editBase, { type, atoms: B.sel, value: val, side: B.side, relax: B.relax });
@@ -374,7 +389,7 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
     // ------------------------------------------------------------------ export panel
     function exportCoord() {
         const t = selType();
-        if (!t || !B.g || !chainBonded()) return null;
+        if (!t || !B.g) return null;
         const cur = E.currentValue(B.x, t, B.sel);
         return { type: t, atoms: B.sel.slice(), value: cur, step: Number(B.exp.step) || 0, n: Math.max(1, Math.floor(Number(B.exp.n) || 1)) };
     }
@@ -385,19 +400,19 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         if (job !== 'scan' && job !== 'freeze') { box.hidden = true; return; }
         box.hidden = false;
         const co = exportCoord();
-        if (!co) { box.innerHTML = '<p class="bhint">Select a bonded bond, angle or dihedral in the 3D view; it is used for the ' + (job === 'scan' ? 'scan' : 'constraint') + '.</p>'; return; }
+        if (!co) { box.innerHTML = '<p class="bhint">Select a bond, angle or dihedral in the 3D view; it is used for the ' + (job === 'scan' ? 'scan' : 'constraint') + '.</p>'; return; }
         const names = co.atoms.map(atomName).join('–');
         const u = co.type === 'bond' ? 'Å' : '°';
         if (job === 'freeze') { box.innerHTML = `<div class="bval"><span class="bl">Held at</span><b>${esc(names)} = ${fmt(co.value, co.type === 'bond' ? 3 : 1)} ${u}</b></div>`; return; }
         const end = co.value + co.step * co.n;
         box.innerHTML = `<div class="bval"><span class="bl">Scan ${esc(names)}</span><b>${fmt(co.value, co.type === 'bond' ? 3 : 1)} → ${fmt(end, co.type === 'bond' ? 3 : 1)} ${u}</b></div>
 <div class="bf2"><label class="bf">Step (${u})<input type="number" id="bxStep" step="${co.type === 'bond' ? 0.05 : 5}" value="${B.exp.step}"></label><label class="bf">Steps<input type="number" id="bxN" min="1" step="1" value="${B.exp.n}"></label></div>
-<p class="bhint">The scan starts from the geometry shown now, so set the starting value in step 3 first.</p>`;
+<p class="bhint">The scan starts from the geometry shown now, so set the starting value under Edit geometry first.</p>`;
     }
 
     function inputOptions() {
         const e = B.exp;
-        return { program: e.program, job: e.job, functional: e.functional, basis: e.basis, dispersion: e.dispersion, solvent: e.solvent, solvModel: e.solvModel, charge: e.charge, mult: e.mult, nproc: e.nproc, memGB: e.memGB, name: e.name, title: (B.g ? C.formulaOf(B.g.atoms) : '') + ' | LogiDFT Builder', coord: exportCoord() };
+        return { program: e.program, job: e.job, functional: e.functional, basis: e.basis, dispersion: e.dispersion, solvent: e.solvent, solvModel: e.solvModel, charge: e.charge, mult: e.mult, nproc: e.nproc, memGB: e.memGB, name: e.name, reference: e.reference, brokenSym: e.brokenSym, title: (B.g ? C.formulaOf(B.g.atoms) : '') + ' | LogiDFT Builder', coord: exportCoord() };
     }
 
     function updateExport() {
@@ -416,7 +431,8 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         const e = B.exp;
         $$('#builderMain [data-prog]').forEach(b => b.classList.toggle('on', b.dataset.prog === e.program));
         $('#bxJob').value = e.job; $('#bxFn').value = e.functional; $('#bxBasis').value = e.basis; $('#bxSolv').value = e.solvent; $('#bxModel').value = e.solvModel;
-        $('#bxCharge').value = e.charge; $('#bxMult').value = e.mult; $('#bxCores').value = e.nproc; $('#bxMem').value = e.memGB; $('#bxDisp').checked = e.dispersion;
+        $('#bxCharge').value = e.charge; $('#bxMult').value = e.mult; $('#bxCores').value = e.nproc; $('#bxMem').value = e.memGB; $('#bxDisp').value = e.dispersion; $('#bxRef').value = e.reference; $('#bxBS').checked = e.brokenSym;
+        $('#bxBSrow').hidden = !(e.reference === 'u' && e.mult === 1 && e.program === 'gaussian');
         $('#bxName').value = e.name;
         Array.from($('#bxFn').options).forEach(o => { o.disabled = I.FUNCTIONALS[o.value].orcaOnly && e.program === 'gaussian'; });
         if (I.FUNCTIONALS[e.functional].orcaOnly && e.program === 'gaussian') { e.functional = 'b3lyp'; $('#bxFn').value = 'b3lyp'; }
@@ -468,27 +484,28 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
 
     function loadText(name, text) {
         try {
-            const ext = (name.split('.').pop() || '').toLowerCase();
-            const base = name.replace(/\.[^.]+$/, '');
-            if (ext === 'xyz' || (ext !== 'mol' && ext !== 'sdf' && !/V2000/.test(text))) {
-                const p = C.parseXYZ(text);
-                if (!p) throw new Error('No coordinates found');
-                if (p.atoms.length > 600) throw new Error('Too many atoms (limit 600)');
-                import3D(p.atoms, null, base);
-                toast(`Loaded ${p.atoms.length} atoms from ${name}`, 'success');
-            } else {
-                const m = C.parseMol(text);
+            const r = F.parseAny(name, text);
+            const clean = (r.title || 'molecule').replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 40) || 'molecule';
+            const note = r.note ? ` (${r.note})` : '';
+            if (r.type === 'smiles') {
+                importSMILES(r.text);
+                B.exp.name = clean;
+                toast(`Read SMILES from ${name}`, 'success');
+            } else if (r.type === '2d') {
+                const m = r.mol;
                 if (m.atoms.length > 600) throw new Error('Too many atoms (limit 600)');
-                if (m.hasZ) { import3D(m.atoms, m.bonds, base); toast(`Loaded 3D structure from ${name}`, 'success'); }
-                else {
-                    const mol = { atoms: m.atoms.map(a => ({ el: a.el, x: a.x, y: -a.y, charge: a.charge })), bonds: m.bonds };
-                    const hs = mol.atoms.filter(a => a.el === 'H').length;
-                    if (hs) toast('Explicit hydrogens in 2D molfiles are dropped; they are re-added from valence.', 'info');
-                    stripHydrogens(mol);
-                    normaliseBondLength(mol);
-                    B.exp.name = base.replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 40) || 'molecule';
-                    B.sk.setMol(mol);
-                }
+                const mol = { atoms: m.atoms.map(a => ({ el: a.el, x: a.x, y: -a.y, charge: a.charge })), bonds: m.bonds };
+                const hs = mol.atoms.filter(a => a.el === 'H').length;
+                if (hs) toast('Explicit hydrogens in 2D molfiles are dropped; they are re-added from valence.', 'info');
+                stripHydrogens(mol);
+                normaliseBondLength(mol);
+                B.exp.name = clean;
+                B.sk.setMol(mol);
+                if (!hs) toast(`Loaded 2D structure from ${name}${note}`, 'success');
+            } else {
+                import3D(r.atoms, r.bonds, r.title ? clean : null, r.charge);
+                if (r.mult) { B.exp.mult = r.mult; B.exp.multTouched = true; syncExportForm(); updateExport(); }
+                toast(`Loaded ${r.atoms.length} atoms from ${name}${note}`, 'success');
             }
         } catch (err) { toast('Could not read ' + name + ': ' + err.message, 'error'); }
     }
@@ -514,13 +531,6 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         B.sk.setMol(mol);
     }
 
-    function fromAnalyse() {
-        const s = NS.activeStructure && NS.activeStructure();
-        if (!s || !s.atoms || !s.atoms.length) { toast('Select a structure in the Analyse workspace first.', 'error'); return; }
-        try { import3D(s.atoms.map(a => ({ el: a.symbol, x: a.x, y: a.y, z: a.z })), null, s.title || 'structure'); toast(`Took ${s.atoms.length} atoms from “${s.title}”`, 'success'); }
-        catch (err) { toast(err.message, 'error'); }
-    }
-
     // ------------------------------------------------------------------ actions
     const ACT = {
         undo: () => { B.sk.undo(); }, redo: () => { B.sk.redo(); },
@@ -529,8 +539,7 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         cleanup2d: () => { if (!B.sk.mol.atoms.length) return; const m = JSON.parse(JSON.stringify(B.sk.mol)); NS.layout2D(m, { keep: true }); B.sk.setMol(m, { keepHistory: true }); },
         smiles: () => { const d = $('#bSmilesDlg'); $('#bSmilesErr').hidden = true; if (d.showModal) d.showModal(); setTimeout(() => $('#bSmilesIn').focus(), 30); },
         'smiles-cancel': () => { const d = $('#bSmilesDlg'); if (d.close) d.close(); },
-        open: () => $('#bFile').click(),
-        'from-analyse': fromAnalyse,
+        open: () => { const f = $('#bFile'); f.value = ''; f.click(); },
         regen: () => { B.stale = false; B.dirty3d = false; regen3D(1); },
         clean3d: () => {
             if (!B.g) return;
@@ -544,23 +553,91 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         swap: () => { B.side = B.side === 'end' ? 'start' : 'end'; B.editBase = null; render3D(false); updateEditPanel(); },
         frame: () => { if (B.viewer) { B.viewer.zoomTo(); B.viewer.render(); } },
         png: () => { if (!B.viewer) return; B.viewer.render(); const uri = B.viewer.pngURI(); const a = doc.createElement('a'); a.href = uri; a.download = (B.exp.name || 'structure') + '.png'; doc.body.appendChild(a); a.click(); a.remove(); },
-        'dl-xyz': () => { if (!B.g) return toast('Nothing to download yet.', 'error'); download(C.toXYZ(modelAtoms(), `${C.formulaOf(B.g.atoms)} | LogiDFT Builder`), (B.exp.name || 'molecule') + '.xyz', 'chemical/x-xyz'); },
-        'dl-mol': () => { if (!B.g) return toast('Nothing to download yet.', 'error'); download(C.toMol(modelAtoms(), B.g.bonds.map(b => ({ a: b.a, b: b.b, order: b.order })), B.exp.name), (B.exp.name || 'molecule') + '.mol', 'chemical/x-mdl-molfile'); },
-        'dl-input': () => { if (!B.g) return toast('Draw a molecule first.', 'error'); updateExport(); download(B.lastInput.text, B.lastInput.filename, 'text/plain'); },
+        save: () => openSave(),
+        'save-cancel': () => { const d = $('#bSaveDlg'); if (d.close) d.close(); },
+        'save-copy': () => { try { const f = makeFile(); copy(f.text, 'Copied ' + f.filename); } catch (err) { showSaveErr(err.message); } },
+        'sel-dup': () => B.sk.duplicateSel(), 'sel-fliph': () => B.sk.flipSel('h'), 'sel-flipv': () => B.sk.flipSel('v'),
+        'sel-rotl': () => B.sk.rotateSel(-15), 'sel-rotr': () => B.sk.rotateSel(15), 'sel-del': () => B.sk.deleteSel(), 'sel-none': () => B.sk.clearSel(),
         'copy-input': () => { if (!B.g) return toast('Draw a molecule first.', 'error'); updateExport(); copy(B.lastInput.text, 'Copied the input file'); },
         step: el => { const inp = $('#bVal'); if (!inp) return; const d = parseFloat(el.dataset.d); const v = parseFloat(inp.value) + d; inp.value = v.toFixed(selType() === 'bond' ? 3 : 1); applyValue(v, true); }
     };
 
+    // ------------------------------------------------------------------ saving (any format)
+    const SAVE_FORMATS = [
+        ['Input files', [['gjf', 'Gaussian input (.gjf)', 'gjf', 'gaussian'], ['com', 'Gaussian input (.com)', 'com', 'gaussian'], ['inp', 'ORCA input (.inp)', 'inp', 'orca']]],
+        ['Structure files', [['xyz', 'XYZ coordinates (.xyz)', 'xyz', 'xyz'], ['mol', 'MDL molfile (.mol)', 'mol', 'mol'], ['sdf', 'SDF (.sdf)', 'sdf', 'sdf'], ['pdb', 'Protein Data Bank (.pdb)', 'pdb', 'pdb'], ['mol2', 'Tripos Mol2 (.mol2)', 'mol2', 'mol2'], ['smi', 'SMILES (.smi), from the 2D sketch', 'smi', 'smi']]],
+        ['Other', [['custom', 'Other extension…', '', 'custom']]]
+    ];
+    const SAVE_FLAT = SAVE_FORMATS.reduce((a, g) => a.concat(g[1]), []);
+
+    function makeFile() {
+        if (!B.g) throw new Error('Draw or open a molecule first.');
+        const key = $('#bSaveFmt').value;
+        const fm = SAVE_FLAT.find(f => f[0] === key) || SAVE_FLAT[0];
+        let kind = fm[3], ext = fm[2];
+        if (key === 'custom') { kind = $('#bSaveKind').value; ext = ($('#bSaveExt').value || 'txt').replace(/^\.+/, '').replace(/[^A-Za-z0-9_-]/g, '') || 'txt'; }
+        const base = ($('#bSaveName').value || B.exp.name || 'molecule').replace(/[\\/:*?"<>|\s]+/g, '_').replace(/\.+$/, '') || 'molecule';
+        const atoms = modelAtoms(), bonds = B.g.bonds.map(b => ({ a: b.a, b: b.b, order: b.order })), title = base;
+        let text, warnings = [], mime = 'text/plain';
+        if (kind === 'gaussian' || kind === 'orca') {
+            const r = I.buildInput(Object.assign(inputOptions(), { program: kind, name: base, ext }), atoms);
+            text = r.text; warnings = r.warnings;
+        } else if (kind === 'xyz') text = C.toXYZ(atoms, `${C.formulaOf(B.g.atoms)} | LogiDFT Builder`);
+        else if (kind === 'mol') text = C.toMol(atoms, bonds, title);
+        else if (kind === 'sdf') text = F.toSDF(atoms, bonds, title);
+        else if (kind === 'pdb') text = F.toPDB(atoms, bonds, title);
+        else if (kind === 'mol2') text = F.toMol2(atoms, bonds, title);
+        else if (kind === 'smi') {
+            if (!B.sk.mol.atoms.length) throw new Error('SMILES is written from the 2D sketch. Draw the molecule (or import a SMILES / .mol file) first; imported 3D coordinates have no bond orders.');
+            text = F.toSMILES(B.sk.mol) + ' ' + base + '\n';
+        } else throw new Error('Unknown format');
+        if ((kind === 'mol' || kind === 'sdf' || kind === 'mol2' || kind === 'pdb') && B.source === 'import') warnings.push('Bonds were perceived from the geometry and are all written as single bonds.');
+        return { text, filename: base + '.' + ext, warnings, mime };
+    }
+
+    function showSaveErr(m) { const e = $('#bSaveErr'); e.textContent = m || ''; e.hidden = !m; }
+    function refreshSave() {
+        const key = $('#bSaveFmt').value;
+        $('#bSaveCustom').hidden = key !== 'custom';
+        const fm = SAVE_FLAT.find(f => f[0] === key);
+        const prev = $('#bSavePrev'), warn = $('#bSaveWarn'), go = $('#bSaveGo');
+        let f = null;
+        try { f = makeFile(); showSaveErr(''); } catch (err) { showSaveErr(err.message); }
+        $('#bSaveSuffix').textContent = f ? f.filename.slice(f.filename.lastIndexOf('.')) : (fm && fm[2] ? '.' + fm[2] : '');
+        prev.textContent = f ? f.text.split('\n').slice(0, 60).join('\n') + (f.text.split('\n').length > 60 ? '\n…' : '') : '';
+        warn.hidden = !(f && f.warnings.length); warn.innerHTML = f ? f.warnings.map(w => '⚠ ' + esc(w)).join('<br>') : '';
+        go.disabled = !f;
+    }
+    function openSave(preKey) {
+        if (!B.g) { toast('Draw or open a molecule first.', 'error'); return; }
+        const sel = $('#bSaveFmt');
+        if (!sel.options.length) sel.innerHTML = SAVE_FORMATS.map(g => `<optgroup label="${g[0]}">${g[1].map(f => `<option value="${f[0]}">${esc(f[1])}</option>`).join('')}</optgroup>`).join('');
+        sel.value = preKey || B.saveFmt || (B.exp.program === 'orca' ? 'inp' : 'gjf');
+        $('#bSaveName').value = B.exp.name || 'molecule';
+        refreshSave();
+        const d = $('#bSaveDlg'); if (d.showModal) d.showModal();
+    }
+
     // ------------------------------------------------------------------ wiring
     function bind() {
         const main = $('#builderMain');
-        main.addEventListener('click', e => {
+        const onClick = e => {
             const t = e.target.closest('[data-tool]');
             if (t) { selectTool(t); return; }
             const p = e.target.closest('[data-prog]');
             if (p) { B.exp.program = p.dataset.prog; syncExportForm(); updateExport(); return; }
             const a = e.target.closest('[data-b]');
             if (a && ACT[a.dataset.b]) { ACT[a.dataset.b](a); }
+        };
+        main.addEventListener('click', onClick);
+        const hdr = $('#bHdr'); if (hdr) hdr.addEventListener('click', onClick);
+        $('#bSaveFmt').addEventListener('change', () => { B.saveFmt = $('#bSaveFmt').value; refreshSave(); });
+        ['#bSaveName', '#bSaveExt', '#bSaveKind'].forEach(id => $(id).addEventListener('input', refreshSave));
+        $('#bSaveKind').addEventListener('change', refreshSave);
+        $('#bSaveForm').addEventListener('submit', e => {
+            e.preventDefault();
+            try { const f = makeFile(); download(f.text, f.filename, f.mime); B.exp.name = f.filename.replace(/\.[^.]+$/, ''); $('#bSaveDlg').close(); toast('Saved ' + f.filename, 'success'); updateAll(); }
+            catch (err) { showSaveErr(err.message); }
         });
         $('#bRing').addEventListener('change', () => { selectTool($('#bRingBtn')); });
         $('#bMoreEl').addEventListener('change', e => { const v = e.target.value; if (!v) return; $$('#builderMain .bt2').forEach(b => b.classList.remove('on')); B.sk.setTool('atom', { element: v }); e.target.classList.add('on'); });
@@ -575,11 +652,18 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         });
         edit.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'bVal') { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { applyValue(v, true); updateEditPanel(); } } });
         // export form
-        const num = (id, key, int) => $(id).addEventListener('input', e => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { B.exp[key] = int ? Math.round(v) : v; if (key === 'charge') { B.exp.chargeTouched = true; if (!B.exp.multTouched) { B.exp.mult = autoMult(); $('#bxMult').value = B.exp.mult; } } if (key === 'mult') B.exp.multTouched = true; updateExport(); } });
+        const num = (id, key, int) => $(id).addEventListener('input', e => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { B.exp[key] = int ? Math.round(v) : v; if (key === 'charge') { B.exp.chargeTouched = true; if (!B.exp.multTouched) { B.exp.mult = autoMult(); $('#bxMult').value = B.exp.mult; } } if (key === 'mult') B.exp.multTouched = true; $('#bxBSrow').hidden = !(B.exp.reference === 'u' && B.exp.mult === 1 && B.exp.program === 'gaussian'); updateExport(); } });
         num('#bxCharge', 'charge', true); num('#bxMult', 'mult', true); num('#bxCores', 'nproc', true); num('#bxMem', 'memGB', true);
         const sel = (id, key) => $(id).addEventListener('change', e => { B.exp[key] = e.target.value; if (key === 'job') { updateScanSection(); } updateExport(); });
-        sel('#bxJob', 'job'); sel('#bxFn', 'functional'); sel('#bxBasis', 'basis'); sel('#bxSolv', 'solvent'); sel('#bxModel', 'solvModel');
-        $('#bxDisp').addEventListener('change', e => { B.exp.dispersion = e.target.checked; updateExport(); });
+        sel('#bxJob', 'job'); sel('#bxBasis', 'basis'); sel('#bxSolv', 'solvent'); sel('#bxModel', 'solvModel');
+        $('#bxFn').addEventListener('change', e => {
+            B.exp.functional = e.target.value;
+            if (!B.exp.dispTouched) B.exp.dispersion = e.target.value === 'm062x' ? 'd3' : 'd3bj';
+            syncExportForm(); updateExport();
+        });
+        $('#bxRef').addEventListener('change', e => { B.exp.reference = e.target.value; syncExportForm(); updateExport(); });
+        $('#bxDisp').addEventListener('change', e => { B.exp.dispersion = e.target.value; B.exp.dispTouched = true; updateExport(); });
+        $('#bxBS').addEventListener('change', e => { B.exp.brokenSym = e.target.checked; updateExport(); });
         $('#bxName').addEventListener('input', e => { B.exp.name = e.target.value || 'molecule'; updateExport(); });
         $('#bxScan').addEventListener('input', e => {
             if (e.target.id === 'bxStep') { B.exp.step = parseFloat(e.target.value) || 0; }
@@ -648,7 +732,7 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         B.inited = true;
         const main = $('#builderMain');
         main.innerHTML = markup();
-        B.sk = new NS.Sketcher($('#bCanvas'), { onChange: onSketchChange });
+        B.sk = new NS.Sketcher($('#bCanvas'), { onChange: onSketchChange, onSelect: n => { const bar = $('#bSelBar'); if (bar) { bar.hidden = !n; $('#bSelN').textContent = n + (n === 1 ? ' atom' : ' atoms') + ' selected'; } } });
         bind();
         selectTool($('#builderMain [data-tool="bond"]'));
         syncExportForm();

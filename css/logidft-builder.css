@@ -22,21 +22,32 @@
 .app[data-mode=builder]{grid-template-rows:auto minmax(0,1fr) 26px}
 
 /* ---- builder layout ---- */
-.bmain{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;background:var(--bg0)}
-.btb{display:flex;align-items:center;gap:4px;padding:4px 8px;background:var(--bg2);border-bottom:1px solid var(--ln);flex-wrap:wrap;min-width:0}
-.btb .sep{width:1px;height:18px;background:var(--bg5);margin:0 4px}
-.btb .grow{flex:1}
-.btb .tb{border:1px solid transparent}
-.btb .tb:hover{background:var(--bg5)}
-.btb .tb.blue,.btb .tb.gold{border-color:transparent}
+.bmain{display:grid;grid-template-rows:minmax(0,1fr);min-height:0;min-width:0;background:var(--bg0)}
 .bform{font:12px var(--mono);color:var(--tx2);padding:0 8px;white-space:nowrap}
+.bhdr{display:none;align-items:center;gap:4px;margin-left:4px;min-width:0}
+.app[data-mode=builder] .bhdr{display:flex}
+.bhdr .tb.blue,.bhdr .tb.gold{border:1px solid transparent}
+.bph .bi,.bselbar .bi{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;background:var(--bg5);border:1px solid var(--ln);border-radius:2px;color:var(--tx);font-size:11.5px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.bph .bi:first-of-type{margin-left:6px}
+.bph .bi:hover,.bselbar .bi:hover{background:var(--bg6)}
+.bi svg.ic{width:14px;height:14px}
+.bi.danger:hover{background:#7f1d1d;color:#fff}
+.bselbar{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:rgba(24,28,34,.94);border:1px solid var(--blue);padding:4px 6px;z-index:5;border-radius:3px}
+:root[data-theme=light] .bselbar{background:rgba(255,255,255,.96)}
+.bselbar b{font-size:12px;margin-right:6px;color:var(--tx)}
+.btag{color:var(--blue-h);font-weight:600}
+.bsave{width:min(560px,94vw)}
+.bsave .bsavep{height:230px;margin:2px 0}
+.bsave .df2{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--tx2);margin-bottom:8px;flex:1}
+.bsave .df2 select,.bsave .df2 input{background:var(--bg5);border:1px solid var(--ln);border-radius:2px;padding:4px 8px;height:30px;color:var(--tx);min-width:0}
+.bnamerow{display:flex;align-items:center;gap:6px}.bnamerow input{flex:1}.bsuf{font:13px var(--mono);color:var(--hi)}
+#bCanvas[data-tool=lasso]{cursor:cell}
 .bpanes{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,1.35fr) minmax(330px,.85fr);gap:1px;background:var(--ln);min-height:0;min-width:0}
 .bp{background:var(--bg3);display:flex;flex-direction:column;min-height:0;min-width:0;position:relative}
 .bside{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .bph{display:flex;align-items:center;gap:8px;height:34px;min-height:34px;padding:0 12px;background:var(--bg4);border-bottom:1px solid var(--ln);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .bph b{font-weight:700;color:var(--hi)}
 .bph small{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--tx2);font-weight:400;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.bn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;letter-spacing:0;flex:none}
 .bmock{background:var(--gold,#facc15);color:#14171c;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:none;padding:2px 8px;border-radius:2px}
 .bmock.bad{background:#ef4444;color:#fff}
 
@@ -110,6 +121,10 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 
 /* The header is crowded below ~1740px: keep the icons, drop the text labels (every button has a tooltip) */
 @media (max-width:1740px){
-  #topbar .tb>span{display:none}
-  #topbar .tb{padding:0 7px}
+  #topbar .tb:not(.bk)>span{display:none}
+  #topbar .tb:not(.bk){padding:0 7px}
 }
+
+/* Builder header buttons keep their text labels at every width (the width budget has room for three) */
+@media (max-width:1280px){.top .tb.bk span{display:inline}}
+@media (max-width:1000px){.top .tb.bk span{display:none}}
