@@ -2,7 +2,7 @@
  * LogiDFT Builder - 2D structure sketcher (canvas).
  *
  * Tools: single / double / triple / wedge / hash bonds, element atoms, ring templates, charge +/-,
- * move, erase.  Keyboard while the pointer is over an atom or bond: C N O S F P B I L(Cl) R(Br) set the element,
+ * move, erase, lasso (select part of a drawing: move, copy, delete, flip, rotate).  Keyboard while the pointer is over an atom or bond: C N O S F P B I L(Cl) R(Br) set the element,
  * 1 2 3 set the bond order, Delete removes, Ctrl+Z / Ctrl+Y undo / redo.
  * Coordinates are in "model units" (one bond = 1.0, y pointing down); the view scale is in pixels per unit.
  */
@@ -39,6 +39,7 @@
             this.theme = 'dark';
             this.info = null;
             this.fitted = false;
+            this.sel = new Set();    // lasso selection (atom indices)
             this._bind();
             this.resize();
         }
@@ -56,6 +57,7 @@
         }
         changed(label) {
             this.info = null;
+            if (label !== 'move' && label !== 'sel' && label !== 'paste' && label !== 'flip' && label !== 'rotate' && this.sel.size) { this.sel = new Set(); this._selChanged(); }
             this.draw();
             if (this.hooks.onChange) this.hooks.onChange(this.mol, label);
         }
@@ -85,6 +87,68 @@
         }
         clear() { if (!this.mol.atoms.length) return; this.mol = { atoms: [], bonds: [] }; this.commit('clear'); }
         setTheme(t) { this.theme = t === 'light' ? 'light' : 'dark'; this.draw(); }
+        _selChanged() { if (this.hooks.onSelect) this.hooks.onSelect(this.sel.size); }
+        setSel(set) { this.sel = set; this._selChanged(); this.draw(); }
+        selectAll() { this.setSel(new Set(this.mol.atoms.map((a, i) => i))); }
+        clearSel() { if (this.sel.size) this.setSel(new Set()); }
+        component(i) {
+            const seen = new Set([i]); const st = [i];
+            while (st.length) { const a = st.pop(); this.neighbours(a).forEach(b => { if (!seen.has(b)) { seen.add(b); st.push(b); } }); }
+            return seen;
+        }
+        deleteSel() {
+            if (!this.sel.size) return false;
+            Array.from(this.sel).sort((p, q) => q - p).forEach(i => this.removeAtom(i));
+            this.sel = new Set(); this.hover = null; this._selChanged(); this.commit('erase'); return true;
+        }
+        _selCentre() {
+            let x = 0, y = 0; this.sel.forEach(i => { x += this.mol.atoms[i].x; y += this.mol.atoms[i].y; });
+            return [x / this.sel.size, y / this.sel.size];
+        }
+        flipSel(axis) {
+            if (!this.sel.size) return;
+            const [cx, cy] = this._selCentre();
+            this.sel.forEach(i => { const a = this.mol.atoms[i]; if (axis === 'h') a.x = 2 * cx - a.x; else a.y = 2 * cy - a.y; });
+            this.mol.bonds.forEach(b => { if (b.stereo && this.sel.has(b.a) && this.sel.has(b.b)) b.stereo = -b.stereo; });   // a mirror image inverts wedge / hash
+            this.commit('flip');
+        }
+        rotateSel(deg) {
+            if (!this.sel.size) return;
+            const [cx, cy] = this._selCentre(), c = Math.cos(deg * RAD), s = Math.sin(deg * RAD);
+            this.sel.forEach(i => { const a = this.mol.atoms[i]; const dx = a.x - cx, dy = a.y - cy; a.x = cx + dx * c - dy * s; a.y = cy + dx * s + dy * c; });
+            this.commit('rotate');
+        }
+        /** Copies the selected atoms and the bonds between them; the copy becomes the selection. */
+        duplicateSel(offset) {
+            if (!this.sel.size) return false;
+            const idx = Array.from(this.sel).sort((p, q) => p - q);
+            const map = new Map(); const off = offset === undefined ? 0.9 : offset;
+            idx.forEach(i => { const a = this.mol.atoms[i]; map.set(i, this.mol.atoms.length); this.mol.atoms.push({ el: a.el, x: a.x + off, y: a.y + off, charge: a.charge || 0 }); });
+            this.mol.bonds.slice().forEach(b => { if (map.has(b.a) && map.has(b.b)) this.mol.bonds.push({ a: map.get(b.a), b: map.get(b.b), order: b.order, stereo: b.stereo || 0 }); });
+            this.sel = new Set(map.values()); this._selChanged(); this.commit('paste'); return true;
+        }
+        copySel() {
+            if (!this.sel.size) return false;
+            const idx = Array.from(this.sel).sort((p, q) => p - q); const map = new Map(idx.map((v, k) => [v, k]));
+            Sketcher.clip = { atoms: idx.map(i => { const a = this.mol.atoms[i]; return { el: a.el, x: a.x, y: a.y, charge: a.charge || 0 }; }), bonds: this.mol.bonds.filter(b => map.has(b.a) && map.has(b.b)).map(b => ({ a: map.get(b.a), b: map.get(b.b), order: b.order, stereo: b.stereo || 0 })) };
+            return true;
+        }
+        paste() {
+            const c = Sketcher.clip; if (!c || !c.atoms.length) return false;
+            const base = this.mol.atoms.length, off = 0.9;
+            c.atoms.forEach(a => this.mol.atoms.push({ el: a.el, x: a.x + off, y: a.y + off, charge: a.charge }));
+            c.bonds.forEach(b => this.mol.bonds.push({ a: b.a + base, b: b.b + base, order: b.order, stereo: b.stereo }));
+            c.atoms.forEach(a => { a.x += off; a.y += off; });   // the next paste lands further along
+            this.sel = new Set(c.atoms.map((a, k) => base + k)); this._selChanged(); this.commit('paste'); return true;
+        }
+        _polyHit(pts, x, y) {
+            let inside = false;
+            for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+                const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+                if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+            }
+            return inside;
+        }
         setTool(t, o) { this.tool = t; if (o && o.element) this.element = o.element; if (o && o.ringN) { this.ringN = o.ringN; this.arom = !!o.arom; } this.cv.dataset.tool = t; }
 
         // ---------------------------------------------------------------- view
@@ -295,7 +359,7 @@
             cv.addEventListener('pointerleave', () => { if (!this.drag) { this.hover = null; this.draw(); } });
             cv.addEventListener('wheel', e => this._wheel(e), { passive: false });
             cv.addEventListener('keydown', e => this._key(e));
-            cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(); const px = e.clientX - r.left, py = e.clientY - r.top; if (this.hitAtom(px, py) < 0 && this.hitBond(px, py) < 0) { this.fit(); this.draw(); } });
+            cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(); const px = e.clientX - r.left, py = e.clientY - r.top; if (this.tool !== 'lasso' && this.hitAtom(px, py) < 0 && this.hitBond(px, py) < 0) { this.fit(); this.draw(); } });
             if (root.ResizeObserver) new root.ResizeObserver(() => this.resize()).observe(cv);
         }
         _pt(e) { const r = this.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
@@ -319,7 +383,16 @@
             const bj = ai < 0 ? this.hitBond(px, py) : -1;
             this.cv.setPointerCapture(e.pointerId);
             const t = this.tool;
-            if (t === 'move') {
+            if (t === 'lasso') {
+                const now = Date.now(), dbl = ai >= 0 && this._lastDown && this._lastDown.ai === ai && now - this._lastDown.t < 450;
+                this._lastDown = { t: now, ai };
+                if (dbl) { this.setSel(this.component(ai)); this.drag = { kind: 'none' }; this._lastDown = null; this.draw(); return; }
+                if (ai >= 0 && this.sel.has(ai) && !e.shiftKey) {
+                    this.drag = { kind: 'moveSel', px, py, moved: false, start: Array.from(this.sel).map(i => [i, this.mol.atoms[i].x, this.mol.atoms[i].y]) };
+                } else if (bj >= 0 && ai < 0 && this.sel.size && this.sel.has(this.mol.bonds[bj].a) && this.sel.has(this.mol.bonds[bj].b) && !e.shiftKey) {
+                    this.drag = { kind: 'moveSel', px, py, moved: false, start: Array.from(this.sel).map(i => [i, this.mol.atoms[i].x, this.mol.atoms[i].y]) };
+                } else this.drag = { kind: 'lasso', pts: [[px, py]], add: e.shiftKey, px, py, ai, bj };
+            } else if (t === 'move') {
                 if (ai >= 0) this.drag = { kind: 'moveAtom', i: ai, moved: false, px, py };
                 else this.drag = { kind: 'pan', px, py, ox: this.ox, oy: this.oy };
             } else if (t === 'erase') {
@@ -377,6 +450,12 @@
                 return;
             }
             if (d.kind === 'pan') { this.ox = d.ox + px - d.px; this.oy = d.oy + py - d.py; this.draw(); return; }
+            if (d.kind === 'lasso') { const l = d.pts[d.pts.length - 1]; if (Math.hypot(px - l[0], py - l[1]) > 3) { d.pts.push([px, py]); this.draw(); } return; }
+            if (d.kind === 'moveSel') {
+                if (Math.hypot(px - d.px, py - d.py) > 3) d.moved = true;
+                if (d.moved) { const dx = (px - d.px) / this.scale, dy = (py - d.py) / this.scale; d.start.forEach(([i, x, y]) => { this.mol.atoms[i].x = x + dx; this.mol.atoms[i].y = y + dy; }); this.info = null; this.draw(); }
+                return;
+            }
             if (d.kind === 'moveAtom') {
                 d.moved = true;
                 const a = this.mol.atoms[d.i]; a.x = this.mx(px); a.y = this.my(py); this.info = null; this.draw(); return;
@@ -397,6 +476,17 @@
             if (!d) return;
             const [px, py] = this._pt(e);
             if (d.kind === 'moveAtom') { if (d.moved) this.commit('move'); this.draw(); return; }
+            if (d.kind === 'moveSel') { if (d.moved) this.commit('move'); this.draw(); return; }
+            if (d.kind === 'lasso') {
+                const next = d.add ? new Set(this.sel) : new Set();
+                const span = d.pts.length > 3 ? Math.max(...d.pts.map(p => Math.hypot(p[0] - d.px, p[1] - d.py))) : 0;
+                if (span > 8) {
+                    // close the loop; a nearly straight drag is treated as a thin band around the line
+                    this.mol.atoms.forEach((a, i) => { if (this._polyHit(d.pts, this.sx(a.x), this.sy(a.y))) next.add(i); });
+                } else if (d.ai >= 0) { if (d.add && next.has(d.ai)) next.delete(d.ai); else next.add(d.ai); }
+                else if (d.bj >= 0) { const b = this.mol.bonds[d.bj]; next.add(b.a); next.add(b.b); }
+                this.setSel(next); return;
+            }
             if (d.kind !== 'bond') { this.draw(); return; }
             const el = this.tool === 'atom' ? this.element : 'C';
             const [order, stereo] = this._bondSpec();
@@ -445,7 +535,13 @@
             const mod = e.ctrlKey || e.metaKey;
             if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) this.redo(); else this.undo(); return; }
             if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); this.redo(); return; }
+            if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); this.selectAll(); return; }
+            if (mod && e.key.toLowerCase() === 'c') { if (this.copySel()) e.preventDefault(); return; }
+            if (mod && e.key.toLowerCase() === 'v') { if (this.paste()) e.preventDefault(); return; }
+            if (mod && e.key.toLowerCase() === 'x') { if (this.copySel()) { this.deleteSel(); e.preventDefault(); } return; }
             if (mod || e.altKey) return;
+            if (e.key === 'Escape' && this.sel.size) { this.clearSel(); return; }
+            if (this.sel.size && (e.key === 'Delete' || e.key === 'Backspace')) { this.deleteSel(); e.preventDefault(); return; }
             const h = this.hover;
             if (!h) return;
             const k = e.key;
@@ -489,7 +585,19 @@
                 const b = m.bonds[this.hover.bond];
                 if (b) { ctx.strokeStyle = pal.hi; ctx.globalAlpha = 0.35; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(this.sx(m.atoms[b.a].x), this.sy(m.atoms[b.a].y)); ctx.lineTo(this.sx(m.atoms[b.b].x), this.sy(m.atoms[b.b].y)); ctx.stroke(); ctx.globalAlpha = 1; }
             }
+            if (this.sel.size) {
+                ctx.save(); ctx.globalAlpha = 0.3; ctx.strokeStyle = pal.sel; ctx.fillStyle = pal.sel; ctx.lineCap = 'round'; ctx.lineWidth = 12;
+                m.bonds.forEach(b => { if (this.sel.has(b.a) && this.sel.has(b.b)) { ctx.beginPath(); ctx.moveTo(this.sx(m.atoms[b.a].x), this.sy(m.atoms[b.a].y)); ctx.lineTo(this.sx(m.atoms[b.b].x), this.sy(m.atoms[b.b].y)); ctx.stroke(); } });
+                this.sel.forEach(i => { const a = m.atoms[i]; if (a) { ctx.beginPath(); ctx.arc(this.sx(a.x), this.sy(a.y), 11, 0, 7); ctx.fill(); } });
+                ctx.restore();
+            }
             m.bonds.forEach((b, j) => this._drawBond(b, j, labelled, info, pal));
+            if (this.drag && this.drag.kind === 'lasso' && this.drag.pts.length > 1) {
+                const pts = this.drag.pts;
+                ctx.save(); ctx.strokeStyle = pal.sel; ctx.fillStyle = pal.sel; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+                ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.stroke();
+                ctx.globalAlpha = 0.08; ctx.setLineDash([]); ctx.closePath(); ctx.fill(); ctx.restore();
+            }
             // ghost bond while dragging
             const d = this.drag;
             if (d && d.kind === 'bond' && d.moved && d.cur) {
@@ -604,5 +712,6 @@
         }
     }
 
+    Sketcher.clip = null;
     NS.Sketcher = Sketcher;
 })(typeof window !== 'undefined' ? window : globalThis);
