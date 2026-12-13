@@ -10,25 +10,91 @@
     const NS = (root.LogiDFT = root.LogiDFT || {});
     const C = NS.chem || (typeof require !== 'undefined' ? require('./chem.js') : null);
 
-    const FUNCTIONALS = {
-        b3lyp:  { label: 'B3LYP',    g: 'b3lyp',   o: 'B3LYP',     disp: 'bj' },
-        pbe0:   { label: 'PBE0',     g: 'pbe1pbe', o: 'PBE0',      disp: 'bj' },
-        tpssh:  { label: 'TPSSh',    g: 'tpssh',   o: 'TPSSh',     disp: 'bj' },
-        m062x:  { label: 'M06-2X',   g: 'm062x',   o: 'M062X',     disp: 'none', ultrafine: true },
-        wb97xd: { label: 'ωB97X-D',  g: 'wb97xd',  o: 'wB97X-D3',  disp: 'builtin' },
-        mp2:    { label: 'MP2',      g: 'mp2',     o: 'MP2',       disp: 'none' },
-        hf:     { label: 'HF',       g: 'hf',      o: 'HF',        disp: 'none' },
-        r2scan3c: { label: 'r2SCAN-3c (ORCA only)', o: 'r2SCAN-3c', disp: 'builtin', composite: true, orcaOnly: true }
-    };
-    const BASES = {
-        'def2svp':   { label: 'def2-SVP',      g: 'def2SVP',     o: 'def2-SVP' },
-        'def2tzvp':  { label: 'def2-TZVP',     g: 'def2TZVP',    o: 'def2-TZVP' },
-        'def2qzvp':  { label: 'def2-QZVP',     g: 'def2QZVP',    o: 'def2-QZVP' },
-        '631gd':     { label: '6-31G(d)',      g: '6-31G(d)',    o: '6-31G*',  pople: true },
-        '631pgdp':   { label: '6-31+G(d,p)',   g: '6-31+G(d,p)', o: '6-31+G**', pople: true },
-        '6311pgdp':  { label: '6-311+G(d,p)',  g: '6-311+G(d,p)', o: '6-311+G**', pople: true },
-        'ccpvtz':    { label: 'cc-pVTZ',       g: 'cc-pVTZ',     o: 'cc-pVTZ' }
-    };
+    // Functionals: [key, label, Gaussian keyword (null = not in Gaussian), ORCA keyword (null = not in ORCA), group, flags]
+    // Flags: B = already contains dispersion, U = needs integral=ultrafine, C = composite method (no basis set)
+    const FN_LIST = [
+        ['b3lyp', 'B3LYP', 'b3lyp', 'B3LYP', 'Hybrid'], ['b3pw91', 'B3PW91', 'b3pw91', 'B3PW', 'Hybrid'],
+        ['b3p86', 'B3P86', 'b3p86', null, 'Hybrid'], ['o3lyp', 'O3LYP', 'o3lyp', 'O3LYP', 'Hybrid'],
+        ['b1lyp', 'B1LYP', 'b1lyp', 'B1LYP', 'Hybrid'], ['b1b95', 'B1B95', 'b1b95', null, 'Hybrid'],
+        ['mpw1pw91', 'mPW1PW91', 'mpw1pw91', 'mPW1PW', 'Hybrid'], ['mpw1lyp', 'mPW1LYP', 'mpw1lyp', null, 'Hybrid'],
+        ['mpw1pbe', 'mPW1PBE', 'mpw1pbe', null, 'Hybrid'], ['mpw3pbe', 'mPW3PBE', 'mpw3pbe', null, 'Hybrid'],
+        ['b98', 'B98', 'b98', null, 'Hybrid'], ['b971', 'B97-1', 'b971', null, 'Hybrid'], ['b972', 'B97-2', 'b972', null, 'Hybrid'],
+        ['pbe0', 'PBE0 (PBE1PBE)', 'pbe1pbe', 'PBE0', 'Hybrid'], ['pbeh1pbe', 'PBEh1PBE', 'pbeh1pbe', null, 'Hybrid'],
+        ['hse06', 'HSE06 (HSEH1PBE)', 'hseh1pbe', 'HSE06', 'Hybrid'], ['ohse2pbe', 'OHSE2PBE', 'ohse2pbe', null, 'Hybrid'], ['ohse1pbe', 'OHSE1PBE', 'ohse1pbe', null, 'Hybrid'],
+        ['x3lyp', 'X3LYP', 'x3lyp', 'X3LYP', 'Hybrid'], ['hissbpbe', 'HISSbPBE', 'hissbpbe', null, 'Hybrid'],
+        ['bhandh', 'BHandH', 'bhandh', null, 'Hybrid'], ['bhandhlyp', 'BHandHLYP', 'bhandhlyp', 'BHandHLYP', 'Hybrid'],
+        ['tpssh', 'TPSSh', 'tpssh', 'TPSSh', 'Hybrid meta-GGA'], ['thcthhyb', 'tHCTHhyb', 'thcthhyb', null, 'Hybrid meta-GGA'], ['bmk', 'BMK', 'bmk', null, 'Hybrid meta-GGA'],
+        ['pw6b95', 'PW6B95', 'pw6b95', 'PW6B95', 'Hybrid meta-GGA'], ['pw6b95d3', 'PW6B95D3', 'pw6b95d3', null, 'Hybrid meta-GGA', 'B'],
+        ['m05', 'M05', 'm05', null, 'Minnesota', 'U'], ['m052x', 'M05-2X', 'm052x', null, 'Minnesota', 'U'], ['m06', 'M06', 'm06', 'M06', 'Minnesota', 'U'],
+        ['m062x', 'M06-2X', 'm062x', 'M062X', 'Minnesota', 'U'], ['m06hf', 'M06-HF', 'm06hf', 'M06HF', 'Minnesota', 'U'], ['m06l', 'M06-L', 'm06l', 'M06L', 'Minnesota', 'U'],
+        ['m08hx', 'M08-HX', 'm08hx', null, 'Minnesota', 'U'], ['m11', 'M11', 'm11', null, 'Minnesota', 'U'], ['m11l', 'M11-L', 'm11l', null, 'Minnesota', 'U'],
+        ['mn12l', 'MN12-L', 'mn12l', null, 'Minnesota', 'U'], ['mn12sx', 'MN12-SX', 'mn12sx', null, 'Minnesota', 'U'], ['mn15', 'MN15', 'mn15', 'MN15', 'Minnesota', 'U'],
+        ['mn15l', 'MN15-L', 'mn15l', null, 'Minnesota', 'U'], ['n12', 'N12', 'n12', null, 'Minnesota', 'U'], ['n12sx', 'N12-SX', 'n12sx', null, 'Minnesota', 'U'],
+        ['sogga11', 'SOGGA11', 'sogga11', null, 'Minnesota', 'U'], ['sogga11x', 'SOGGA11-X', 'sogga11x', null, 'Minnesota', 'U'],
+        ['wb97xd', 'ωB97X-D', 'wb97xd', 'wB97X-D3', 'Range-separated', 'B'], ['wb97x', 'ωB97X', 'wb97x', 'wB97X', 'Range-separated'], ['wb97', 'ωB97', 'wb97', 'wB97', 'Range-separated'],
+        ['camb3lyp', 'CAM-B3LYP', 'cam-b3lyp', 'CAM-B3LYP', 'Range-separated'], ['lcwpbe', 'LC-ωPBE', 'lc-wpbe', null, 'Range-separated'],
+        ['lcwhpbe', 'LC-ωHPBE', 'lc-whpbe', null, 'Range-separated'], ['lcblyp', 'LC-BLYP', 'lc-blyp', 'LC-BLYP', 'Range-separated'], ['apfd', 'APFD', 'apfd', null, 'Range-separated', 'B'],
+        ['b2plyp', 'B2PLYP (double hybrid)', 'b2plyp', 'B2PLYP', 'Double hybrid'], ['b2plypd3', 'B2PLYPD3', 'b2plypd3', null, 'Double hybrid', 'B'],
+        ['mpw2plyp', 'mPW2PLYP', 'mpw2plyp', 'mPW2PLYP', 'Double hybrid'], ['mpw2plypd', 'mPW2PLYPD', 'mpw2plypd', null, 'Double hybrid', 'B'],
+        ['blyp', 'BLYP', 'blyp', 'BLYP', 'Pure GGA'], ['bp86', 'BP86', 'bp86', 'BP86', 'Pure GGA'], ['bpbe', 'BPBE', 'bpbe', null, 'Pure GGA'],
+        ['pbepbe', 'PBE (PBEPBE)', 'pbepbe', 'PBE', 'Pure GGA'], ['bpw91', 'BPW91', 'pw91pw91', 'PW91', 'Pure GGA'], ['ohcth', 'HCTH/407', 'hcth407', 'HCTH407', 'Pure GGA'],
+        ['hcth', 'HCTH', 'hcth', null, 'Pure GGA'], ['hcth93', 'HCTH93', 'hcth93', null, 'Pure GGA'], ['hcth147', 'HCTH147', 'hcth147', null, 'Pure GGA'],
+        ['b97d', 'B97D', 'b97d', null, 'Pure GGA', 'B'], ['b97d3', 'B97D3', 'b97d3', 'B97-D3', 'Pure GGA', 'B'], ['g96lyp', 'G96LYP', 'g96lyp', null, 'Pure GGA'],
+        ['mpwlyp', 'mPWLYP', 'mpwlyp', null, 'Pure GGA'], ['mpwpw91', 'mPWPW91', 'mpwpw91', null, 'Pure GGA'], ['vsxc', 'VSXC', 'vsxc', null, 'Pure meta-GGA'],
+        ['tpsstpss', 'TPSS', 'tpsstpss', 'TPSS', 'Pure meta-GGA'], ['revtpss', 'revTPSS', 'revtpssrevtpss', 'revTPSS', 'Pure meta-GGA'], ['thcth', 'tHCTH', 'thcth', null, 'Pure meta-GGA'],
+        ['bb95', 'BB95', 'bb95', null, 'Pure meta-GGA'], ['pkzb', 'PKZB', 'pkzb', null, 'Pure meta-GGA'],
+        ['svwn', 'SVWN (LSDA)', 'svwn', null, 'LDA'], ['svwn5', 'SVWN5', 'svwn5', null, 'LDA'],
+        ['mp2', 'MP2', 'mp2', 'MP2', 'Wavefunction'], ['hf', 'HF', 'hf', 'HF', 'Wavefunction'],
+        ['r2scan3c', 'r2SCAN-3c (ORCA only)', null, 'r2SCAN-3c', 'Composite', 'BC']
+    ];
+    const FUNCTIONALS = {};
+    FN_LIST.forEach(([k, label, g, o, group, fl]) => {
+        fl = fl || '';
+        const e = { label, g, o, group, disp: fl.includes('B') ? 'builtin' : (g === 'mp2' || g === 'hf' ? 'none' : 'bj') };
+        if (fl.includes('U')) e.ultrafine = true;
+        if (fl.includes('C')) e.composite = true;
+        if (!g) e.orcaOnly = true;
+        if (!o) e.gaussOnly = true;
+        FUNCTIONALS[k] = e;
+    });
+    // Basis sets: [key, label, Gaussian name (null = not in Gaussian), ORCA name (null = not in ORCA), group, flags]; flag P = Pople (H-Kr only)
+    const BS_LIST = [
+        ['sto3g', 'STO-3G', 'STO-3G', 'STO-3G', 'Pople', 'P'], ['321g', '3-21G', '3-21G', '3-21G', 'Pople', 'P'],
+        ['631g', '6-31G', '6-31G', '6-31G', 'Pople', 'P'], ['631gd', '6-31G(d)', '6-31G(d)', '6-31G*', 'Pople', 'P'],
+        ['631gdp', '6-31G(d,p)', '6-31G(d,p)', '6-31G**', 'Pople', 'P'], ['631pgd', '6-31+G(d)', '6-31+G(d)', '6-31+G*', 'Pople', 'P'],
+        ['631pgdp', '6-31+G(d,p)', '6-31+G(d,p)', '6-31+G**', 'Pople', 'P'], ['631ppgdp', '6-31++G(d,p)', '6-31++G(d,p)', '6-31++G**', 'Pople', 'P'],
+        ['6311gdp', '6-311G(d,p)', '6-311G(d,p)', '6-311G**', 'Pople', 'P'], ['6311pgdp', '6-311+G(d,p)', '6-311+G(d,p)', '6-311+G**', 'Pople', 'P'],
+        ['6311ppgdp', '6-311++G(d,p)', '6-311++G(d,p)', '6-311++G**', 'Pople', 'P'], ['6311ppg2d2p', '6-311++G(2d,2p)', '6-311++G(2d,2p)', '6-311++G(2d,2p)', 'Pople', 'P'],
+        ['6311ppg2df2pd', '6-311++G(2df,2pd)', '6-311++G(2df,2pd)', '6-311++G(2df,2pd)', 'Pople', 'P'], ['6311ppg3df3pd', '6-311++G(3df,3pd)', '6-311++G(3df,3pd)', '6-311++G(3df,3pd)', 'Pople', 'P'],
+        ['def2sv', 'def2-SV(P)', 'def2SV', 'def2-SV(P)', 'Karlsruhe def2'], ['def2svp', 'def2-SVP', 'def2SVP', 'def2-SVP', 'Karlsruhe def2'],
+        ['def2svpd', 'def2-SVPD', 'def2SVPD', 'def2-SVPD', 'Karlsruhe def2'], ['def2tzvp', 'def2-TZVP', 'def2TZVP', 'def2-TZVP', 'Karlsruhe def2'],
+        ['def2tzvpp', 'def2-TZVPP', 'def2TZVPP', 'def2-TZVPP', 'Karlsruhe def2'], ['def2tzvpd', 'def2-TZVPD', 'def2TZVPD', 'def2-TZVPD', 'Karlsruhe def2'],
+        ['def2tzvppd', 'def2-TZVPPD', 'def2TZVPPD', 'def2-TZVPPD', 'Karlsruhe def2'], ['def2qzvp', 'def2-QZVP', 'def2QZVP', 'def2-QZVP', 'Karlsruhe def2'],
+        ['def2qzvpp', 'def2-QZVPP', 'def2QZVPP', 'def2-QZVPP', 'Karlsruhe def2'], ['def2qzvpd', 'def2-QZVPD', 'def2QZVPD', 'def2-QZVPD', 'Karlsruhe def2'],
+        ['def2qzvppd', 'def2-QZVPPD', 'def2QZVPPD', 'def2-QZVPPD', 'Karlsruhe def2'],
+        ['madef2svp', 'ma-def2-SVP (ORCA only)', null, 'ma-def2-SVP', 'Karlsruhe def2'], ['madef2tzvp', 'ma-def2-TZVP (ORCA only)', null, 'ma-def2-TZVP', 'Karlsruhe def2'],
+        ['ccpvdz', 'cc-pVDZ', 'cc-pVDZ', 'cc-pVDZ', 'Dunning'], ['ccpvtz', 'cc-pVTZ', 'cc-pVTZ', 'cc-pVTZ', 'Dunning'], ['ccpvqz', 'cc-pVQZ', 'cc-pVQZ', 'cc-pVQZ', 'Dunning'],
+        ['ccpv5z', 'cc-pV5Z', 'cc-pV5Z', 'cc-pV5Z', 'Dunning'], ['augccpvdz', 'aug-cc-pVDZ', 'aug-cc-pVDZ', 'aug-cc-pVDZ', 'Dunning'],
+        ['augccpvtz', 'aug-cc-pVTZ', 'aug-cc-pVTZ', 'aug-cc-pVTZ', 'Dunning'], ['augccpvqz', 'aug-cc-pVQZ', 'aug-cc-pVQZ', 'aug-cc-pVQZ', 'Dunning'],
+        ['augccpv5z', 'aug-cc-pV5Z', 'aug-cc-pV5Z', 'aug-cc-pV5Z', 'Dunning'], ['ccpcvdz', 'cc-pCVDZ', 'cc-pCVDZ', 'cc-pCVDZ', 'Dunning'],
+        ['ccpcvtz', 'cc-pCVTZ', 'cc-pCVTZ', 'cc-pCVTZ', 'Dunning'], ['ccpcvqz', 'cc-pCVQZ', 'cc-pCVQZ', 'cc-pCVQZ', 'Dunning'],
+        ['ccpwcvtz', 'cc-pwCVTZ', 'cc-pwCVTZ', 'cc-pwCVTZ', 'Dunning'],
+        ['lanl2dz', 'LANL2DZ', 'LANL2DZ', 'LANL2DZ', 'Effective core potential'], ['lanl2tz', 'LANL2TZ', 'LANL2TZ', null, 'Effective core potential'],
+        ['sdd', 'SDD (Stuttgart-Dresden)', 'SDD', null, 'Effective core potential'],
+        ['dgdzvp', 'DGDZVP', 'DGDZVP', null, 'Other'], ['dgdzvp2', 'DGDZVP2', 'DGDZVP2', null, 'Other'], ['dgtzvp', 'DGTZVP', 'DGTZVP', null, 'Other'],
+        ['svp', 'SVP (Ahlrichs)', 'SVP', null, 'Other'], ['tzvp', 'TZVP (Ahlrichs)', 'TZVP', null, 'Other'],
+        ['pc1', 'pc-1 (Jensen)', null, 'pc-1', 'Other'], ['pc2', 'pc-2 (Jensen)', null, 'pc-2', 'Other'],
+        ['pcseg1', 'pcseg-1 (Jensen)', null, 'pcseg-1', 'Other'], ['pcseg2', 'pcseg-2 (Jensen)', null, 'pcseg-2', 'Other'],
+        ['x2csvpall', 'x2c-SVPall (ORCA, relativistic)', null, 'x2c-SVPall', 'Other'], ['x2ctzvpall', 'x2c-TZVPall (ORCA, relativistic)', null, 'x2c-TZVPall', 'Other']
+    ];
+    const BASES = {};
+    BS_LIST.forEach(([k, label, g, o, group, fl]) => {
+        const e = { label, g, o, group };
+        if ((fl || '').includes('P')) e.pople = true;
+        if (!g) e.orcaOnly = true;
+        if (!o) e.gaussOnly = true;
+        BASES[k] = e;
+    });
     const JOBS = {
         sp:      'Single point',
         opt:     'Optimisation',
@@ -102,7 +168,11 @@
         if ((ne % 2 === 0) !== (mult % 2 === 1)) warnings.push(`Charge ${charge} and multiplicity ${mult} are inconsistent with ${ne} electrons.`);
         const heavyZ = Math.max(...atoms.map(a => C.Z(a.el)));
         if (bs.pople && heavyZ > 36) warnings.push(`${bs.label} is not defined for elements beyond Kr; choose a def2 basis set.`);
-        if (opts.program === 'gaussian' && fn.orcaOnly) warnings.push(`${fn.label} exists only in ORCA.`);
+        const pg = opts.program === 'gaussian';
+        if (pg && (fn.orcaOnly || !fn.g)) warnings.push(`${fn.label} exists only in ORCA.`);
+        if (!pg && (fn.gaussOnly || !fn.o)) warnings.push(`${fn.label} has no ORCA keyword in this tool; edit the ! line by hand.`);
+        if (pg && !bs.g) warnings.push(`${bs.label} exists only in ORCA.`);
+        if (!pg && !bs.o) warnings.push(`${bs.label} has no ORCA keyword in this tool; edit the ! line by hand.`);
         if (ref === 'r' && mult > 1) warnings.push(`A restricted reference needs a closed shell (multiplicity 1); with multiplicity ${mult} choose Unrestricted or Restricted open-shell.`);
         if (ref === 'ro' && mult === 1) warnings.push('Restricted open-shell is meant for open-shell systems; multiplicity 1 is a closed shell.');
         if (ref === 'u' && mult === 1 && !opts.brokenSym) warnings.push('Unrestricted with a singlet usually collapses to the restricted solution; tick the broken-symmetry guess (Gaussian) if you want a diradical-type solution.');
@@ -121,7 +191,7 @@
             lines.push(`%nprocshared=${nproc}`, `%mem=${mem}GB`, `%chk=${name}.chk`);
             const route = ['#p'];
             const pre = { auto: '', r: 'r', u: 'u', ro: 'ro' }[ref];
-            route.push(`${pre}${fn.g || 'b3lyp'}/${bs.g}`);
+            route.push(`${pre}${fn.g || fn.label}/${bs.g || bs.label}`);
             const kw = [];
             if (job === 'opt') kw.push('opt');
             else if (job === 'optfreq') kw.push('opt', 'freq');
@@ -151,10 +221,10 @@
         function orcaText() {
             const lines = [];
             const bang = ['!'];
-            bang.push(fn.o);
-            if (!fn.composite) bang.push(bs.o);
+            bang.push(fn.o || fn.label);
+            if (!fn.composite) bang.push(bs.o || bs.label);
             if (ref !== 'auto') {
-                const hfLike = /^(HF|MP2)$/.test(fn.o);
+                const hfLike = /^(HF|MP2)$/.test(fn.o || '');
                 bang.push({ r: hfLike ? 'RHF' : 'RKS', u: hfLike ? 'UHF' : 'UKS', ro: hfLike ? 'ROHF' : 'ROKS' }[ref]);
             }
             if (!fn.composite) { if (dispUsed === 'd3bj') bang.push('D3BJ'); else if (dispUsed === 'd3') bang.push('D3ZERO'); }
@@ -163,7 +233,7 @@
             else if (job === 'freq') bang.push('Freq');
             else if (job === 'tsopt') bang.push('OptTS', 'Freq');
             if (!fn.composite) bang.push('TightSCF');
-            if (!fn.composite && !/^(HF|MP2)$/.test(fn.o)) bang.push('RIJCOSX', 'def2/J');
+            if (!fn.composite && !/^(HF|MP2)$/.test(fn.o || '')) bang.push('RIJCOSX', 'def2/J');
             if (solv[2] && opts.solvModel === 'cpcm') bang.push(`CPCM(${solv[2]})`);
             else if (solv[3]) bang.push('CPCM');
             lines.push(bang.join(' '));
