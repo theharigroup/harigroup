@@ -6,7 +6,7 @@ body{background:var(--bg1);color:var(--tx);font:12px/1.35 Inter,system-ui,-apple
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0}
 [hidden]{display:none!important}
-.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) 26px}
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
 
 /* ---- top bar ---- */
 .top{background:var(--bg2);display:flex;align-items:center;border-bottom:1px solid var(--ln);padding:0 8px;gap:2px;position:relative;z-index:30;min-width:0}
@@ -168,7 +168,7 @@ kbd{font:11px var(--mono);background:#181818;border:1px solid #444;border-radius
 /* ---- narrow screens: stack the editors and let the page scroll ---- */
 @media (max-width:980px){
   body{overflow:auto}
-  .app{height:auto;min-height:100vh;grid-template-rows:auto auto auto 26px}
+  .app{height:auto;min-height:100vh;grid-template-rows:auto auto auto}
   .top{flex-wrap:wrap;height:auto;padding:4px 6px;row-gap:4px;align-items:center}
   .logo{height:26px}
   .ws{order:3;width:100%;margin:0;overflow-x:auto;height:28px;align-self:auto}
@@ -661,7 +661,7 @@ svg.ic.big{color:var(--gold)}
 :root[data-theme=light] .rb[data-c=gold] svg.ic{color:#a16207}:root[data-theme=light] .rb[data-c=teal] svg.ic{color:#0f766e}
 
 /* ================= v8: simple single-row header ================= */
-.app,.app[data-ws]{grid-template-rows:auto minmax(0,1fr) 26px}
+.app,.app[data-ws]{grid-template-rows:auto minmax(0,1fr)}
 .top{display:flex;align-items:center;gap:3px;height:38px;padding:0 10px;background:var(--bg2);border-bottom:1px solid var(--ln);position:relative;z-index:30;overflow:visible}
 .top .logo{margin:0 6px 0 0;padding:0 10px 0 0;border-right:1px solid var(--ln);height:100%}
 .top .lt-ver{font-size:11px;margin-left:4px;color:var(--tx2)}

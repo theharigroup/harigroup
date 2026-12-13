@@ -123,20 +123,20 @@
             if (!this.sel.size) return false;
             const idx = Array.from(this.sel).sort((p, q) => p - q);
             const map = new Map(); const off = offset === undefined ? 0.9 : offset;
-            idx.forEach(i => { const a = this.mol.atoms[i]; map.set(i, this.mol.atoms.length); this.mol.atoms.push({ el: a.el, x: a.x + off, y: a.y + off, charge: a.charge || 0 }); });
+            idx.forEach(i => { const a = this.mol.atoms[i]; map.set(i, this.mol.atoms.length); this.mol.atoms.push({ el: a.el, x: a.x + off, y: a.y + off, charge: a.charge || 0, radical: a.radical || 0 }); });
             this.mol.bonds.slice().forEach(b => { if (map.has(b.a) && map.has(b.b)) this.mol.bonds.push({ a: map.get(b.a), b: map.get(b.b), order: b.order, stereo: b.stereo || 0 }); });
             this.sel = new Set(map.values()); this._selChanged(); this.commit('paste'); return true;
         }
         copySel() {
             if (!this.sel.size) return false;
             const idx = Array.from(this.sel).sort((p, q) => p - q); const map = new Map(idx.map((v, k) => [v, k]));
-            Sketcher.clip = { atoms: idx.map(i => { const a = this.mol.atoms[i]; return { el: a.el, x: a.x, y: a.y, charge: a.charge || 0 }; }), bonds: this.mol.bonds.filter(b => map.has(b.a) && map.has(b.b)).map(b => ({ a: map.get(b.a), b: map.get(b.b), order: b.order, stereo: b.stereo || 0 })) };
+            Sketcher.clip = { atoms: idx.map(i => { const a = this.mol.atoms[i]; return { el: a.el, x: a.x, y: a.y, charge: a.charge || 0, radical: a.radical || 0 }; }), bonds: this.mol.bonds.filter(b => map.has(b.a) && map.has(b.b)).map(b => ({ a: map.get(b.a), b: map.get(b.b), order: b.order, stereo: b.stereo || 0 })) };
             return true;
         }
         paste() {
             const c = Sketcher.clip; if (!c || !c.atoms.length) return false;
             const base = this.mol.atoms.length, off = 0.9;
-            c.atoms.forEach(a => this.mol.atoms.push({ el: a.el, x: a.x + off, y: a.y + off, charge: a.charge }));
+            c.atoms.forEach(a => this.mol.atoms.push({ el: a.el, x: a.x + off, y: a.y + off, charge: a.charge, radical: a.radical || 0 }));
             c.bonds.forEach(b => this.mol.bonds.push({ a: b.a + base, b: b.b + base, order: b.order, stereo: b.stereo }));
             c.atoms.forEach(a => { a.x += off; a.y += off; });   // the next paste lands further along
             this.sel = new Set(c.atoms.map((a, k) => base + k)); this._selChanged(); this.commit('paste'); return true;
@@ -186,7 +186,7 @@
                 const g = C.buildGraph(m);
                 g.atoms.forEach(a => { if (!a.heavy && a.parent >= 0) info.nH[a.parent]++; });
                 const sums = C.bondOrderSums(m);
-                m.atoms.forEach((a, i) => { if (sums[i] > MAXV(a.el) + (a.charge > 0 && ['N', 'P', 'O', 'S'].includes(a.el) ? a.charge : 0)) info.bad.add(i); });
+                m.atoms.forEach((a, i) => { if (sums[i] + (a.radical || 0) > MAXV(a.el) + (a.charge > 0 && ['N', 'P', 'O', 'S'].includes(a.el) ? a.charge : 0)) info.bad.add(i); });
                 m.bonds.forEach((b, j) => {
                     let best = null;
                     g.rings.forEach(r => { if (r.includes(b.a) && r.includes(b.b) && (!best || r.length < best.length)) best = r; });
@@ -403,6 +403,8 @@
                 this.ringAt(px, py);
                 this.commit('ring');
                 this.drag = { kind: 'none' };
+            } else if (t === 'radical') {
+                if (ai >= 0) { const at = this.mol.atoms[ai]; at.radical = e.shiftKey ? ((at.radical || 0) + 2) % 3 : ((at.radical || 0) + 1) % 3; this.commit('charge'); }
             } else if (t === 'charge+' || t === 'charge-') {
                 if (ai >= 0) { this.mol.atoms[ai].charge = (this.mol.atoms[ai].charge || 0) + ((t === 'charge+') !== e.shiftKey ? 1 : -1); this.commit('charge'); }
                 this.drag = { kind: 'none' };
@@ -550,6 +552,7 @@
                 const lk = k.toLowerCase();
                 if (map[lk] && k.length === 1) { this.mol.atoms[h.atom].el = map[lk]; this.commit('element'); e.preventDefault(); }
                 else if (k === 'Delete' || k === 'Backspace') { this.removeAtom(h.atom); this.hover = null; this.commit('erase'); e.preventDefault(); }
+                else if (k === '.') { const at = this.mol.atoms[h.atom]; at.radical = ((at.radical || 0) + 1) % 3; this.commit('charge'); }
                 else if (k === '+' || k === '=') { this.mol.atoms[h.atom].charge++; this.commit('charge'); }
                 else if (k === '-' || k === '_') { this.mol.atoms[h.atom].charge--; this.commit('charge'); }
             } else if (h.bond !== undefined) {
@@ -620,6 +623,7 @@
                 if (info.bad.has(i)) { ctx.strokeStyle = pal.warn; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.stroke(); }
                 if (labelled[i]) this._drawLabel(a, i, x, y, info, pal);
                 else if (a.charge) this._drawCharge(a, x + 8, y - 9, pal, pal.bond);
+                if (a.radical) this._drawRadical(a, x, y, pal);
             });
         }
 
@@ -659,6 +663,13 @@
                 ctx.fillText(text, x0 + wH, y + 1);
             }
             if (a.charge) this._drawCharge(a, x + w0 / 2 + (right ? wH : 0) + 3, y - fs * 0.45, pal, col);
+        }
+
+        _drawRadical(a, x, y, pal) {
+            const ctx = this.ctx, n = a.radical >= 2 ? 2 : 1;
+            ctx.save(); ctx.fillStyle = pal.hi || pal.bond;
+            for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(x - 9 + k * 6 - (n - 1) * 3, y - 12, 2.4, 0, 7); ctx.fill(); }
+            ctx.restore();
         }
 
         _drawCharge(a, x, y, pal, col) {

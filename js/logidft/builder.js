@@ -17,7 +17,6 @@
     const ELEMENT_COLORS = { H: '#ffffff', C: '#8f8f8f', N: '#2f54eb', O: '#e5261f', B: '#f4a3b8', Ni: '#3cb043', F: '#7ed957', Cl: '#2fbf2f', Br: '#a62929', I: '#7a1fa2', S: '#f2d02c', P: '#ff8c1a', Si: '#e0b48c', Fe: '#e06633', Co: '#f090a0', Cu: '#c88033', Zn: '#7d80b0', Pd: '#006985', Pt: '#d0d0e0', Li: '#b27cf5' };
     const BALL_RADIUS = { H: 0.22, C: 0.32, N: 0.34, O: 0.34, B: 0.34, Ni: 0.48, default: 0.4 };
     const HIGHLIGHT = '#facc15';
-    const MORE_ELEMENTS = ['H', 'Li', 'Na', 'K', 'Mg', 'Ca', 'Al', 'Ga', 'Ge', 'Sn', 'Pb', 'As', 'Sb', 'Se', 'Te', 'Ti', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Zr', 'Mo', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'Ir', 'Pt', 'Au', 'Hg'];
     const RINGS = [[3, 'Cyclopropane', 0], [4, 'Cyclobutane', 0], [5, 'Cyclopentane', 0], [6, 'Cyclohexane', 0], [7, 'Cycloheptane', 0], [6, 'Benzene', 1]];
 
     const B = {
@@ -70,7 +69,7 @@
             ['hash', 'Hashed bond (away from you)', '<path d="M5 19l1-1M8 16l2-2M11 13l3-3M14 10l4-4M17 7l3-3" stroke-width="2.200"/>']
         ];
         const toolBtn = t => `<button type="button" class="bt2" data-tool="${t[0]}" title="${t[1]}" aria-label="${t[1]}"><svg class="ic" viewBox="0 0 24 24">${t[2]}</svg></button>`;
-        const els = ['C', 'N', 'O', 'F', 'S', 'Cl', 'Br', 'I', 'P', 'B', 'Si'].map(e => `<button type="button" class="bt2 el" data-tool="atom" data-el="${e}" title="Atom ${e}">${e}</button>`).join('');
+        const els = ['C', 'N', 'O', 'F', 'S', 'Cl', 'Br', 'I', 'P', 'B'].map(e => `<button type="button" class="bt2 el" data-tool="atom" data-el="${e}" title="Atom ${e}">${e}</button>`).join('');
         const fnOpts = Object.keys(I.FUNCTIONALS).map(k => `<option value="${k}">${esc(I.FUNCTIONALS[k].label)}</option>`).join('');
         const baOpts = Object.keys(I.BASES).map(k => `<option value="${k}">${esc(I.BASES[k].label)}</option>`).join('');
         const jobOpts = Object.keys(I.JOBS).map(k => `<option value="${k}">${esc(I.JOBS[k])}</option>`).join('');
@@ -91,9 +90,10 @@
         <button type="button" class="bt2" data-tool="erase" title="Erase atom or bond" aria-label="Erase"><svg class="ic" viewBox="0 0 24 24"><path d="M5 15l8-9 6 6-6 7H8zM9 10l6 6"/></svg></button>
         <button type="button" class="bt2" data-tool="lasso" title="Lasso: drag a loop around part of the drawing to select it (Shift adds, double-click selects a whole molecule). Then move it by dragging, or copy, flip, rotate or delete it" aria-label="Lasso select"><svg class="ic" viewBox="0 0 24 24">${ICON.lasso}</svg></button>
         <button type="button" class="bt2" data-tool="charge+" title="Add positive charge (Shift: negative)">+</button>
-        <button type="button" class="bt2" data-tool="charge-" title="Add negative charge (Shift: positive)">&minus;</button></div>
+        <button type="button" class="bt2" data-tool="charge-" title="Add negative charge (Shift: positive)">&minus;</button>
+        <button type="button" class="bt2" data-tool="radical" title="Radical: click an atom to add an unpaired electron (once = one dot, twice = two dots, three times = none). Shortcut: . while hovering"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200" fill="currentColor" stroke="none"/><path d="M5 12H3M21 12h-2" /></svg></button></div>
       <div class="brow">${els}
-        <select id="bMoreEl" class="bsel" title="More elements" aria-label="More elements"><option value="">More…</option>${MORE_ELEMENTS.map(e => `<option>${e}</option>`).join('')}</select></div>
+<button type="button" class="bt2 el wide-el" id="bPtBtn" data-b="ptable" title="Periodic table: pick any element"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v16M13 4v16M18 4v16"/></svg><span id="bPtLbl">Periodic table</span></button></div>
       <div class="brow"><button type="button" class="bt2 wide" data-tool="ring" id="bRingBtn" title="Place a ring (click empty space, an atom or a bond)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 4.600v9.200L12 21l-8-4.200V7.600z"/></svg>Ring</button>
         <select id="bRing" class="bsel" aria-label="Ring type">${RINGS.map((r, i) => `<option value="${i}"${i === 5 ? ' selected' : ''}>${r[1]}</option>`).join('')}</select>
         <span class="bsep"></span>
@@ -163,6 +163,12 @@
     <div class="dlg-btns"><span class="grow"></span><button type="button" class="btn" data-b="smiles-cancel">Cancel</button><button type="submit" class="btn pri" id="bSmilesGo">Import</button></div>
   </form>
 </dialog>
+<dialog id="bPtDlg" class="dlg bpt">
+  <h3>Periodic table</h3>
+  <p class="dlg-p bpt-sub">Pick an element, then click or drag on the drawing. Greyed elements are not supported by the built-in geometry engine.</p>
+  <div class="bptgrid" id="bPtGrid" role="grid" aria-label="Periodic table"></div>
+  <div class="dlg-btns"><span class="grow"></span><button type="button" class="btn" data-b="pt-close">Close</button></div>
+</dialog>
 <dialog id="bSaveDlg" class="dlg bsave">
   <form method="dialog" id="bSaveForm">
     <h3>Save as</h3>
@@ -191,7 +197,7 @@
         return g;
     }
 
-    function modelAtoms() { return B.g.atoms.map((a, i) => ({ el: a.el, x: B.x[3 * i], y: B.x[3 * i + 1], z: B.x[3 * i + 2], charge: a.charge })); }
+    function modelAtoms() { return B.g.atoms.map((a, i) => ({ el: a.el, x: B.x[3 * i], y: B.x[3 * i + 1], z: B.x[3 * i + 2], charge: a.charge, radical: a.radical || 0 })); }
 
     function regen3D(nConf) {
         const mol = B.sk.mol;
@@ -224,6 +230,8 @@
     function autoMult() {
         if (!B.g) return 1;
         const ne = C.electronCount(B.g.atoms, B.exp.charge);
+        const unpaired = B.g.atoms.reduce((s, a) => s + (a.radical || 0), 0);
+        if (unpaired && unpaired % 2 === ne % 2) return unpaired + 1;   // radicals drawn in the sketch
         return ne % 2 === 0 ? 1 : 2;
     }
 
@@ -361,8 +369,8 @@
 <button type="button" class="bt2" data-b="step" data-d="${step}" title="+${step}">›</button><button type="button" class="bt2" data-b="step" data-d="${big}" title="+${big}">»</button></div>
 <input type="range" id="bRange" min="${min}" max="${max}" step="${type === 'bond' ? 0.005 : 0.5}" value="${Math.max(min, Math.min(max, cur))}" aria-label="Adjust value">
 <div class="brow"><button type="button" class="bt2 wide" data-b="swap" title="Move the other side instead">⇄ Move the ${esc(sideName)} side (${plan && plan.ring ? 'relaxed' : nMove + ' atoms'})</button></div>
-${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"${B.relax ? ' checked' : ''}> Relax the structure while holding this value (ring, or atoms of one molecule that are not bonded)</label>` : ''}
-<div class="bhint" id="bEditMsg">${plan && plan.ring && !B.relax ? 'These atoms cannot be moved independently. Tick “Relax” to adjust the value.' : (plan && plan.ring ? 'Release the slider or press Enter to apply.' : '')}</div>`;
+${plan && plan.ring ? '<div class="bhint">The rest of the molecule is relaxed automatically to hold this value (ring, or atoms of one molecule that are not bonded).</div>' : ''}
+<div class="bhint" id="bEditMsg">${plan && plan.ring ? 'Release the slider or press Enter to apply.' : ''}</div>`;
         }
         if (false) { /* keeps the structure of the old bonded-only branch out of the way */ }
         const undo = B.hist.length ? `<button type="button" class="mini" data-b="undo3d">Undo edit</button>` : '';
@@ -374,10 +382,9 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         const type = selType();
         if (!type || !B.g || !Number.isFinite(val)) return;
         const plan = currentPlan();
-        if (plan && plan.ring && !B.relax) { const m = $('#bEditMsg'); if (m) m.textContent = 'These atoms cannot be moved independently. Tick “Relax” to adjust the value.'; return; }
         if (plan && plan.ring && !commit) { const c = $('#bCur'); if (c) c.textContent = `target ${val.toFixed(type === 'bond' ? 3 : 1)}`; return; }
         if (!B.editBase) B.editBase = Float64Array.from(B.x);
-        const res = E.editCoordinate(B.g, B.editBase, { type, atoms: B.sel, value: val, side: B.side, relax: B.relax });
+        const res = E.editCoordinate(B.g, B.editBase, { type, atoms: B.sel, value: val, side: B.side, relax: !!(plan && plan.ring) });
         if (!res.ok) { const m = $('#bEditMsg'); if (m) m.textContent = res.message || ''; return; }
         B.x = res.x;
         const m = $('#bEditMsg');
@@ -498,7 +505,7 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
             } else if (r.type === '2d') {
                 const m = r.mol;
                 if (m.atoms.length > 600) throw new Error('Too many atoms (limit 600)');
-                const mol = { atoms: m.atoms.map(a => ({ el: a.el, x: a.x, y: -a.y, charge: a.charge })), bonds: m.bonds };
+                const mol = { atoms: m.atoms.map(a => ({ el: a.el, x: a.x, y: -a.y, charge: a.charge, radical: a.radical || 0 })), bonds: m.bonds };
                 const hs = mol.atoms.filter(a => a.el === 'H').length;
                 if (hs) toast('Explicit hydrogens in 2D molfiles are dropped; they are re-added from valence.', 'info');
                 stripHydrogens(mol);
@@ -557,6 +564,8 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         swap: () => { B.side = B.side === 'end' ? 'start' : 'end'; B.editBase = null; render3D(false); updateEditPanel(); },
         frame: () => { if (B.viewer) { B.viewer.zoomTo(); B.viewer.render(); } },
         png: () => { if (!B.viewer) return; B.viewer.render(); const uri = B.viewer.pngURI(); const a = doc.createElement('a'); a.href = uri; a.download = (B.exp.name || 'structure') + '.png'; doc.body.appendChild(a); a.click(); a.remove(); },
+        ptable: () => openPeriodic(),
+        'pt-close': () => { const d = $('#bPtDlg'); if (d.close) d.close(); },
         save: () => openSave(),
         'save-cancel': () => { const d = $('#bSaveDlg'); if (d.close) d.close(); },
         'save-copy': () => { try { const f = makeFile(); copy(f.text, 'Copied ' + f.filename); } catch (err) { showSaveErr(err.message); } },
@@ -565,6 +574,48 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         'copy-input': () => { if (!B.g) return toast('Draw a molecule first.', 'error'); updateExport(); copy(B.lastInput.text, 'Copied the input file'); },
         step: el => { const inp = $('#bVal'); if (!inp) return; const d = parseFloat(el.dataset.d); const v = parseFloat(inp.value) + d; inp.value = v.toFixed(selType() === 'bond' ? 3 : 1); applyValue(v, true); }
     };
+
+    // ------------------------------------------------------------------ periodic table
+    const PT_ROWS = [
+        ['H', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'He'],
+        ['Li', 'Be', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'B', 'C', 'N', 'O', 'F', 'Ne'],
+        ['Na', 'Mg', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'],
+        ['K', 'Ca', 'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr'],
+        ['Rb', 'Sr', 'Y', 'Zr', 'Nb', 'Mo', 'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'In', 'Sn', 'Sb', 'Te', 'I', 'Xe'],
+        ['Cs', 'Ba', '*', 'Hf', 'Ta', 'W', 'Re', 'Os', 'Ir', 'Pt', 'Au', 'Hg', 'Tl', 'Pb', 'Bi', 'Po', 'At', 'Rn']
+    ];
+    const PT_CLASS = (() => {
+        const m = {};
+        ['H', 'C', 'N', 'O', 'P', 'S', 'Se'].forEach(e => m[e] = 'nm');
+        ['F', 'Cl', 'Br', 'I', 'At'].forEach(e => m[e] = 'hal');
+        ['He', 'Ne', 'Ar', 'Kr', 'Xe', 'Rn'].forEach(e => m[e] = 'ng');
+        ['Li', 'Na', 'K', 'Rb', 'Cs'].forEach(e => m[e] = 'alk');
+        ['Be', 'Mg', 'Ca', 'Sr', 'Ba'].forEach(e => m[e] = 'ae');
+        ['B', 'Si', 'Ge', 'As', 'Sb', 'Te'].forEach(e => m[e] = 'mtl');
+        ['Al', 'Ga', 'In', 'Sn', 'Tl', 'Pb', 'Bi', 'Po'].forEach(e => m[e] = 'pt');
+        return m;
+    })();
+    function openPeriodic() {
+        const grid = $('#bPtGrid');
+        if (!grid.childElementCount) {
+            grid.innerHTML = PT_ROWS.map(row => row.map(e => {
+                if (!e) return '<span class="bpte gap"></span>';
+                if (e === '*') return '<span class="bpte gap" title="Lanthanides are not supported">57-71</span>';
+                const ok = C.known(e), z = C.Z(e);
+                return `<button type="button" class="bpte ${PT_CLASS[e] || 'tm'}${ok ? '' : ' off'}" data-pt="${e}"${ok ? '' : ' disabled'} title="${ok ? e + ' (Z = ' + z + ')' : e + ': not supported by the built-in geometry engine'}"><small>${z || ''}</small><b>${e}</b></button>`;
+            }).join('')).join('');
+            grid.addEventListener('click', ev => {
+                const b = ev.target.closest('[data-pt]'); if (!b) return;
+                const el = b.dataset.pt;
+                $$('#builderMain .bpal .bt2').forEach(x => x.classList.remove('on'));
+                const btn = $('#bPtBtn'); btn.classList.add('on'); $('#bPtLbl').textContent = 'Element: ' + el;
+                B.sk.setTool('atom', { element: el });
+                $('#bPtDlg').close();
+            });
+        }
+        $$('#bPtGrid .bpte').forEach(b => b.classList.toggle('cur', b.dataset.pt === B.sk.element && B.sk.tool === 'atom'));
+        const d = $('#bPtDlg'); if (d.showModal) d.showModal();
+    }
 
     // ------------------------------------------------------------------ saving (any format)
     const SAVE_FORMATS = [
@@ -644,7 +695,6 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
             catch (err) { showSaveErr(err.message); }
         });
         $('#bRing').addEventListener('change', () => { selectTool($('#bRingBtn')); });
-        $('#bMoreEl').addEventListener('change', e => { const v = e.target.value; if (!v) return; $$('#builderMain .bt2').forEach(b => b.classList.remove('on')); B.sk.setTool('atom', { element: v }); e.target.classList.add('on'); });
         const edit = $('#bEdit');
         edit.addEventListener('input', e => {
             if (e.target.id === 'bRange') { const v = parseFloat(e.target.value); const n = $('#bVal'); if (n) n.value = v.toFixed(selType() === 'bond' ? 3 : 1); applyValue(v, false); }
@@ -652,7 +702,6 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
         });
         edit.addEventListener('change', e => {
             if (e.target.id === 'bRange' || e.target.id === 'bVal') { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { applyValue(v, true); updateEditPanel(); } }
-            else if (e.target.id === 'bRelax') { B.relax = e.target.checked; B.editBase = null; updateEditPanel(); }
         });
         edit.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'bVal') { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { applyValue(v, true); updateEditPanel(); } } });
         // export form
@@ -713,7 +762,8 @@ ${plan && plan.ring ? `<label class="bf bfc"><input type="checkbox" id="bRelax"$
     }
 
     function selectTool(btn) {
-        $$('#builderMain .bpal .bt2, #builderMain #bMoreEl').forEach(b => b.classList.remove('on'));
+        $$('#builderMain .bpal .bt2').forEach(b => b.classList.remove('on'));
+        if (btn.id !== 'bPtBtn') { const l = $('#bPtLbl'); if (l) l.textContent = 'Periodic table'; }
         btn.classList.add('on');
         const tool = btn.dataset.tool;
         if (tool === 'atom') B.sk.setTool('atom', { element: btn.dataset.el });
