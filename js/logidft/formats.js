@@ -281,7 +281,7 @@
         const ORG = new Set(['B', 'C', 'N', 'O', 'P', 'S', 'F', 'Cl', 'Br', 'I']);
         const atomText = i => {
             const a = mol.atoms[i];
-            if (ORG.has(a.el) && !a.charge) return a.el;
+            if (ORG.has(a.el) && !a.charge && !a.radical) return a.el;
             const q = a.charge || 0;
             return '[' + a.el + (nH[i] ? (nH[i] > 1 ? 'H' + nH[i] : 'H') : '') + (q ? (q > 0 ? '+' : '-') + (Math.abs(q) > 1 ? Math.abs(q) : '') : '') + ']';
         };

@@ -44,6 +44,7 @@
         if (!val) return 0;
         const g = GROUP[a.el];
         const q = a.charge || 0;
+        const rad = a.radical || 0;
         let delta = 0;
         if (g === 15 || g === 16) delta = q;
         else if (g === 14) delta = -Math.abs(q);
@@ -53,7 +54,7 @@
         const sum = sums ? sums[i] : mol.bonds.reduce((s, b) => s + ((b.a === i || b.b === i) ? b.order : 0), 0);
         for (const v of val) {
             const vv = v + delta;
-            if (vv >= sum) return Math.max(0, vv - sum);
+            if (vv >= sum + rad) return Math.max(0, vv - sum - rad);
         }
         return 0;
     }
@@ -76,7 +77,7 @@
     function buildGraph(mol) {
         const n0 = mol.atoms.length;
         const sums = bondOrderSums(mol);
-        const atoms = mol.atoms.map(a => ({ el: a.el, charge: a.charge || 0, heavy: true, x2: a.x, y2: a.y, parent: -1 }));
+        const atoms = mol.atoms.map(a => ({ el: a.el, charge: a.charge || 0, radical: a.radical || 0, heavy: true, x2: a.x, y2: a.y, parent: -1 }));
         const bonds = mol.bonds.map(b => ({ a: b.a, b: b.b, order: b.order, stereo: b.stereo || 0, arom: false }));
         const heavyNb = Array.from({ length: n0 }, () => []);
         mol.bonds.forEach(b => { heavyNb[b.a].push(b.b); heavyNb[b.b].push(b.a); });
@@ -245,6 +246,7 @@
         });
         if (trp || dbl >= 2) return 'sp';
         if (dbl || aromatic) return 'sp2';
+        if (a.radical && a.el === 'C' && nb === 3) return 'sp2';   // planar carbon radical
         if (nb <= 1) return 'sp3';
         return 'sp3';
     }
@@ -336,6 +338,11 @@
         }
         for (let i = cl + 1 + na + nb; i < L.length; i++) {
             if (/^M  END/.test(L[i])) break;
+            const mr = /^M  RAD(.*)$/.exec(L[i]);
+            if (mr) {
+                const t = mr[1].trim().split(/\s+/).map(Number);
+                for (let k = 1; k + 1 < t.length; k += 2) if (atoms[t[k] - 1]) atoms[t[k] - 1].radical = t[k + 1] === 2 ? 1 : t[k + 1] === 3 ? 2 : 0;
+            }
             const m = /^M  CHG(.*)$/.exec(L[i]);
             if (m) {
                 const t = m[1].trim().split(/\s+/).map(Number);
@@ -422,6 +429,14 @@
         if (Object.keys(rings).length) throw new Error('Unclosed ring in SMILES');
         if (!atoms.length) throw new Error('Empty SMILES');
         kekulise(atoms, bonds, aromatic, hcount);
+        // bracket atoms with fewer explicit H than the valence allows are radicals, e.g. [CH3], [O]
+        const sm = { atoms, bonds };
+        const sums = bondOrderSums(sm);
+        atoms.forEach((a, i) => {
+            if (hcount[i] < 0) return;
+            const deficit = implicitH(sm, i, sums) - hcount[i];
+            if (deficit > 0 && deficit <= 2) a.radical = deficit;
+        });
         return { atoms, bonds };
     }
 
@@ -489,6 +504,7 @@
         atoms.forEach(a => L.push(f(a.x, 10, 4) + f(a.y, 10, 4) + f(a.z, 10, 4) + ' ' + a.el.padEnd(3) + ' 0  0  0  0  0  0  0  0  0  0  0  0'));
         bonds.forEach(b => L.push(String(b.a + 1).padStart(3) + String(b.b + 1).padStart(3) + String(b.order).padStart(3) + '  0'));
         atoms.forEach((a, i) => { if (a.charge) L.push('M  CHG  1 ' + String(i + 1).padStart(3) + ' ' + String(a.charge).padStart(3)); });
+        atoms.forEach((a, i) => { if (a.radical) L.push('M  RAD  1 ' + String(i + 1).padStart(3) + ' ' + String(a.radical >= 2 ? 3 : 2).padStart(3)); });
         L.push('M  END');
         return L.join('\n') + '\n';
     }
