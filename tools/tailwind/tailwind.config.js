@@ -1,5 +1,8 @@
-tailwind.config = {
-            theme: {
+// Build-time Tailwind config (same theme the site used with the Tailwind CDN script).
+// Rebuild after you add or change Tailwind classes in any page or script: see README.md in this folder.
+module.exports = {
+            content: ['../../*.html', '../../js/**/*.js', '../../pwa/*.html'],
+  theme: {
                 extend: {
                     colors: {
                         navy: {
@@ -26,4 +29,4 @@ tailwind.config = {
                     }
                 }
             }
-        }
+        };

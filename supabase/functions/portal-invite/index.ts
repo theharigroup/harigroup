@@ -8,7 +8,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const SITE = 'https://harigroup.orgchem.iisc.ac.in/';
 const PAGE: Record<string, string> = { invoice: SITE + 'invoice.html', booking: SITE + 'booking.html', cleaning: SITE + 'cleaning.html' };
-const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
+// Only the portal pages (same site) call this function from a browser, so no other website gets a CORS answer.
+const cors = { 'Access-Control-Allow-Origin': SITE.replace(/\/$/, ''), 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
 

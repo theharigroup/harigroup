@@ -25,8 +25,18 @@ const mailer = () => nodemailer.createTransport({
   auth: { user: Deno.env.get('GMAIL_USER'), pass: Deno.env.get('GMAIL_APP_PASSWORD') },
 });
 
+// Constant-time comparison of the webhook secret; an unset or empty WEBHOOK_SECRET refuses everything.
+const secretOk = (given: string | null) => {
+  const want = Deno.env.get('WEBHOOK_SECRET') ?? '';
+  if (!want || given === null) return false;
+  const a = new TextEncoder().encode(given), b = new TextEncoder().encode(want);
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a[i] ?? 0) ^ (b[i] ?? 0);
+  return d === 0;
+};
+
 Deno.serve(async (req) => {
-  if (req.headers.get('x-webhook-secret') !== Deno.env.get('WEBHOOK_SECRET')) return new Response('forbidden', { status: 403 });
+  if (!secretOk(req.headers.get('x-webhook-secret'))) return new Response('forbidden', { status: 403 });
   const { kind, type, record, old_record } = await req.json();
   if (!record) return new Response('skip');
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
