@@ -124,8 +124,7 @@
       <select id="bBg" title="Viewer background" aria-label="Viewer background"><option value="dark">Dark bg</option><option value="light">Light bg</option></select>
       </span>
       <span class="b3g">
-      <button type="button" class="vf-b blue" data-b="clean3d" title="Relax the geometry with the built-in force field (keeps stereochemistry and the current conformer)">Clean up</button>
-      <button type="button" class="vf-b" data-b="optimize3d" title="Search rotatable bonds for the lowest-energy conformer with the built-in force field (gas phase)">Optimise</button>
+      <button type="button" class="vf-b blue" data-b="clean3d" title="Optimise the 3D structure with the built-in force field: relaxes the geometry and searches for a lower-energy conformer (keeps stereochemistry)">Clean up</button>
       <button type="button" class="vf-b" data-b="reset3d" title="Back to the geometry that was generated from the sketch">Reset</button>
       <select id="bConfN" title="Generate conformers" aria-label="Number of conformers"><option value="1">Conformers: 1</option><option value="5">Generate 5</option><option value="10">Generate 10</option><option value="20">Generate 20</option></select>
       <select id="bConfSel" title="Browse conformers" aria-label="Conformer" hidden></select>
@@ -559,19 +558,13 @@ ${plan && plan.ring ? '<div class="bhint">The rest of the molecule is relaxed au
         clean3d: () => {
             if (!B.g) return;
             if (B.source !== 'sketch') { toast('Clean-up needs bond orders: draw the molecule or open a .mol file.', 'error'); return; }
-            B.hist.push(Float64Array.from(B.x));
-            B.x = E.cleanup(B.g, B.x); markDirty(); render3D(false); updateAll(); toast('Geometry relaxed with the built-in force field');
-        },
-        optimize3d: () => {
-            if (!B.g) return;
-            if (B.source !== 'sketch') { toast('Optimise needs bond orders: draw the molecule or open a .mol file.', 'error'); return; }
-            toast('Searching conformers…');
+            toast('Optimising the geometry…');
             setTimeout(() => {
                 const r = E.optimizeConformer(B.g, B.x, { seed: B.seed || 1 });
                 B.hist.push(Float64Array.from(B.x));
                 B.x = r.x; markDirty(); render3D(false); updateAll();
                 const d = r.E0 - r.E;
-                toast(d > 0.05 ? `Lowest conformer found: ${d.toFixed(1)} kcal/mol below the starting geometry (force-field estimate)` : 'Already at the lowest conformer found (force-field estimate)');
+                toast(d > 0.05 ? `Geometry optimised: a conformer ${d.toFixed(1)} kcal/mol lower was found (force-field estimate)` : 'Geometry optimised with the built-in force field');
             }, 30);
         },
         reset3d: () => { if (!B.g) return; B.x = Float64Array.from(B.x0); B.hist = []; B.editBase = null; B.dirty3d = false; render3D(false); updateAll(); },
