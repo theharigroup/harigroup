@@ -1,24 +1,26 @@
 /*
  * LogiDFT GIF encoder: median-cut palette + LZW, animated, looping.  No dependencies.
  * NS.encodeGIF(frames, { delay }) -> Uint8Array, where frames are {width,height,data:Uint8ClampedArray RGBA}.
+ * Pixels with alpha < 128 become the GIF's transparent colour.
  */
 (function (root) {
     'use strict';
     const NS = root.LogiDFT = root.LogiDFT || {};
 
     function buildPalette(frames, size) {
-        // sample pixels from every frame, quantised to 5 bits per channel
+        // sample pixels from every frame, quantised to 6 bits per channel
         const counts = new Map();
         frames.forEach(f => {
-            const d = f.data, step = Math.max(1, Math.floor(d.length / 4 / 6000));
+            const d = f.data, step = Math.max(1, Math.floor(d.length / 4 / 40000));
             for (let p = 0; p < d.length; p += 4 * step) {
-                const k = ((d[p] >> 3) << 10) | ((d[p + 1] >> 3) << 5) | (d[p + 2] >> 3);
+                if (d[p + 3] < 128) continue;
+                const k = ((d[p] >> 2) << 12) | ((d[p + 1] >> 2) << 6) | (d[p + 2] >> 2);
                 counts.set(k, (counts.get(k) || 0) + 1);
             }
         });
-        let boxes = [{ cols: Array.from(counts, ([k, n]) => ({ r: (k >> 10) & 31, g: (k >> 5) & 31, b: k & 31, n })) }];
+        let boxes = [{ cols: Array.from(counts, ([k, n]) => ({ r: (k >> 12) & 63, g: (k >> 6) & 63, b: k & 63, n })) }];
         const range = b => {
-            let r0 = 31, r1 = 0, g0 = 31, g1 = 0, b0 = 31, b1 = 0;
+            let r0 = 63, r1 = 0, g0 = 63, g1 = 0, b0 = 63, b1 = 0;
             b.cols.forEach(c => { r0 = Math.min(r0, c.r); r1 = Math.max(r1, c.r); g0 = Math.min(g0, c.g); g1 = Math.max(g1, c.g); b0 = Math.min(b0, c.b); b1 = Math.max(b1, c.b); });
             return [r1 - r0, g1 - g0, b1 - b0];
         };
@@ -37,18 +39,20 @@
             let n = 0, r = 0, g = 0, bl = 0;
             b.cols.forEach(c => { n += c.n; r += c.r * c.n; g += c.g * c.n; bl += c.b * c.n; });
             n = n || 1;
-            return [Math.round(r / n * 8 + 4), Math.round(g / n * 8 + 4), Math.round(bl / n * 8 + 4)].map(v => Math.min(255, v));
+            return [r, g, bl].map(v => Math.min(255, Math.round(v / n * 255 / 63)));   // 0 stays pure black, 63 pure white
         });
     }
 
-    function indexFrame(f, pal) {
+    function indexFrame(f, pal, tIndex) {
         const out = new Uint8Array(f.width * f.height), cache = new Map(), d = f.data;
         for (let i = 0, p = 0; i < out.length; i++, p += 4) {
-            const key = ((d[p] >> 3) << 10) | ((d[p + 1] >> 3) << 5) | (d[p + 2] >> 3);
+            if (tIndex >= 0 && d[p + 3] < 128) { out[i] = tIndex; continue; }
+            const key = ((d[p] >> 2) << 12) | ((d[p + 1] >> 2) << 6) | (d[p + 2] >> 2);
             let ix = cache.get(key);
             if (ix === undefined) {
                 let bd = 1e9; ix = 0;
                 for (let j = 0; j < pal.length; j++) {
+                    if (j === tIndex) continue;
                     const dr = pal[j][0] - d[p], dg = pal[j][1] - d[p + 1], db = pal[j][2] - d[p + 2];
                     const dist = dr * dr + dg * dg + db * db;
                     if (dist < bd) { bd = dist; ix = j; if (!dist) break; }
@@ -85,7 +89,9 @@
         opts = opts || {};
         if (!frames.length) throw new Error('No frames to encode');
         const w = frames[0].width, h = frames[0].height, delay = Math.max(2, Math.round((opts.delay || 40) / 10));
-        const pal = buildPalette(frames, 256);
+        const hasAlpha = frames.some(f => { const d = f.data; for (let p = 3; p < d.length; p += 4) if (d[p] < 128) return true; return false; });
+        const tIndex = hasAlpha ? 255 : -1;                       // the last palette slot is the see-through colour
+        const pal = buildPalette(frames, hasAlpha ? 255 : 256);
         while (pal.length < 256) pal.push([0, 0, 0]);
         const out = [];
         const u16 = v => out.push(v & 255, (v >> 8) & 255);
@@ -94,10 +100,10 @@
         pal.forEach(c => out.push(c[0], c[1], c[2]));
         out.push(0x21, 0xFF, 0x0B); 'NETSCAPE2.0'.split('').forEach(c => out.push(c.charCodeAt(0))); out.push(3, 1, 0, 0, 0);
         frames.forEach(f => {
-            out.push(0x21, 0xF9, 4, 0x08, delay & 255, (delay >> 8) & 255, 0, 0);
+            out.push(0x21, 0xF9, 4, hasAlpha ? 0x09 : 0x08, delay & 255, (delay >> 8) & 255, hasAlpha ? tIndex : 0, 0);
             out.push(0x2C); u16(0); u16(0); u16(w); u16(h); out.push(0);
             out.push(8);
-            const data = lzw(indexFrame(f, pal), 8);
+            const data = lzw(indexFrame(f, pal, tIndex), 8);
             for (let i = 0; i < data.length; i += 255) { const n = Math.min(255, data.length - i); out.push(n); for (let j = 0; j < n; j++) out.push(data[i + j]); }
             out.push(0);
         });

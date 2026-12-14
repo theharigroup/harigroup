@@ -193,7 +193,9 @@
       <h3>Save TS animation</h3>
       <p class="dlg-p" id="vibInfo"></p>
       <label class="df2">Format<select id="vibFmt"><option value="gif">GIF (plays everywhere)</option><option value="mp4">MP4 video</option></select></label>
-      <label class="df2">Size<select id="vibSize"><option value="480">Small, 480 px wide</option><option value="720" selected>Medium, 720 px wide</option><option value="1080">Large, 1080 px wide</option></select></label>
+      <label class="df2">Size<select id="vibSize"><option value="480">Small, 480 px wide</option><option value="720" selected>Medium, 720 px wide</option><option value="1080">Large, 1080 px wide</option><option value="1440">Extra large, 1440 px wide</option></select></label>
+      <label class="df2">Background<select id="vibBg"><option value="black">Black</option><option value="dark">Dark grey</option><option value="white">White</option><option value="light">Light grey</option><option value="tlight" data-gif-only>Transparent, for light pages (GIF only)</option><option value="tdark" data-gif-only>Transparent, for dark pages (GIF only)</option></select></label>
+      <label class="dc"><input type="checkbox" id="vibFit" checked> Zoom in so the molecule fills the picture</label>
       <label class="df2">Amplitude<select id="vibAmp"><option value="0.35">Small</option><option value="0.6" selected>Normal</option><option value="0.9">Large</option></select></label>
       <div class="vib-prog" id="vibProg" hidden><div id="vibBar"></div></div>
       <div class="dlg-btns"><span class="grow" id="vibMsg"></span><button type="button" class="btn" data-do="vib-cancel">Cancel</button><button type="button" class="btn blue" id="vibGo" data-do="vib-go">Save</button></div>
@@ -248,7 +250,7 @@
 <script src="js/logidft/format.js?v=3"></script>
 <script src="js/logidft/species.js?v=3"></script>
 <script src="js/logidft/sample.js?v=3"></script>
-<script src="js/logidft/viewer.js?v=7"></script>
+<script src="js/logidft/viewer.js?v=8"></script>
 <script src="js/logidft/profile.js?v=11"></script>
 <script src="js/logidft/chem.js?v=3"></script>
 <script src="js/logidft/embed.js?v=3"></script>
@@ -256,8 +258,8 @@
 <script src="js/logidft/inputs.js?v=4"></script>
 <script src="js/logidft/formats.js?v=2"></script>
 <script src="js/logidft/builder-sketch.js?v=3"></script>
-<script src="js/logidft/gif.js?v=1"></script>
-<script src="js/logidft/blender.js?v=19"></script>
+<script src="js/logidft/gif.js?v=3"></script>
+<script src="js/logidft/blender.js?v=20"></script>
 <script src="js/logidft/builder.js?v=8"></script>
 </body>
 </html>

@@ -635,12 +635,20 @@
 
 
     // ---- save the transition-state animation as GIF / MP4
-    let vibBusy = false;
+    let vibBusy = false, vibBgTouched = false;
+    // transparent backgrounds only exist in GIF; MP4 / WebM video cannot be see-through
+    function syncVibFormat() {
+        const gif = $('#vibFmt').value === 'gif', sel = $('#vibBg');
+        Array.from(sel.options).forEach(o => { if (o.hasAttribute('data-gif-only')) o.disabled = !gif; });
+        if (!gif && sel.selectedOptions[0] && sel.selectedOptions[0].hasAttribute('data-gif-only')) sel.value = sel.value === 'tdark' ? 'black' : 'white';
+    }
     function openVibSave() {
         const sp = active();
         if (!state.viewer || !sp || !state.viewer.hasVibration()) { toast('Only transition states with an imaginary mode can be saved as an animation.', 'info'); return; }
         $('#vibInfo').textContent = `${sp.title} · imaginary mode ${sp.imaginaryModes[0].freq.toFixed(1)} cm⁻¹`;
         $('#vibMsg').textContent = ''; $('#vibProg').hidden = true; $('#vibGo').disabled = false;
+        if (!vibBgTouched) $('#vibBg').value = state.settings.vpBg === 'light' ? 'white' : 'black';   // start from the viewer's own look
+        syncVibFormat();
         const d = $('#vibDlg'); if (d.showModal) d.showModal();
     }
     async function recordVideo(frames, fps, cycles) {
@@ -667,12 +675,12 @@
         if (vibBusy) return;
         const sp = active(); if (!state.viewer || !sp) return;
         vibBusy = true;
-        const fmt = $('#vibFmt').value, width = Number($('#vibSize').value), amp = Number($('#vibAmp').value);
+        const fmt = $('#vibFmt').value, width = Number($('#vibSize').value), amp = Number($('#vibAmp').value), bgKey = $('#vibBg').value, fit = $('#vibFit').checked;
         const bar = $('#vibBar'), msg = $('#vibMsg');
         $('#vibGo').disabled = true; $('#vibProg').hidden = false; bar.style.width = '0%'; msg.textContent = 'Rendering frames…';
         const name = (sp.title || 'TS').replace(/[^\w.-]+/g, '_') + '_imag-mode';
         try {
-            const frames = await state.viewer.captureVibration({ frames: 60, amp, width, onProgress: p => { bar.style.width = Math.round(p * (fmt === 'gif' ? 70 : 100)) + '%'; } });
+            const frames = await state.viewer.captureVibration({ frames: 60, amp, width, bg: bgKey, fit, onProgress: p => { bar.style.width = Math.round(p * (fmt === 'gif' ? 70 : 100)) + '%'; } });
             if (fmt === 'gif') {
                 msg.textContent = 'Encoding GIF…'; await new Promise(r => setTimeout(r, 20));
                 const bytes = NS.encodeGIF(frames, { delay: 30 });
@@ -1078,6 +1086,8 @@
             sp.stageLabel = $('#eStage').value.trim();
             renderAll();
         });
+        $('#vibFmt').addEventListener('change', syncVibFormat);
+        $('#vibBg').addEventListener('change', () => { vibBgTouched = true; });
         $('#outliner').addEventListener('dblclick', e => { const r = e.target.closest('.row'); if (r) { select(r.dataset.id); DO['edit-struct'](); } });
         doc.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#vp').classList.contains('full')) DO['vp-full'](); });
 
