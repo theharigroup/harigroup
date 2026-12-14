@@ -887,6 +887,7 @@
         'reset-appearance': () => { Object.assign(state.settings, { lineStyle: 'solid', gridLines: true, showValues: true, showTypes: true, showRefLine: true, showYAxis: true, showXAxis: true, dotSize: 6.5, minColor: '', tsColor: '' }); state.edgeStyles = {}; state.edgeSig = ''; save(); syncRibbon(); renderBottom(); toast('Profile appearance reset to the defaults.', 'ok'); },
         'copy-tsv': () => { if (!state.files.length) { toast('Nothing to copy yet.', 'error'); return; } copyText(NS.buildTSV(state.files, currentProfile(), state.settings.unit, typeInfo().symbol), 'Copied the energy table. Paste it into Excel.'); },
         'reset-colors': () => { state.settings.minColor = ''; state.settings.tsColor = ''; save(); renderProps(); renderBottom(); },
+        'min-dock': () => toggleMin('dock'), 'min-prof': () => toggleMin('prof'),
         'vt-tool': () => toggleRegion('tool'), 'vt-out': () => toggleRegion('out'), 'vt-props': () => toggleRegion('props'), 'vt-prof': () => toggleRegion('prof'), 'vt-table': () => toggleRegion('table'),
         'layout-reset': resetLayout,
         'theme': toggleTheme,
@@ -1091,9 +1092,21 @@
         m.style.setProperty('--tw', s.tw + 'px');
         m.style.setProperty('--ew', (s.ew || 270) + 'px');
         REGIONS.forEach(r => m.classList.toggle('hide-' + r, hid.has(r)));
+        if (!applyLayout.minDone) { applyLayout.minDone = true; restoreMin(); }
         m.style.setProperty('--ec', hid.has('out') ? '0px' : 'var(--ew)');
         m.style.setProperty('--sc', hid.has('props') ? '0px' : 'var(--sw)');
         $$('#vtog [data-vt]').forEach(b => b.setAttribute('aria-pressed', String(!hid.has(b.dataset.vt))));
+    }
+
+    // collapse the profile / bottom dock to their header strip (the header icon stays, so it can always be reopened)
+    function toggleMin(k) {
+        const m = $('#main'); const on = m.classList.toggle('min-' + k);
+        try { localStorage.setItem('logidft.min.' + k, on ? '1' : ''); } catch (e) { /* ignore */ }
+        $$('[data-do=min-' + k + ']').forEach(b => b.setAttribute('aria-pressed', String(on)));
+        setTimeout(() => root.dispatchEvent(new Event('resize')), 30);
+    }
+    function restoreMin() {
+        ['dock', 'prof'].forEach(k => { let v = ''; try { v = localStorage.getItem('logidft.min.' + k); } catch (e) { /* ignore */ } if (v) $('#main').classList.add('min-' + k); });
     }
 
     function toggleRegion(r) {

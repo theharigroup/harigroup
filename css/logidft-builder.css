@@ -133,8 +133,6 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 /* pathway-line rows: leave room for the longest label */
 .erow{padding:6px 10px;gap:5px}
 
-.b3bar{justify-content:space-between}
-.b3g{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
 .bchips:empty{display:none}
 .bout{white-space:pre-wrap;overflow-wrap:anywhere}
 .ph-btns .mini:not(.blue){color:var(--tx)}
@@ -180,3 +178,45 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .bt2.wide-el{width:auto;padding:0 10px;gap:6px;white-space:nowrap}
 .prof .ph{text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;font-weight:600;gap:8px}
 .prof .ph .chip,.prof .ph .chips-i{text-transform:none;letter-spacing:0;font-weight:400}
+
+/* panel-header show / hide toggles */
+.bptog,.ptog{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;margin-left:auto;flex:none;background:transparent;border:0;border-radius:3px;color:var(--tx2);cursor:pointer}
+.bptog:hover,.ptog:hover{background:var(--bg6);color:var(--hi)}
+.bptog .ic,.ptog .ic{width:16px;height:16px}
+.ph .chips-i{margin-left:auto}
+.si-bar .ptog{margin-left:6px}
+/* collapsed Builder panels leave a slim rail with the same icon */
+.brail{display:none}
+.bpanes.c-l{grid-template-columns:34px minmax(0,1.35fr) minmax(330px,.85fr)}
+.bpanes.c-r{grid-template-columns:minmax(340px,1fr) minmax(0,1.35fr) 34px}
+.bpanes.c-l.c-r{grid-template-columns:34px minmax(0,1fr) 34px}
+.bpanes.c-l>.bp:first-child>:not(.brail),.bpanes.c-r>.bside>:not(.brail){display:none!important}
+.bpanes.c-l>.bp:first-child>.brail,.bpanes.c-r>.bside>.brail{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:6px;color:var(--tx2);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.brail .bptog{margin:0;color:var(--gold,#facc15)}
+.brail span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.bpanes.c-r>.bside{overflow:hidden}
+@media (max-width:1100px){
+  .bpanes.c-l,.bpanes.c-r,.bpanes.c-l.c-r{grid-template-columns:1fr}
+  .bpanes.c-l>.bp:first-child,.bpanes.c-r>.bside{min-height:0}
+  .bpanes.c-l>.bp:first-child>.brail,.bpanes.c-r>.bside>.brail{flex-direction:row;height:34px;padding:0 10px;gap:10px}
+  .brail span{writing-mode:horizontal-tb;transform:none}
+}
+/* 3D toolbar: every control wraps on its own, so it stays on one row whenever the width allows */
+.b3bar{justify-content:flex-start}
+.b3g{display:contents}
+
+/* Analyse: collapse the SI / table dock and the energy profile to their header strip */
+.main[data-ws=structures].min-dock .docbody{grid-template-rows:minmax(0,1fr) 34px}
+.main.min-dock .dock .dpane>:not(.si-bar){display:none!important}
+.main[data-ws=structures].min-prof .split{grid-template-columns:minmax(0,1fr) 34px}
+.main.min-prof #profPanel>:not(.ph){display:none!important}
+.main.min-prof #profPanel .ph{padding:0;justify-content:center}
+.main.min-prof #profPanel .ph>:not(.ptog){display:none}
+.main.min-prof #profPanel .ph .ptog{margin:0}
+.main:not([data-ws=structures]) .dock .ptog,.main[data-ws=profile] .ptog[data-do=min-prof]{display:none}
+.main.min-dock .ptog[data-do=min-dock] svg,.main.min-prof .ptog[data-do=min-prof] svg{opacity:.55}
+/* hiding the structure list must give its column to the content (it used to leave the content in a 0px column) */
+.main.hide-out{grid-template-columns:minmax(0,1fr)!important}
+/* panel toggles always sit at the far right of the header */
+.ph>.ptog,.bph>.bptog{margin-left:auto}
+.ph:has(>small:not(:empty))>.ptog,.ph:has(>.chips-i)>.ptog,.bph:has(>small:not(:empty))>.bptog{margin-left:6px}
