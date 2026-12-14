@@ -182,9 +182,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 /* panel-header show / hide toggles */
 .bptog,.ptog{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;margin-left:auto;flex:none;background:transparent;border:0;border-radius:3px;color:var(--tx2);cursor:pointer}
 .bptog:hover,.ptog:hover{background:var(--bg6);color:var(--hi)}
-.bph small+.bptog,.ph small+.ptog,.ph .chips-i+.ptog{margin-left:6px}
 .bptog .ic,.ptog .ic{width:16px;height:16px}
-.ph>.ptog:not(:last-child){margin-left:6px}
 .ph .chips-i{margin-left:auto}
 .si-bar .ptog{margin-left:6px}
 /* collapsed Builder panels leave a slim rail with the same icon */
@@ -219,3 +217,6 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .main.min-dock .ptog[data-do=min-dock] svg,.main.min-prof .ptog[data-do=min-prof] svg{opacity:.55}
 /* hiding the structure list must give its column to the content (it used to leave the content in a 0px column) */
 .main.hide-out{grid-template-columns:minmax(0,1fr)!important}
+/* panel toggles always sit at the far right of the header */
+.ph>.ptog,.bph>.bptog{margin-left:auto}
+.ph:has(>small:not(:empty))>.ptog,.ph:has(>.chips-i)>.ptog,.bph:has(>small:not(:empty))>.bptog{margin-left:6px}
