@@ -220,3 +220,16 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 /* panel toggles always sit at the far right of the header */
 .ph>.ptog,.bph>.bptog{margin-left:auto}
 .ph:has(>small:not(:empty))>.ptog,.ph:has(>.chips-i)>.ptog,.bph:has(>small:not(:empty))>.bptog{margin-left:6px}
+/* Analyse: a hidden structure list leaves a slim rail with the same icon (like the Builder panels) */
+.arail{display:none}
+.main[data-ws=structures].hide-out{grid-template-columns:34px minmax(0,1fr)!important}
+.main[data-ws=structures].hide-out .explorer{display:flex!important}
+.main[data-ws=structures].hide-out .explorer>.panel{display:none}
+.main[data-ws=structures].hide-out .explorer>.arail{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:6px;width:100%;background:var(--bg3);color:var(--tx2);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.arail .ptog{margin:0;color:var(--gold,#facc15)}
+.arail span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+/* Energy Profile tab: the pathway panel collapses to a rail */
+.main[data-ws=profile].min-path .split{grid-template-columns:minmax(0,1fr) 34px}
+.main.min-path .pathp>:not(.arail){display:none!important}
+.main[data-ws=profile].min-path .pathp>.arail{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:6px;width:100%;background:var(--bg3);color:var(--tx2);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.pathp .ph .mini+.ptog{margin-left:6px}

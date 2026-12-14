@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="css/logidft2.css?v=21">
-<link rel="stylesheet" href="css/logidft-builder.css?v=14">
+<link rel="stylesheet" href="css/logidft-builder.css?v=16">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body>
@@ -71,7 +71,6 @@
     <button type="button" class="tb danger" data-do="clear" title="Clear all" aria-label="Clear all"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
     <button type="button" id="statWarn" class="tb warn" data-do="show-warnings" hidden></button>
     <span class="grow keep"></span>
-    <button type="button" class="tb" data-do="vt-out" title="Show / hide the structure list (O)" aria-label="Show or hide the structure list"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/></svg></button>
     <button type="button" class="tb keep" data-do="fullscreen" title="Full-screen page (F11)" aria-label="Full-screen page"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button type="button" class="tb keep" data-do="theme" title="Light / dark theme" aria-label="Light / dark theme"><svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></svg></button>
     <button type="button" class="tb" data-do="help" title="Shortcuts &amp; mouse" aria-label="Shortcuts &amp; mouse"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 1-1 1.700M12 17h.01"/></svg></button>
@@ -82,6 +81,7 @@
 
   <main class="main" id="main" data-ws="structures">
     <aside class="explorer" id="explorer" aria-label="Structures">
+      <div class="arail"><button type="button" class="ptog" data-do="vt-out" title="Show the structure list (O)" aria-label="Show the structure list"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16"/></svg></button><span>Structures</span></div>
       <section class="panel outl">
         <div class="ph"><span>Structures</span><small id="outCount"></small><button type="button" class="ptog" data-do="vt-out" title="Hide the structure list (O)" aria-label="Hide the structure list (O)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16"/></svg></button></div>
         <div class="out-tools"><input type="search" id="filterIn" placeholder="Filter by name…" aria-label="Filter structures by name" autocomplete="off"><select id="sortSel" aria-label="Sort structures"><option value="">Sort…</option><option value="name">Name A→Z</option><option value="g">Free energy ↑</option><option value="e">Electronic energy ↑</option></select></div>
@@ -135,7 +135,8 @@
             <div class="prof-body" id="profBody"></div>
           </div>
           <aside class="panel pathp" id="pathPanel" aria-label="Pathway: which species comes from which">
-            <div class="ph"><span>Pathway</span><button type="button" class="mini" data-do="parents-reset" title="Reset to sequential order">Reset</button></div>
+            <div class="arail"><button type="button" class="ptog" data-do="min-path" title="Show the pathway panel" aria-label="Show the pathway panel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M14.5 4v16"/></svg></button><span>Pathway</span></div>
+            <div class="ph"><span>Pathway</span><button type="button" class="mini" data-do="parents-reset" title="Reset to sequential order">Reset</button><button type="button" class="ptog" data-do="min-path" title="Hide the pathway panel" aria-label="Hide the pathway panel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M14.5 4v16"/></svg></button></div>
             <p class="path-hint">Choose which species each stage comes from. The profile draws a line from each parent.</p>
             <div class="path-body" id="pathList"></div>
             <div class="ph ph2"><span>Pathway lines</span></div>
@@ -235,14 +236,14 @@
 <script src="js/logidft/species.js?v=3"></script>
 <script src="js/logidft/sample.js?v=3"></script>
 <script src="js/logidft/viewer.js?v=6"></script>
-<script src="js/logidft/profile.js?v=10"></script>
+<script src="js/logidft/profile.js?v=11"></script>
 <script src="js/logidft/chem.js?v=3"></script>
 <script src="js/logidft/embed.js?v=3"></script>
 <script src="js/logidft/layout2d.js?v=1"></script>
 <script src="js/logidft/inputs.js?v=4"></script>
 <script src="js/logidft/formats.js?v=2"></script>
 <script src="js/logidft/builder-sketch.js?v=3"></script>
-<script src="js/logidft/blender.js?v=17"></script>
+<script src="js/logidft/blender.js?v=18"></script>
 <script src="js/logidft/builder.js?v=8"></script>
 </body>
 </html>
