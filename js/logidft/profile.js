@@ -73,8 +73,9 @@
         const longest = colLabels.reduce((m, t) => Math.max(m, t.length), 0);
         const rotate = ncol > 5 || longest > 11;
 
-        const slot = Math.max(84, Math.min(140, 900 / ncol));
         const margin = { top: opts.height ? 40 : 52, right: 28, bottom: (rotate ? 28 + Math.min(longest, 28) * 5.6 : 50) + 18, left: 74 };
+        // on screen the chart uses the width it is given; exports keep the compact default
+        const slot = opts.width ? Math.max(84, Math.min(360, (opts.width - margin.left - margin.right) / ncol)) : Math.max(84, Math.min(140, 900 / ncol));
         const W = Math.round(margin.left + margin.right + slot * ncol);
         const H = opts.height ? Math.round(opts.height) : 438 + (rotate ? Math.min(longest, 28) * 4 : 0);
         const plotH = H - margin.top - margin.bottom;

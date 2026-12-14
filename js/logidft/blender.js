@@ -150,7 +150,7 @@
         return { plotted, parents };
     }
 
-    function profileSVG(profile, palette, height) {
+    function profileSVG(profile, palette, height, width) {
         const s = state.settings;
         const graph = stageGraph(profile);
         const f = unitInfo().factor;
@@ -164,7 +164,7 @@
             palette, unit: unitInfo().label, symbol: typeInfo().symbol, digits: digits(),
             showValues: s.showValues, gridLines: s.gridLines, lineStyle: s.lineStyle, showRefLine: s.showRefLine,
             showYAxis: s.showYAxis !== false, showXAxis: s.showXAxis !== false, dotSize: Number(s.dotSize) || 6.5, minColor: s.minColor || (palette === 'dark' ? '#2dd4bf' : ''), tsColor: s.tsColor || (palette === 'dark' ? '#fb923c' : ''),
-            edgeStyles: state.edgeStyles, height: height
+            edgeStyles: state.edgeStyles, height: height, width: width
         });
     }
 
@@ -376,7 +376,7 @@
             $('#profNote').textContent = '';
         } else {
             const h = Math.max(190, body.clientHeight - 8);
-            const built = profileSVG(profile, state.settings.theme === 'light' ? 'light' : 'dark', h);
+            const built = profileSVG(profile, state.settings.theme === 'light' ? 'light' : 'dark', h, Math.max(0, body.clientWidth - 8) || undefined);
             state.edges = built.edges || [];
             if (!built.svg) body.innerHTML = '<p class="none">No stage has a complete energy yet. Load each frequency log together with its single-point (sp) log.</p>';
             else {
