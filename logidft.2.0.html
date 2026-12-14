@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="css/logidft2.css?v=21">
-<link rel="stylesheet" href="css/logidft-builder.css?v=16">
+<link rel="stylesheet" href="css/logidft-builder.css?v=18">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js" integrity="sha384-im1q6KeE/I9CzisqKyDaaKEOraUbZkj2RCRtmq8lpMuZJTjPhLB1xXd8ZzMhxX3R" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var s=document.createElement('script');s.src='https://3dmol.org/build/3Dmol-min.js';document.head.appendChild(s)"></script>
 </head>
 <body>
@@ -123,6 +123,7 @@
               <button type="button" class="vf-b" id="hideHBtn" aria-pressed="false" title="Show / hide hydrogens">Hide H</button>
               <button type="button" class="vf-b" data-do="toggle-spin" title="Auto-spin">Spin</button>
               <button type="button" class="vf-b" id="vibBtn" aria-pressed="false" title="Animate the imaginary mode" hidden>Animate TS</button>
+              <button type="button" class="vf-b" id="vibSaveBtn" data-do="vib-save" title="Save the transition-state animation as GIF or MP4" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Save GIF / MP4</button>
               <button type="button" class="vf-b" data-do="frame" title="Frame structure">Frame</button>
               <select id="bgSel" aria-label="Viewer background" title="Viewer background"><option value="dark">Dark bg</option><option value="light">Light bg</option></select>
               <button type="button" class="vf-b" data-do="export-png" title="Save structure image">PNG</button>
@@ -186,6 +187,17 @@
       <div class="dlg-btns"><button type="button" class="btn" data-do="copy-xyz">Copy XYZ</button><button type="button" class="btn" data-do="export-xyz">Download XYZ</button><span class="grow"></span><button type="button" class="btn" data-do="cancel-edit">Cancel</button><button value="ok" class="btn pri">Save</button></div>
     </form>
   </dialog>
+  <dialog id="vibDlg" class="dlg">
+    <form method="dialog" id="vibForm">
+      <h3>Save TS animation</h3>
+      <p class="dlg-p" id="vibInfo"></p>
+      <label class="df2">Format<select id="vibFmt"><option value="gif">GIF (plays everywhere)</option><option value="mp4">MP4 video</option></select></label>
+      <label class="df2">Size<select id="vibSize"><option value="480">Small, 480 px wide</option><option value="720" selected>Medium, 720 px wide</option><option value="1080">Large, 1080 px wide</option></select></label>
+      <label class="df2">Amplitude<select id="vibAmp"><option value="0.35">Small</option><option value="0.6" selected>Normal</option><option value="0.9">Large</option></select></label>
+      <div class="vib-prog" id="vibProg" hidden><div id="vibBar"></div></div>
+      <div class="dlg-btns"><span class="grow" id="vibMsg"></span><button type="button" class="btn" data-do="vib-cancel">Cancel</button><button type="button" class="btn blue" id="vibGo" data-do="vib-go">Save</button></div>
+    </form>
+  </dialog>
   <dialog id="aboutDlg" class="dlg">
     <h3>About LogiDFT 2.0</h3>
     <p class="dlg-p"><b>Analyse</b> turns Gaussian and ORCA log files into Supporting-Information text, 3D structures, an energy table and a balanced, branched reaction energy profile.</p>
@@ -235,7 +247,7 @@
 <script src="js/logidft/format.js?v=3"></script>
 <script src="js/logidft/species.js?v=3"></script>
 <script src="js/logidft/sample.js?v=3"></script>
-<script src="js/logidft/viewer.js?v=6"></script>
+<script src="js/logidft/viewer.js?v=7"></script>
 <script src="js/logidft/profile.js?v=11"></script>
 <script src="js/logidft/chem.js?v=3"></script>
 <script src="js/logidft/embed.js?v=3"></script>
@@ -243,7 +255,8 @@
 <script src="js/logidft/inputs.js?v=4"></script>
 <script src="js/logidft/formats.js?v=2"></script>
 <script src="js/logidft/builder-sketch.js?v=3"></script>
-<script src="js/logidft/blender.js?v=18"></script>
+<script src="js/logidft/gif.js?v=1"></script>
+<script src="js/logidft/blender.js?v=19"></script>
 <script src="js/logidft/builder.js?v=8"></script>
 </body>
 </html>
