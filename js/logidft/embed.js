@@ -605,12 +605,15 @@
                 if (ok && E < 0.02 * g.atoms.length) break;
             }
         }
+        const FF0 = buildFF(g, R);
+        ffMinimize(FF0, best.x, 800);
+        if (!chiralOK(R, best.x)) best.ok = false;
         center(best.x);
         if (!best.ok) warnings.push('Could not satisfy every wedge/hash stereocentre; check the 3D structure.');
         const confs = [{ x: best.x, E: best.E }];
         if (nConf > 1) {
             const rot = rotatableBonds(g);
-            const R3 = buildRestraints(g, best.x);
+            const R3 = buildRestraints(g, best.x), FF3 = buildFF(g, R3);
             const heavy = g.atoms.map((a, i) => (a.heavy ? i : -1)).filter(i => i >= 0);
             const sigs = [distMatrixSig(best.x, heavy)];
             const rnd = rng32((opts.seed || 1) * 31 + 7);
@@ -626,7 +629,9 @@
                     const p0 = [x[3 * b.a], x[3 * b.a + 1], x[3 * b.a + 2]];
                     rotateAbout(x, Array.from(mover), p0, sub(x, b.b, b.a), (60 + rnd() * 240) * RAD);
                 }
-                const E = relaxStages(R3, x);
+                let E = relaxStages(R3, x);
+                if (!chiralOK(R3, x)) continue;
+                ffMinimize(FF3, x, 600);
                 if (!chiralOK(R3, x)) continue;
                 const sg = distMatrixSig(x, heavy);
                 if (sigs.some(s => sigRms(s, sg) < 0.12)) continue;
@@ -634,7 +639,7 @@
             }
         }
         // rank by total energy including a crude Lennard-Jones to give sensible ordering
-        confs.forEach(c => { c.score = c.E + crudeEnergy(g, c.x); });
+        confs.forEach(c => { c.score = ffEnergyOf(FF0, c.x); });
         confs.sort((p, q) => p.score - q.score);
         return { graph: g, conformers: confs.map(c => c.x), scores: confs.map(c => c.score), ok: best.ok, warnings };
     }
@@ -654,12 +659,194 @@
         return e;
     }
 
+
+    // ---------------------------------------------------------------- built-in force field (UFF/MMFF-like, simplified)
+    // bonds + angles (harmonic), torsions (sp3-sp3 three-fold, sp2 planarity two-fold), out-of-plane, 12-6 van der Waals,
+    // plus the chirality restraint.  Energies are in kcal/mol-like units; only relative values are meaningful.
+    const EPS = { H: 0.03, C: 0.10, N: 0.12, O: 0.15 };
+    function buildFF(g, R) {
+        const n = g.atoms.length;
+        R = R || buildRestraints(g, 'sketch');
+        const AT = angleTable(g);
+        const akey = (c, a, b) => c + ':' + Math.min(a, b) + ':' + Math.max(a, b);
+        const F = { n, bonds: [], angles: [], tors: [], oop: [], vdw: [], chir: R.chir };
+        g.bonds.forEach(b => { F.bonds.push({ i: b.a, j: b.b, d0: b.d0 || idealLength(g, b), k: 350 }); });
+        g.atoms.forEach((at, c) => {
+            const nb = g.adj[c];
+            for (let p = 0; p < nb.length; p++) for (let q = p + 1; q < nb.length; q++) {
+                const th = AT.get(akey(c, nb[p], nb[q]));
+                if (th === undefined) continue;
+                F.angles.push({ i: nb[p], c, j: nb[q], th0: th * RAD, k: th > 175 ? 25 : 80, lin: th > 175 });
+            }
+            if (nb.length === 3 && (g.hyb[c] === 'sp2' || (['B', 'Al', 'Ga'].includes(at.el)))) F.oop.push({ c, a: nb[0], b: nb[1], d: nb[2], k: 30 });
+        });
+        const sp2 = i => g.hyb[i] === 'sp2';
+        g.bonds.forEach(b => {
+            const j = b.a, k = b.b;
+            const outs = (x, y) => g.adj[x].filter(t => t !== y);
+            const A = outs(j, k), D = outs(k, j);
+            if (!A.length || !D.length) return;
+            let V = 0, nf = 0, sgn = 0;
+            if (sp2(j) && sp2(k) && (b.order === 2 || b.arom)) { V = b.arom ? 12 : 22; nf = 2; sgn = -1; }
+            else if (sp2(j) && sp2(k) && b.order === 1 && !b.inRing) {
+                const ea = g.atoms[j].el, eb = g.atoms[k].el;
+                V = (ea === 'N' || eb === 'N' || ea === 'O' || eb === 'O') ? 12 : 4; nf = 2; sgn = -1;
+            } else if (g.hyb[j] === 'sp3' && g.hyb[k] === 'sp3' && b.order === 1 && A.length >= 2 && D.length >= 2) {
+                if (g.rings.some(r => r.length < 6 && r.includes(j) && r.includes(k))) return;
+                const hetero = ['N', 'O', 'S', 'P'].includes(g.atoms[j].el) || ['N', 'O', 'S', 'P'].includes(g.atoms[k].el);
+                V = hetero ? 1.5 : 2.9; nf = 3; sgn = 1;
+            } else return;
+            const w = V / 2 / (A.length * D.length);
+            A.forEach(a => D.forEach(d => { if (a !== d) F.tors.push([a, j, k, d, w, nf, sgn]); }));
+        });
+        const T = topoDist(g);
+        const vdwE = i => EPS[g.atoms[i].el] !== undefined ? EPS[g.atoms[i].el] : 0.15;
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+            const t = T[i * n + j];
+            if (t < 3) continue;
+            const r0 = 0.95 * (C.vdwR(g.atoms[i].el) + C.vdwR(g.atoms[j].el));
+            const eps = Math.sqrt(vdwE(i) * vdwE(j)) * (t === 3 ? 0.5 : 1);
+            F.vdw.push({ i, j, r0, eps });
+        }
+        return F;
+    }
+
+    function ffEnergy(F, W) {
+        W = W || {};
+        const wChir = W.chir === undefined ? 8 : W.chir;
+        const extra = W.extra || [];
+        return function (x, gr) {
+            gr.fill(0);
+            let E = 0;
+            for (const t of F.bonds) {
+                const i3 = 3 * t.i, j3 = 3 * t.j;
+                const dx = x[i3] - x[j3], dy = x[i3 + 1] - x[j3 + 1], dz = x[i3 + 2] - x[j3 + 2];
+                const d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-12, diff = d - t.d0;
+                E += t.k * diff * diff;
+                const f = 2 * t.k * diff / d;
+                gr[i3] += f * dx; gr[i3 + 1] += f * dy; gr[i3 + 2] += f * dz;
+                gr[j3] -= f * dx; gr[j3 + 1] -= f * dy; gr[j3 + 2] -= f * dz;
+            }
+            for (const t of F.angles) {
+                const i3 = 3 * t.i, c3 = 3 * t.c, j3 = 3 * t.j;
+                const ux = x[i3] - x[c3], uy = x[i3 + 1] - x[c3 + 1], uz = x[i3 + 2] - x[c3 + 2];
+                const vx = x[j3] - x[c3], vy = x[j3 + 1] - x[c3 + 1], vz = x[j3 + 2] - x[c3 + 2];
+                const lu = Math.sqrt(ux * ux + uy * uy + uz * uz) + 1e-12, lv = Math.sqrt(vx * vx + vy * vy + vz * vz) + 1e-12;
+                const cs = Math.max(-1, Math.min(1, (ux * vx + uy * vy + uz * vz) / (lu * lv)));
+                // dE/dcos
+                let dEdc;
+                if (t.lin) { E += t.k * (1 + cs); dEdc = t.k; }
+                else {
+                    const th = Math.acos(cs), sn = Math.max(1e-3, Math.sin(th)), diff = th - t.th0;
+                    E += t.k * diff * diff; dEdc = -2 * t.k * diff / sn;
+                }
+                // dcos/du = (v^ - cos u^)/|u|
+                const gux = (vx / lv - cs * ux / lu) / lu, guy = (vy / lv - cs * uy / lu) / lu, guz = (vz / lv - cs * uz / lu) / lu;
+                const gvx = (ux / lu - cs * vx / lv) / lv, gvy = (uy / lu - cs * vy / lv) / lv, gvz = (uz / lu - cs * vz / lv) / lv;
+                gr[i3] += dEdc * gux; gr[i3 + 1] += dEdc * guy; gr[i3 + 2] += dEdc * guz;
+                gr[j3] += dEdc * gvx; gr[j3 + 1] += dEdc * gvy; gr[j3 + 2] += dEdc * gvz;
+                gr[c3] -= dEdc * (gux + gvx); gr[c3 + 1] -= dEdc * (guy + gvy); gr[c3 + 2] -= dEdc * (guz + gvz);
+            }
+            for (const t of F.tors) E += torsionTerm(x, gr, t[0], t[1], t[2], t[3], t[4], t[5], t[6]);
+            for (const t of F.oop) {
+                const c3 = 3 * t.c, a3 = 3 * t.a, b3 = 3 * t.b, d3 = 3 * t.d;
+                const u = [x[a3] - x[c3], x[a3 + 1] - x[c3 + 1], x[a3 + 2] - x[c3 + 2]];
+                const v = [x[b3] - x[c3], x[b3 + 1] - x[c3 + 1], x[b3 + 2] - x[c3 + 2]];
+                const w = [x[d3] - x[c3], x[d3 + 1] - x[c3 + 1], x[d3 + 2] - x[c3 + 2]];
+                const V = dot(u, cross(v, w));
+                E += t.k * V * V;
+                const k = 2 * t.k * V;
+                const gu = cross(v, w), gv = cross(w, u), gw = cross(u, v);
+                for (let q = 0; q < 3; q++) {
+                    gr[a3 + q] += k * gu[q]; gr[b3 + q] += k * gv[q]; gr[d3 + q] += k * gw[q];
+                    gr[c3 + q] -= k * (gu[q] + gv[q] + gw[q]);
+                }
+            }
+            for (const t of F.vdw) {
+                const i3 = 3 * t.i, j3 = 3 * t.j;
+                const dx = x[i3] - x[j3], dy = x[i3 + 1] - x[j3 + 1], dz = x[i3 + 2] - x[j3 + 2];
+                const d2 = dx * dx + dy * dy + dz * dz;
+                if (d2 > 64) continue;
+                const d = Math.sqrt(d2) + 1e-12, rc = 0.7 * t.r0;
+                let e, de;
+                if (d < rc) {
+                    const s = Math.pow(t.r0 / rc, 6);
+                    const e0 = t.eps * (s * s - 2 * s), de0 = t.eps * (-12 * s * s + 12 * s) / rc;
+                    e = e0 + de0 * (d - rc); de = de0;
+                } else {
+                    const s = Math.pow(t.r0 / d, 6);
+                    e = t.eps * (s * s - 2 * s); de = t.eps * (-12 * s * s + 12 * s) / d;
+                }
+                E += e;
+                const f = de / d;
+                gr[i3] += f * dx; gr[i3 + 1] += f * dy; gr[i3 + 2] += f * dz;
+                gr[j3] -= f * dx; gr[j3 + 1] -= f * dy; gr[j3 + 2] -= f * dz;
+            }
+            if (wChir > 0) for (const t of F.chir) {
+                const c3 = 3 * t.c, a3 = 3 * t.a, b3 = 3 * t.b, d3 = 3 * t.d;
+                const u = [x[a3] - x[c3], x[a3 + 1] - x[c3 + 1], x[a3 + 2] - x[c3 + 2]];
+                const v = [x[b3] - x[c3], x[b3 + 1] - x[c3 + 1], x[b3 + 2] - x[c3 + 2]];
+                const w = [x[d3] - x[c3], x[d3 + 1] - x[c3 + 1], x[d3 + 2] - x[c3 + 2]];
+                const V = dot(u, cross(v, w));
+                const viol = 1.4 - t.s * V;
+                if (viol <= 0) continue;
+                E += wChir * viol * viol;
+                const k = -2 * wChir * viol * t.s;
+                const gu = cross(v, w), gv = cross(w, u), gw = cross(u, v);
+                for (let q = 0; q < 3; q++) {
+                    gr[a3 + q] += k * gu[q]; gr[b3 + q] += k * gv[q]; gr[d3 + q] += k * gw[q];
+                    gr[c3 + q] -= k * (gu[q] + gv[q] + gw[q]);
+                }
+            }
+            for (const ex of extra) E += ex(x, gr);
+            return E;
+        };
+    }
+
+    /** Force-field minimisation of coordinates x (in place); returns the energy. */
+    function ffMinimize(F, x, iters) {
+        const fg = ffEnergy(F);
+        minimize(fg, x, Math.round((iters || 800) * 0.4), 5e-3, 0.1);
+        return minimize(fg, x, iters || 800, 2e-3, 0.15);
+    }
+    function ffEnergyOf(F, x) { return ffEnergy(F)(x, new Float64Array(x.length)); }
+
+    /** Searches torsion space for a lower-energy conformer, starting from x0 (keeps stereochemistry). */
+    function optimizeConformer(g, x0, opts) {
+        opts = opts || {};
+        const R = buildRestraints(g, x0), F = buildFF(g, R);
+        let best = Float64Array.from(x0);
+        let bestE = ffMinimize(F, best);
+        const start = bestE;
+        const rot = rotatableBonds(g);
+        if (!rot.length) return { x: best, E: bestE, E0: start, tried: 0 };
+        const rnd = rng32((opts.seed || 1) * 977 + 13);
+        const tries = opts.tries || Math.min(60, 10 + 6 * rot.length);
+        const pool = [best];
+        for (let t = 0; t < tries; t++) {
+            const x = Float64Array.from(pool[Math.floor(rnd() * pool.length)]);
+            const k = 1 + Math.floor(rnd() * Math.min(3, rot.length));
+            for (let q = 0; q < k; q++) {
+                const b = rot[Math.floor(rnd() * rot.length)];
+                const mover = sideOf(g, b.b, b.a, b.b);
+                if (mover.has(b.a)) continue;
+                rotateAbout(x, Array.from(mover), [x[3 * b.a], x[3 * b.a + 1], x[3 * b.a + 2]], sub(x, b.b, b.a), (60 + rnd() * 240) * RAD);
+            }
+            minimize(energyFn(R, { non: 0.8, tor: 0, scale: 1 }), x, 150, 5e-3, 0.1);   // remove clashes first
+            const E = ffMinimize(F, x, 600);
+            if (!chiralOK(R, x)) continue;
+            if (E < bestE - 1e-4) { best = x; bestE = E; pool.push(x); }
+        }
+        return { x: best, E: bestE, E0: start, tried: tries };
+    }
+
     /** Relaxes existing 3D coordinates (keeps current chirality and cis/trans). */
     function cleanup(g, x0) {
         const x = Float64Array.from(x0);
         const R = buildRestraints(g, x0);
-        minimize(energyFn(R, { non: 0.8, tor: 0.15, scale: 1 }), x, 600, 2e-3);
-        minimize(energyFn(R, { non: 0.8, tor: 0.15, scale: 4, chir: 8 }), x, 400, 1e-3, 0.1);
+        minimize(energyFn(R, { non: 0.8, tor: 0.15, scale: 1 }), x, 400, 2e-3);       // remove clashes first
+        minimize(energyFn(R, { non: 0.8, tor: 0.15, scale: 4, chir: 8 }), x, 300, 1e-3, 0.1);
+        ffMinimize(buildFF(g, R), x, 1000);
         return x;
     }
 
@@ -822,7 +1009,7 @@
 
     NS.embed = {
         embed, cleanup, editCoordinate, editPlan, currentValue, distance, angleDeg, dihedralDeg, wrap180,
-        buildRestraints, energyFn, minimize, torsionTerm, rotatableBonds, sideOf, worstClash, rng32, angleTable, idealLength
+        buildRestraints, energyFn, buildFF, ffEnergy, ffMinimize, ffEnergyOf, optimizeConformer, minimize, torsionTerm, rotatableBonds, sideOf, worstClash, rng32, angleTable, idealLength
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = NS.embed;
 })(typeof window !== 'undefined' ? window : globalThis);
