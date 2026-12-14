@@ -233,3 +233,11 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .main.min-path .pathp>:not(.arail){display:none!important}
 .main[data-ws=profile].min-path .pathp>.arail{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:6px;width:100%;background:var(--bg3);color:var(--tx2);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 .pathp .ph .mini+.ptog{margin-left:6px}
+.vib-prog{height:6px;background:var(--bg5);border-radius:3px;overflow:hidden;margin:6px 0 2px}
+.vib-prog>div{height:100%;width:0;background:var(--gold,#facc15);transition:width .1s}
+#vibMsg{font-size:12px;color:var(--tx2);align-self:center}
+#vibSaveBtn[hidden]{display:none}
+#vibDlg{width:min(380px,94vw)}
+#vibDlg .df2{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--tx2);margin-bottom:8px}
+#vibDlg .df2 select{background:var(--bg5);border:1px solid var(--ln);border-radius:2px;padding:4px 8px;height:30px;color:var(--tx);min-width:0}
+#vibDlg .df2 select option{background:var(--bg3)}

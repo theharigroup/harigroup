@@ -42,7 +42,8 @@
     }
 
     const MAX_LABELS = 400;
-    const VIBRATION_FRAMES = 24;
+    const VIBRATION_FRAMES = 96;   // many small steps: the loop is smooth rather than steppy
+    const VIBRATION_INTERVAL = 16; // ms per frame (about 60 fps where the machine can keep up)
     const VIBRATION_MAX_SHIFT = 0.6; // Å, largest atomic displacement at the peak of the vibration
 
     const HIGHLIGHT = '#facc15';
@@ -321,11 +322,58 @@
             this.vibrating = true;
             v.addModelsAsFrames(frames.join(''), 'xyz');
             this.applyStyle();
-            v.animate({ loop: 'forward', reps: 0, interval: 60 });
+            v.animate({ loop: 'forward', reps: 0, interval: VIBRATION_INTERVAL });
             v.render();
             this.report(`Imaginary mode ${mode.freq.toFixed(1)} cm⁻¹ (animation)`);
             if (this.hooks.onVibrationChange) this.hooks.onVibrationChange(true);
             return true;
+        }
+
+        /**
+         * Renders one cycle of the imaginary mode off-screen and returns it as frames
+         * [{width, height, data}] for the GIF / video savers.  The live animation is restored afterwards.
+         * opts: { frames, amp (Å), width, onProgress }
+         */
+        async captureVibration(opts) {
+            opts = opts || {};
+            if (!this.hasVibration()) throw new Error('This structure has no imaginary mode.');
+            const wasOn = this.vibrating;
+            if (wasOn) { try { this.viewer.stopAnimate(); } catch (e) { /* ignore */ } this.vibrating = false; }
+            const n = opts.frames || 60, amp = opts.amp || VIBRATION_MAX_SHIFT;
+            const mode = this.file.imaginaryModes[0], atoms = this.file.atoms;
+            let maxNorm = 0;
+            mode.disp.forEach(d => { maxNorm = Math.max(maxNorm, Math.hypot(d[0], d[1], d[2])); });
+            const scale = maxNorm > 0 ? amp / maxNorm : 0;
+            const xyz = [];
+            for (let f = 0; f < n; f++) {
+                const t = Math.sin(2 * Math.PI * f / n);
+                xyz.push(xyzFor(atoms, `${this.file.title} ${f + 1}`, atoms.map((a, i) => ({ x: a.x + t * scale * mode.disp[i][0], y: a.y + t * scale * mode.disp[i][1], z: a.z + t * scale * mode.disp[i][2] }))));
+            }
+            const v = this.viewer, out = [];
+            try {
+                this.clearLabels(); this.clearMeasureShapes(); this.picks = [];
+                v.removeAllModels();
+                v.addModelsAsFrames(xyz.join(''), 'xyz');
+                this.applyStyle();
+                const src = v.getCanvas ? v.getCanvas() : null;
+                if (!src) throw new Error('The 3D canvas is not available.');
+                const W = opts.width || src.width, H = Math.round(W * src.height / src.width);
+                const off = document.createElement('canvas'); off.width = W; off.height = H;
+                const ctx = off.getContext('2d', { willReadFrequently: true });
+                for (let f = 0; f < n; f++) {
+                    await v.setFrame(f);
+                    v.render();
+                    ctx.drawImage(src, 0, 0, W, H);
+                    const im = ctx.getImageData(0, 0, W, H);
+                    out.push({ width: W, height: H, data: im.data });
+                    if (opts.onProgress) opts.onProgress((f + 1) / n);
+                    if (f % 6 === 5) await new Promise(r => setTimeout(r, 0));   // keep the page responsive
+                }
+            } finally {
+                this.rebuild(false);
+                if (wasOn) this.toggleVibration();
+            }
+            return out;
         }
 
         // ---- lifecycle ---------------------------------------------------------

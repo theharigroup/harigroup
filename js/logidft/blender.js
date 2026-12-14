@@ -549,7 +549,7 @@
         const sp = active();
         $('#ov').innerHTML = overlayHTML(sp);
         $('#ov').classList.toggle('off', !state.settings.overlays);
-        $('#vibBtn').hidden = !(sp && sp.imaginaryModes && sp.imaginaryModes.length);
+        $('#vibBtn').hidden = $('#vibSaveBtn').hidden = !(sp && sp.imaginaryModes && sp.imaginaryModes.length);
         syncHeader();
         vpHeader(sp);
         if (state.viewer && state.viewer.file === sp) return;
@@ -631,6 +631,64 @@
         state.viewer.toggleVibration();
         syncHeader();
         if (state.settings.ptab === 'display') renderProps();
+    }
+
+
+    // ---- save the transition-state animation as GIF / MP4
+    let vibBusy = false;
+    function openVibSave() {
+        const sp = active();
+        if (!state.viewer || !sp || !state.viewer.hasVibration()) { toast('Only transition states with an imaginary mode can be saved as an animation.', 'info'); return; }
+        $('#vibInfo').textContent = `${sp.title} · imaginary mode ${sp.imaginaryModes[0].freq.toFixed(1)} cm⁻¹`;
+        $('#vibMsg').textContent = ''; $('#vibProg').hidden = true; $('#vibGo').disabled = false;
+        const d = $('#vibDlg'); if (d.showModal) d.showModal();
+    }
+    async function recordVideo(frames, fps, cycles) {
+        if (!root.MediaRecorder) throw new Error('This browser cannot record video; use GIF instead.');
+        const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+        const mime = types.find(t => root.MediaRecorder.isTypeSupported && root.MediaRecorder.isTypeSupported(t));
+        if (!mime) throw new Error('This browser cannot record video; use GIF instead.');
+        const cv = doc.createElement('canvas'); cv.width = frames[0].width; cv.height = frames[0].height;
+        const ctx = cv.getContext('2d');
+        const rec = new root.MediaRecorder(cv.captureStream(fps), { mimeType: mime, videoBitsPerSecond: 8e6 });
+        const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        const done = new Promise(res => { rec.onstop = res; });
+        rec.start();
+        const total = frames.length * cycles, step = 1000 / fps, t0 = performance.now();
+        for (let i = 0; i < total; i++) {
+            ctx.putImageData(new ImageData(frames[i % frames.length].data, cv.width, cv.height), 0, 0);
+            const wait = t0 + (i + 1) * step - performance.now();
+            await new Promise(r => setTimeout(r, Math.max(0, wait)));
+        }
+        rec.stop(); await done;
+        return { blob: new Blob(chunks, { type: mime.split(';')[0] }), ext: mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm' };
+    }
+    async function saveVibration() {
+        if (vibBusy) return;
+        const sp = active(); if (!state.viewer || !sp) return;
+        vibBusy = true;
+        const fmt = $('#vibFmt').value, width = Number($('#vibSize').value), amp = Number($('#vibAmp').value);
+        const bar = $('#vibBar'), msg = $('#vibMsg');
+        $('#vibGo').disabled = true; $('#vibProg').hidden = false; bar.style.width = '0%'; msg.textContent = 'Rendering frames…';
+        const name = (sp.title || 'TS').replace(/[^\w.-]+/g, '_') + '_imag-mode';
+        try {
+            const frames = await state.viewer.captureVibration({ frames: 60, amp, width, onProgress: p => { bar.style.width = Math.round(p * (fmt === 'gif' ? 70 : 100)) + '%'; } });
+            if (fmt === 'gif') {
+                msg.textContent = 'Encoding GIF…'; await new Promise(r => setTimeout(r, 20));
+                const bytes = NS.encodeGIF(frames, { delay: 30 });
+                bar.style.width = '100%';
+                download(new Blob([bytes], { type: 'image/gif' }), name + '.gif');
+            } else {
+                msg.textContent = 'Recording video…';
+                const r = await recordVideo(frames, 30, 3);
+                download(r.blob, name + '.' + r.ext);
+                if (r.ext !== 'mp4') toast('This browser can only write WebM video, so the file is .webm.', 'info');
+            }
+            const d = $('#vibDlg'); if (d.close) d.close();
+            toast('Animation saved.', 'success');
+        } catch (e) {
+            msg.textContent = (e && e.message) || 'Could not save the animation.';
+        } finally { vibBusy = false; $('#vibGo').disabled = false; }
     }
 
     function exportPNG() {
@@ -887,6 +945,7 @@
         'reset-appearance': () => { Object.assign(state.settings, { lineStyle: 'solid', gridLines: true, showValues: true, showTypes: true, showRefLine: true, showYAxis: true, showXAxis: true, dotSize: 6.5, minColor: '', tsColor: '' }); state.edgeStyles = {}; state.edgeSig = ''; save(); syncRibbon(); renderBottom(); toast('Profile appearance reset to the defaults.', 'ok'); },
         'copy-tsv': () => { if (!state.files.length) { toast('Nothing to copy yet.', 'error'); return; } copyText(NS.buildTSV(state.files, currentProfile(), state.settings.unit, typeInfo().symbol), 'Copied the energy table. Paste it into Excel.'); },
         'reset-colors': () => { state.settings.minColor = ''; state.settings.tsColor = ''; save(); renderProps(); renderBottom(); },
+        'vib-save': openVibSave, 'vib-go': saveVibration, 'vib-cancel': () => { if (!vibBusy) { const d = $('#vibDlg'); if (d.close) d.close(); } },
         'min-dock': () => toggleMin('dock'), 'min-prof': () => toggleMin('prof'), 'min-path': () => toggleMin('path'),
         'vt-tool': () => toggleRegion('tool'), 'vt-out': () => toggleRegion('out'), 'vt-props': () => toggleRegion('props'), 'vt-prof': () => toggleRegion('prof'), 'vt-table': () => toggleRegion('table'),
         'layout-reset': resetLayout,
