@@ -18,6 +18,17 @@
         blender: { color: '0x333333', alpha: 0, fg: '#f2f2f2', labelBg: '#1d1d1d' }
     };
 
+    // Backgrounds offered when saving the animation.  "transparent" ones are GIF only: the picture is drawn over `color`
+    // (so the edges are smoothed against it) and every pixel that is exactly that colour becomes see-through.
+    const CAPTURE_BACKGROUNDS = {
+        black: { color: '0x000000', rgb: [0, 0, 0] },
+        dark:  { color: '0x333333', rgb: [51, 51, 51] },
+        white: { color: '0xffffff', rgb: [255, 255, 255] },
+        light: { color: '0xd0d0d0', rgb: [208, 208, 208] },
+        tlight: { color: '0xffffff', rgb: [255, 255, 255], transparent: true },
+        tdark:  { color: '0x000000', rgb: [0, 0, 0], transparent: true }
+    };
+
     // Publication-style element colours (match the reference ball-and-stick figures).
     const ELEMENT_COLORS = {
         H: '#ffffff', C: '#8f8f8f', N: '#2f54eb', O: '#e5261f', B: '#f4a3b8', Ni: '#3cb043',
@@ -330,9 +341,12 @@
         }
 
         /**
-         * Renders one cycle of the imaginary mode off-screen and returns it as frames
-         * [{width, height, data}] for the GIF / video savers.  The live animation is restored afterwards.
-         * opts: { frames, amp (Å), width, onProgress }
+         * Renders one cycle of the imaginary mode and returns it as frames [{width, height, data}] for the GIF / video
+         * savers.  The live animation and camera are restored afterwards.
+         * opts: { frames, amp (Å), width (px of the saved image), bg (key of CAPTURE_BACKGROUNDS), fit (zoom to the molecule),
+         *         onProgress }
+         * Quality: frames are drawn at twice the saved size and scaled down (smooth edges), over a solid background colour,
+         * then cropped to the molecule so it fills the picture instead of sitting small in the middle of the viewport.
          */
         async captureVibration(opts) {
             opts = opts || {};
@@ -340,6 +354,7 @@
             const wasOn = this.vibrating;
             if (wasOn) { try { this.viewer.stopAnimate(); } catch (e) { /* ignore */ } this.vibrating = false; }
             const n = opts.frames || 60, amp = opts.amp || VIBRATION_MAX_SHIFT;
+            const bg = CAPTURE_BACKGROUNDS[opts.bg] || CAPTURE_BACKGROUNDS.black;
             const mode = this.file.imaginaryModes[0], atoms = this.file.atoms;
             let maxNorm = 0;
             mode.disp.forEach(d => { maxNorm = Math.max(maxNorm, Math.hypot(d[0], d[1], d[2])); });
@@ -349,28 +364,62 @@
                 const t = Math.sin(2 * Math.PI * f / n);
                 xyz.push(xyzFor(atoms, `${this.file.title} ${f + 1}`, atoms.map((a, i) => ({ x: a.x + t * scale * mode.disp[i][0], y: a.y + t * scale * mode.disp[i][1], z: a.z + t * scale * mode.disp[i][2] }))));
             }
-            const v = this.viewer, out = [];
+            const v = this.viewer, c = this.container, out = [];
+            const prevStyle = c.getAttribute('style');
+            let view = null; try { view = v.getView(); } catch (e) { view = null; }
             try {
                 this.clearLabels(); this.clearMeasureShapes(); this.picks = [];
+                // work on a large off-screen canvas with the chosen background
+                const rect = c.getBoundingClientRect(), aspect = Math.min(2, Math.max(0.5, (rect.height || 3) / (rect.width || 4)));
+                const W = Math.max(64, Math.round((opts.width || 720) / 2) * 2);
+                const ss = W * 2 <= 2600 ? 2 : 1;
+                const RW = W * ss, RH = Math.round(W * aspect) * ss, dpr = root.devicePixelRatio || 1;
+                c.style.cssText = (prevStyle ? prevStyle + ';' : '') + `position:fixed;left:-30000px;top:0;width:${RW / dpr}px;height:${RH / dpr}px;`;
+                v.resize();
+                v.setBackgroundColor(bg.color, 1);
                 v.removeAllModels();
                 v.addModelsAsFrames(xyz.join(''), 'xyz');
                 this.applyStyle();
+                if (opts.fit !== false || !view) v.zoomTo(); else { try { v.setView(view); } catch (e) { v.zoomTo(); } }
                 const src = v.getCanvas ? v.getCanvas() : null;
                 if (!src) throw new Error('The 3D canvas is not available.');
-                const W = opts.width || src.width, H = Math.round(W * src.height / src.width);
-                const off = document.createElement('canvas'); off.width = W; off.height = H;
+                const big = document.createElement('canvas'); big.width = src.width; big.height = src.height;
+                const bctx = big.getContext('2d', { willReadFrequently: true });
+                const draw = async f => { await v.setFrame(f); v.render(); bctx.drawImage(src, 0, 0); };
+                // 1) where is the molecule?  The motion is linear in sin(t), so the two extremes and the rest position bound every frame
+                let x0 = big.width, y0 = big.height, x1 = 0, y1 = 0;
+                const tol = 14, [br, bgc, bb] = bg.rgb;
+                for (const f of [0, Math.round(n / 4), Math.round(3 * n / 4)]) {
+                    await draw(f);
+                    const d = bctx.getImageData(0, 0, big.width, big.height).data, w = big.width;
+                    for (let y = 0; y < big.height; y++) for (let x = 0, p = y * w * 4; x < w; x++, p += 4) {
+                        if (Math.abs(d[p] - br) > tol || Math.abs(d[p + 1] - bgc) > tol || Math.abs(d[p + 2] - bb) > tol) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+                    }
+                }
+                let sx = 0, sy = 0, sw = big.width, sh = big.height;
+                if (x1 > x0 && y1 > y0) {
+                    const m = Math.round(Math.max(x1 - x0, y1 - y0) * 0.06) + 4;
+                    sx = Math.max(0, x0 - m); sy = Math.max(0, y0 - m); sw = Math.min(big.width, x1 + m) - sx; sh = Math.min(big.height, y1 + m) - sy;
+                }
+                // 2) the real frames, scaled down from the large render with smoothing
+                const OW = W, OH = Math.max(2, Math.round(W * sh / sw / 2) * 2);
+                const off = document.createElement('canvas'); off.width = OW; off.height = OH;
                 const ctx = off.getContext('2d', { willReadFrequently: true });
+                ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
                 for (let f = 0; f < n; f++) {
-                    await v.setFrame(f);
-                    v.render();
-                    ctx.drawImage(src, 0, 0, W, H);
-                    const im = ctx.getImageData(0, 0, W, H);
-                    out.push({ width: W, height: H, data: im.data });
+                    await draw(f);
+                    ctx.drawImage(big, sx, sy, sw, sh, 0, 0, OW, OH);
+                    const im = ctx.getImageData(0, 0, OW, OH), d = im.data;
+                    if (bg.transparent) for (let p = 0; p < d.length; p += 4) if (d[p] === br && d[p + 1] === bgc && d[p + 2] === bb) d[p + 3] = 0;
+                    out.push({ width: OW, height: OH, data: d });
                     if (opts.onProgress) opts.onProgress((f + 1) / n);
-                    if (f % 6 === 5) await new Promise(r => setTimeout(r, 0));   // keep the page responsive
+                    if (f % 4 === 3) await new Promise(r => setTimeout(r, 0));   // keep the page responsive
                 }
             } finally {
+                if (prevStyle === null) c.removeAttribute('style'); else c.setAttribute('style', prevStyle);
+                try { v.resize(); } catch (e) { /* ignore */ }
                 this.rebuild(false);
+                if (view) { try { v.setView(view); v.render(); } catch (e) { /* ignore */ } }
                 if (wasOn) this.toggleVibration();
             }
             return out;
