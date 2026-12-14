@@ -3,6 +3,7 @@
 <html class="h-full bg-slate-50" lang="en">
 <head>
 <meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://kknmrxopxnhirntmnwhb.supabase.co wss://kknmrxopxnhirntmnwhb.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Invoice Manager | Hari Group</title>
 <meta name="robots" content="noindex, nofollow">
@@ -15,8 +16,6 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="js/tailwind-config.js"></script>
 <script src="https://unpkg.com/lucide@1.83.0/dist/umd/lucide.min.js" integrity="sha384-+q43d76peVxg8ebEnx/s7wsDPz11/ytrwuJnAfNJMS9asISEDqda+U1CHt9/BpVI" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
 <link rel="manifest" href="pwa/invoice.webmanifest">
@@ -29,6 +28,7 @@
 <script src="js/portal/login-ui.js?v=1"></script>
 <script src="js/portal/idle-logout.js?v=2"></script>
 <script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location; } catch (e) {} }</script>
+<link rel="stylesheet" href="css/tailwind.css?v=1">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-navy-900" data-page="invoice">
 <div id="progress"></div>
@@ -500,6 +500,20 @@
                 function esc(v) {
                     return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
                 }
+                // --- ACTION BUTTONS ---
+                // Buttons carry data-act / data-id instead of inline onclick code, so an invoice id can never be run as script.
+                const INVOICE_ACTIONS = {
+                    openDetailsModal: id => openDetailsModal(id), openEditModal: id => openEditModal(id), deleteInvoice: id => deleteInvoice(id),
+                    acceptInvoice: id => acceptInvoice(id), openRejectModal: id => openRejectModal(id),
+                    openSendToOfficeModal: id => openSendToOfficeModal(id), openPoModal: id => openPoModal(id),
+                    closeDetailsEdit: id => { closeDetailsModal(); openEditModal(id); }
+                };
+                document.addEventListener('click', ev => {
+                    const el = ev.target.closest && ev.target.closest('[data-act]');
+                    if (!el || !Object.prototype.hasOwnProperty.call(INVOICE_ACTIONS, el.dataset.act)) return;
+                    if (el.tagName === 'TR' && ev.target.closest('[data-noact]')) return;   // clicks in the button cell never open the row
+                    INVOICE_ACTIONS[el.dataset.act](el.dataset.id);
+                }, true);
                 function inr(n) {
                     return '₹' + (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 }
@@ -837,7 +851,7 @@
                 function exportCsv() {
                     const rows = getFilteredInvoices();
                     if (!rows.length) { showToast('Nothing to export for the current filters.'); return; }
-                    const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+                    const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
                     const head = ['Invoice #', 'Vendor', 'Debit Head', 'Invoice Date', 'Items', 'Total (INR)', 'Status', 'PO Number', 'Added By'];
                     const lines = [head.map(cell).join(',')].concat(rows.map(i => [
                         i.invoiceNumber, i.vendor, i.grantCode, i.invoiceDate,
@@ -958,7 +972,7 @@
                         const canAccountantEdit = activeRole === 'Lab Accountant';
 
                         return `
-                            <div onclick="openDetailsModal('${esc(inv.id)}')" class="bg-white p-4 rounded-sm border ${isRejected ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} shadow-sm hover:shadow-md transition cursor-pointer group hover:border-indigo-300">
+                            <div data-act="openDetailsModal" data-id="${esc(inv.id)}" class="bg-white p-4 rounded-sm border ${isRejected ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} shadow-sm hover:shadow-md transition cursor-pointer group hover:border-indigo-300">
                                 <div class="flex items-start justify-between gap-2 mb-2">
                                     <span class="font-mono font-bold text-indigo-700 text-xs group-hover:underline">${esc(inv.invoiceNumber)}</span>
                                     <span class="text-xs font-bold text-slate-900 font-mono">₹${inv.totalPrice.toFixed(2)}</span>
@@ -990,20 +1004,20 @@
                                     </div>
                                     ${canManagerEdit ? `
                                         <div class="flex gap-1.5 mt-1">
-                                            <button onclick="event.stopPropagation(); openEditModal('${esc(inv.id)}')" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition">
+                                            <button data-act="openEditModal" data-id="${esc(inv.id)}" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition">
                                                 <i data-lucide="edit-3" class="w-3 h-3"></i> ${isRejected ? 'Edit & Resubmit' : 'Edit'}
                                             </button>
-                                            <button onclick="event.stopPropagation(); deleteInvoice('${esc(inv.id)}')" class="bg-rose-500 hover:bg-rose-600 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition">
+                                            <button data-act="deleteInvoice" data-id="${esc(inv.id)}" class="bg-rose-500 hover:bg-rose-600 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition">
                                                 <i data-lucide="trash-2" class="w-3 h-3"></i>
                                             </button>
                                         </div>
                                     ` : ''}
                                     ${stageKey === 'SUBMITTED' && activeRole === 'Lab Accountant' ? `
                                         <div class="flex gap-1.5 mt-1">
-                                            <button onclick="event.stopPropagation(); acceptInvoice('${esc(inv.id)}')" class="flex-1 bg-blue-800 hover:bg-blue-600 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition">
+                                            <button data-act="acceptInvoice" data-id="${esc(inv.id)}" class="flex-1 bg-blue-800 hover:bg-blue-600 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition">
                                                 <i data-lucide="check-circle" class="w-3 h-3"></i> Accept
                                             </button>
-                                            <button onclick="event.stopPropagation(); openRejectModal('${esc(inv.id)}')" class="flex-1 bg-rose-800 hover:bg-rose-700 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition">
+                                            <button data-act="openRejectModal" data-id="${esc(inv.id)}" class="flex-1 bg-rose-800 hover:bg-rose-700 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition">
                                                 <i data-lucide="x-circle" class="w-3 h-3"></i> Reject
                                             </button>
                                         </div>
@@ -1011,17 +1025,17 @@
                                     ${canAccountantEdit && (stageKey === 'ACCOUNTANT_RECEIVED' || stageKey === 'OFFICE_RECEIVED' || stageKey === 'COMPLETED') ? `
                                         <div class="flex gap-1.5 mt-1">
                                             ${stageKey === 'ACCOUNTANT_RECEIVED' ? `
-                                                <button onclick="event.stopPropagation(); openSendToOfficeModal('${esc(inv.id)}')" class="flex-1 bg-purple-800 hover:bg-purple-700 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition">
+                                                <button data-act="openSendToOfficeModal" data-id="${esc(inv.id)}" class="flex-1 bg-purple-800 hover:bg-purple-700 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition">
                                                     <i data-lucide="send" class="w-3 h-3"></i> Send to OC Office
                                                 </button>
                                             ` : ''}
-                                            <button onclick="event.stopPropagation(); openEditModal('${esc(inv.id)}')" class="bg-slate-700 hover:bg-slate-800 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition" title="Accountant Edit">
+                                            <button data-act="openEditModal" data-id="${esc(inv.id)}" class="bg-slate-700 hover:bg-slate-800 text-white font-semibold text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1 shadow-sm transition" title="Accountant Edit">
                                                 <i data-lucide="edit-3" class="w-3 h-3"></i> Edit
                                             </button>
                                         </div>
                                     ` : ''}
                                     ${stageKey === 'OFFICE_RECEIVED' && activeRole === 'Office Staff' ? `
-                                        <button onclick="event.stopPropagation(); openPoModal('${esc(inv.id)}')" class="w-full mt-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2 px-3 rounded-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+                                        <button data-act="openPoModal" data-id="${esc(inv.id)}" class="w-full mt-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2 px-3 rounded-sm flex items-center justify-center gap-1.5 shadow-sm transition">
                                             <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Attach PO & Process
                                         </button>
                                     ` : ''}
@@ -1047,7 +1061,7 @@
                     const activeRole = currentUser ? currentUser.role : null;
 
                     tbody.innerHTML = filteredInvoices.map(inv => `
-                        <tr onclick="openDetailsModal('${esc(inv.id)}')" class="hover:bg-slate-50/80 cursor-pointer transition ${inv.status === 'REJECTED' ? 'bg-rose-50/30' : ''}">
+                        <tr data-act="openDetailsModal" data-id="${esc(inv.id)}" class="hover:bg-slate-50/80 cursor-pointer transition ${inv.status === 'REJECTED' ? 'bg-rose-50/30' : ''}">
                             <td class="py-3 px-4 font-bold text-indigo-700 font-mono">${esc(inv.invoiceNumber)}</td>
                             <td class="py-3 px-4 font-semibold text-slate-800">${esc(inv.vendor)}</td>
                             <td class="py-3 px-4">
@@ -1062,26 +1076,26 @@
                             <td class="py-3 px-4 font-mono font-bold text-emerald-700">
                                 ${inv.completed?.poNumber ? esc(inv.completed.poNumber) : '<span class="text-slate-400 font-normal font-sans text-[11px]">Unassigned</span>'}
                             </td>
-                            <td class="py-3 px-4 text-right" onclick="event.stopPropagation()">
+                            <td class="py-3 px-4 text-right" data-noact>
                                 <div class="flex items-center justify-end gap-1.5">
                                     ${(inv.status === 'SUBMITTED' || inv.status === 'REJECTED') && isInvoiceCreator(inv, currentUser) ? `
-                                        <button onclick="openEditModal('${esc(inv.id)}')" class="px-2 py-1 bg-amber-500 text-white rounded text-[11px] font-semibold">Edit</button>
-                                        <button onclick="deleteInvoice('${esc(inv.id)}')" class="px-2 py-1 bg-rose-600 text-white rounded text-[11px] font-semibold">Delete</button>
+                                        <button data-act="openEditModal" data-id="${esc(inv.id)}" class="px-2 py-1 bg-amber-500 text-white rounded text-[11px] font-semibold">Edit</button>
+                                        <button data-act="deleteInvoice" data-id="${esc(inv.id)}" class="px-2 py-1 bg-rose-600 text-white rounded text-[11px] font-semibold">Delete</button>
                                     ` : ''}
                                     ${inv.status === 'SUBMITTED' && activeRole === 'Lab Accountant' ? `
-                                        <button onclick="acceptInvoice('${esc(inv.id)}')" class="px-2.5 py-1 bg-blue-600 text-white rounded text-[11px] font-semibold">Accept</button>
-                                        <button onclick="openRejectModal('${esc(inv.id)}')" class="px-2 py-1 bg-rose-600 text-white rounded text-[11px] font-semibold">Reject</button>
+                                        <button data-act="acceptInvoice" data-id="${esc(inv.id)}" class="px-2.5 py-1 bg-blue-600 text-white rounded text-[11px] font-semibold">Accept</button>
+                                        <button data-act="openRejectModal" data-id="${esc(inv.id)}" class="px-2 py-1 bg-rose-600 text-white rounded text-[11px] font-semibold">Reject</button>
                                     ` : ''}
                                     ${inv.status === 'ACCOUNTANT_RECEIVED' && activeRole === 'Lab Accountant' ? `
-                                        <button onclick="openSendToOfficeModal('${esc(inv.id)}')" class="px-2.5 py-1 bg-purple-600 text-white rounded text-[11px] font-semibold">To Office</button>
+                                        <button data-act="openSendToOfficeModal" data-id="${esc(inv.id)}" class="px-2.5 py-1 bg-purple-600 text-white rounded text-[11px] font-semibold">To Office</button>
                                     ` : ''}
                                     ${activeRole === 'Lab Accountant' ? `
-                                        <button onclick="openEditModal('${esc(inv.id)}')" class="px-2 py-1 bg-slate-700 text-white rounded text-[11px] font-semibold">Edit</button>
+                                        <button data-act="openEditModal" data-id="${esc(inv.id)}" class="px-2 py-1 bg-slate-700 text-white rounded text-[11px] font-semibold">Edit</button>
                                     ` : ''}
                                     ${inv.status === 'OFFICE_RECEIVED' && activeRole === 'Office Staff' ? `
-                                        <button onclick="openPoModal('${esc(inv.id)}')" class="px-2.5 py-1 bg-emerald-600 text-white rounded text-[11px] font-semibold">Attach PO</button>
+                                        <button data-act="openPoModal" data-id="${esc(inv.id)}" class="px-2.5 py-1 bg-emerald-600 text-white rounded text-[11px] font-semibold">Attach PO</button>
                                     ` : ''}
-                                    <button onclick="openDetailsModal('${esc(inv.id)}')" class="p-1 hover:bg-slate-200 rounded text-slate-500">
+                                    <button data-act="openDetailsModal" data-id="${esc(inv.id)}" class="p-1 hover:bg-slate-200 rounded text-slate-500">
                                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
                                     </button>
                                 </div>
@@ -1298,7 +1312,7 @@
                 }
                 async function renderAttachForm() {
                     const box = document.getElementById('att-thumbs'); if (!box) return;
-                    const tile = (src, kind, i) => `<div class="relative w-20 h-20 border border-slate-300 rounded-sm overflow-hidden bg-slate-100"><img src="${src}" class="w-full h-full object-cover" alt="Invoice photo"><button type="button" onclick="removeFormPhoto('${kind}',${i})" class="absolute top-0 right-0 bg-slate-900/80 text-white w-5 h-5 text-xs leading-5 text-center" aria-label="Remove photo">&times;</button></div>`;
+                    const tile = (src, kind, i) => `<div class="relative w-20 h-20 border border-slate-300 rounded-sm overflow-hidden bg-slate-100"><img src="${esc(src)}" class="w-full h-full object-cover" alt="Invoice photo"><button type="button" onclick="removeFormPhoto('${kind}',${i})" class="absolute top-0 right-0 bg-slate-900/80 text-white w-5 h-5 text-xs leading-5 text-center" aria-label="Remove photo">&times;</button></div>`;
                     const old = await Promise.all(keepAtt.map(attSignedUrl));
                     box.innerHTML = old.map((u, i) => tile(u, 'old', i)).join('') + formFiles.map((f, i) => tile(f.url, 'new', i)).join('');
                 }
@@ -1326,7 +1340,7 @@
                     if (!list.length) return;
                     const urls = await Promise.all(list.map(attSignedUrl));
                     if (selectedInvoice !== inv) return;
-                    box.innerHTML = urls.map(u => `<a href="${u}" target="_blank" rel="noopener" class="block w-24 h-24 border border-slate-300 rounded-sm overflow-hidden bg-slate-100"><img src="${u}" class="w-full h-full object-cover" alt="Invoice photo"></a>`).join('');
+                    box.innerHTML = urls.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" class="block w-24 h-24 border border-slate-300 rounded-sm overflow-hidden bg-slate-100"><img src="${esc(u)}" class="w-full h-full object-cover" alt="Invoice photo"></a>`).join('');
                 }
 
                 function openAddModal() {
@@ -1718,9 +1732,9 @@
                     let actionButtons = '';
 
                     if ((selectedInvoice.status === 'SUBMITTED' || selectedInvoice.status === 'REJECTED') && isCreator) {
-                        actionButtons = `<button onclick="closeDetailsModal(); openEditModal('${esc(selectedInvoice.id)}')" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded text-xs flex items-center gap-1"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Invoice</button>`;
+                        actionButtons = `<button data-act="closeDetailsEdit" data-id="${esc(selectedInvoice.id)}" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded text-xs flex items-center gap-1"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Invoice</button>`;
                     } else if (activeRole === 'Lab Accountant') {
-                        actionButtons = `<button onclick="closeDetailsModal(); openEditModal('${esc(selectedInvoice.id)}')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white font-semibold rounded text-xs flex items-center gap-1"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Invoice</button>`;
+                        actionButtons = `<button data-act="closeDetailsEdit" data-id="${esc(selectedInvoice.id)}" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white font-semibold rounded text-xs flex items-center gap-1"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Invoice</button>`;
                     }
 
                     actionsContainer.innerHTML = actionButtons;

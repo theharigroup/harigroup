@@ -30,8 +30,18 @@ const labTable = (lab: string, rows: A[]) =>
   rows.map((r) => '<tr><td style="padding:8px 10px;border-top:1px solid #e2e8f0">' + esc(r.place_name) + '</td><td style="padding:8px 10px;border-top:1px solid #e2e8f0"><b>' + esc(r.member_name) + '</b></td></tr>').join('') +
   '</table>';
 
+// Constant-time comparison of the webhook secret; an unset or empty WEBHOOK_SECRET refuses everything.
+const secretOk = (given: string | null) => {
+  const want = Deno.env.get('WEBHOOK_SECRET') ?? '';
+  if (!want || given === null) return false;
+  const a = new TextEncoder().encode(given), b = new TextEncoder().encode(want);
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a[i] ?? 0) ^ (b[i] ?? 0);
+  return d === 0;
+};
+
 Deno.serve(async (req) => {
-  if (req.headers.get('x-webhook-secret') !== Deno.env.get('WEBHOOK_SECRET')) return new Response('forbidden', { status: 403 });
+  if (!secretOk(req.headers.get('x-webhook-secret'))) return new Response('forbidden', { status: 403 });
   const p = await req.json();
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const mailer = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: Deno.env.get('GMAIL_USER'), pass: Deno.env.get('GMAIL_APP_PASSWORD') } });
