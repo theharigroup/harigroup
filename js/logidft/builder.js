@@ -80,11 +80,13 @@
         return `
 <div class="bpanes">
   <section class="bp" aria-label="Draw">
+    <div class="brail"><button type="button" class="bptog" data-b="tog-l" title="Show Draw (2D)" aria-label="Show Draw (2D)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16"/></svg></button><span>Draw (2D)</span></div>
     <div class="bph"><b>Draw (2D)</b>
       <button type="button" class="bi" data-b="undo" title="Undo (Ctrl+Z)">${ic('undo')}Undo</button>
       <button type="button" class="bi" data-b="redo" title="Redo (Ctrl+Y)">${ic('redo')}Redo</button>
       <button type="button" class="bi danger" data-b="clear" title="Clear the sketch">${ic('trash')}Clear</button>
-      <small id="b2dInfo"></small></div>
+      <small id="b2dInfo"></small>
+      <button type="button" class="bptog" data-b="tog-l" title="Hide the drawing panel ( [ )" aria-label="Hide the drawing panel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16"/></svg></button></div>
     <div class="bpal">
       <div class="brow">${tools.map(toolBtn).join('')}<span class="bsep"></span>
         <button type="button" class="bt2" data-tool="move" title="Move atoms (drag). Right-drag or Alt-drag pans, wheel zooms" aria-label="Move atoms"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>
@@ -134,7 +136,8 @@
     </div>
   </section>
   <aside class="bp bside" aria-label="Edit geometry and export">
-    <div class="bph"><b>Edit geometry</b><small>moves the highlighted side</small></div>
+    <div class="brail"><button type="button" class="bptog" data-b="tog-r" title="Show Edit geometry · Input file" aria-label="Show Edit geometry · Input file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M14.5 4v16"/></svg></button><span>Edit geometry · Input file</span></div>
+    <div class="bph"><b>Edit geometry</b><small>moves the highlighted side</small><button type="button" class="bptog" data-b="tog-r" title="Hide the geometry and input panel ( ] )" aria-label="Hide the geometry and input panel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M14.5 4v16"/></svg></button></div>
     <div class="bsec" id="bEdit"></div>
     <div class="bph"><b>Input file</b><small id="bxFile"></small></div>
     <div class="bsec bexp">
@@ -554,6 +557,8 @@ ${plan && plan.ring ? '<div class="bhint">The rest of the molecule is relaxed au
         smiles: () => { const d = $('#bSmilesDlg'); $('#bSmilesErr').hidden = true; if (d.showModal) d.showModal(); setTimeout(() => $('#bSmilesIn').focus(), 30); },
         'smiles-cancel': () => { const d = $('#bSmilesDlg'); if (d.close) d.close(); },
         open: () => { const f = $('#bFile'); f.value = ''; f.click(); },
+        'tog-l': () => togglePane('l'),
+        'tog-r': () => togglePane('r'),
         regen: () => { B.stale = false; B.dirty3d = false; regen3D(1); },
         clean3d: () => {
             if (!B.g) return;
@@ -795,6 +800,7 @@ ${plan && plan.ring ? '<div class="bhint">The rest of the molecule is relaxed au
         B.inited = true;
         const main = $('#builderMain');
         main.innerHTML = markup();
+        restorePanes();
         B.sk = new NS.Sketcher($('#bCanvas'), { onChange: onSketchChange, onSelect: n => { const bar = $('#bSelBar'); if (bar) { bar.hidden = !n; $('#bSelN').textContent = n + (n === 1 ? ' atom' : ' atoms') + ' selected'; } } });
         bind();
         selectTool($('#builderMain [data-tool="bond"]'));
@@ -830,5 +836,24 @@ ${plan && plan.ring ? '<div class="bhint">The rest of the molecule is relaxed au
         if (e.key === 'Escape' && B.sel.length) { ACT['sel-clear'](); }
     });
 
-    NS.builder = { setMode, state: B, _loadText: loadText, _regen: regen3D, _import3D: import3D };
+    // ---- show / hide the side panels (remembered between visits)
+    function togglePane(side, force) {
+        const p = $('.bpanes'); if (!p) return;
+        const cls = 'c-' + side;
+        const on = force === undefined ? !p.classList.contains(cls) : !!force;
+        p.classList.toggle(cls, on);
+        try { localStorage.setItem('logidft.builder.hidden', ['l', 'r'].filter(k => p.classList.contains('c-' + k)).join('')); } catch (e) { /* storage may be unavailable */ }
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 30);
+    }
+    function restorePanes() {
+        let v = ''; try { v = localStorage.getItem('logidft.builder.hidden') || ''; } catch (e) { /* ignore */ }
+        ['l', 'r'].forEach(k => { if (v.includes(k)) { const p = $('.bpanes'); if (p) p.classList.add('c-' + k); } });
+    }
+    doc.addEventListener('keydown', e => {
+        if (!inBuilder() || e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+        if (e.key === '[') togglePane('l'); else if (e.key === ']') togglePane('r');
+    });
+
+    NS.builder = { setMode, state: B, _loadText: loadText, _regen: regen3D, _import3D: import3D, _togglePane: togglePane, _restorePanes: restorePanes };
 })(typeof window !== 'undefined' ? window : globalThis);
