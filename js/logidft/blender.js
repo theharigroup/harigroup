@@ -887,7 +887,7 @@
         'reset-appearance': () => { Object.assign(state.settings, { lineStyle: 'solid', gridLines: true, showValues: true, showTypes: true, showRefLine: true, showYAxis: true, showXAxis: true, dotSize: 6.5, minColor: '', tsColor: '' }); state.edgeStyles = {}; state.edgeSig = ''; save(); syncRibbon(); renderBottom(); toast('Profile appearance reset to the defaults.', 'ok'); },
         'copy-tsv': () => { if (!state.files.length) { toast('Nothing to copy yet.', 'error'); return; } copyText(NS.buildTSV(state.files, currentProfile(), state.settings.unit, typeInfo().symbol), 'Copied the energy table. Paste it into Excel.'); },
         'reset-colors': () => { state.settings.minColor = ''; state.settings.tsColor = ''; save(); renderProps(); renderBottom(); },
-        'min-dock': () => toggleMin('dock'), 'min-prof': () => toggleMin('prof'),
+        'min-dock': () => toggleMin('dock'), 'min-prof': () => toggleMin('prof'), 'min-path': () => toggleMin('path'),
         'vt-tool': () => toggleRegion('tool'), 'vt-out': () => toggleRegion('out'), 'vt-props': () => toggleRegion('props'), 'vt-prof': () => toggleRegion('prof'), 'vt-table': () => toggleRegion('table'),
         'layout-reset': resetLayout,
         'theme': toggleTheme,
@@ -1106,7 +1106,7 @@
         setTimeout(() => root.dispatchEvent(new Event('resize')), 30);
     }
     function restoreMin() {
-        ['dock', 'prof'].forEach(k => { let v = ''; try { v = localStorage.getItem('logidft.min.' + k); } catch (e) { /* ignore */ } if (v) $('#main').classList.add('min-' + k); });
+        ['dock', 'prof', 'path'].forEach(k => { let v = ''; try { v = localStorage.getItem('logidft.min.' + k); } catch (e) { /* ignore */ } if (v) $('#main').classList.add('min-' + k); });
     }
 
     function toggleRegion(r) {
