@@ -38,7 +38,6 @@ table.cl-tb{width:100%;border-collapse:collapse;font-size:13px}
  .cl-acts{display:flex;gap:8px}
  .cl-acts .bk-btn{flex:1}
 }
-.cl-hrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #e2e8f0;font-size:13px}
 @media (max-width:560px){.bk-tab .cl-ph{width:64px;height:50px}}
 
 /* weekly schedule: both labs in one table, one block per place (same sizes as the booking slots) */
